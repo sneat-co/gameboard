@@ -262,6 +262,10 @@ type createGameInviteRequest struct {
 	Recurring     RecurringSchedule               `json:"recurring"`
 	OrganizerName string                          `json:"organizerName"`
 	Roster        []gameInviteRosterPlayerRequest `json:"roster"`
+	// SpaceID, when set, organizes the game inside a sneat-team/spaceus space so
+	// the backend composes it onto the shared invitus/calendarius facades (Phase
+	// 2 #29). The standalone gameboard.live web UI omits it.
+	SpaceID string `json:"spaceID,omitempty"`
 }
 
 // createGameInvite organizes a new game/practice for the caller's own team —
@@ -285,11 +289,14 @@ func (h *Handler) createGameInvite(w http.ResponseWriter, r *http.Request) {
 		Sport: body.Sport, TeamName: body.TeamName, OpponentName: body.OpponentName,
 		ScheduledMs: body.ScheduledMs, Venue: body.Venue, PlayersNeeded: body.PlayersNeeded,
 		Recurring: body.Recurring, OrganizerName: body.OrganizerName, Roster: roster,
+		SpaceID: body.SpaceID,
 	})
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrInvalidGameInvite):
 			writeError(w, http.StatusBadRequest, "invalid_game_invite", "team name is required")
+		case errors.Is(err, ErrNotSpaceMember):
+			writeError(w, http.StatusForbidden, "not_space_member", "you are not a member of this space")
 		default:
 			writeError(w, http.StatusInternalServerError, "internal", "failed to create game invite")
 		}

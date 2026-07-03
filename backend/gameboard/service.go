@@ -25,13 +25,36 @@ type Service struct {
 	games       GameStore       // optional; set when the store also persists game records
 	follows     FollowStore     // optional; set when the store also persists follow edges
 	gameInvites GameInviteStore // optional; set when the store also persists game-invite aggregates
+	// inviteComposer composes a space-linked game invite onto the shared
+	// ecosystem facades (invitus/calendarius/spaceus) when GameBoard is mounted
+	// in a space. Defaults to the standalone no-op (NewInviteComposerTODO); the
+	// host (sneat-go) injects the real adapter via WithInviteComposer. Never nil.
+	inviteComposer InviteComposer
+}
+
+// ServiceOption customises a Service at construction. It is the seam the host
+// uses to inject the real, facade-backed composition adapter (WithInviteComposer)
+// while the standalone build keeps the default no-op — mirroring how eventius's
+// mounted build injects its real HappeningCreator/Membership adapters.
+type ServiceOption func(*Service)
+
+// WithInviteComposer injects the InviteComposer used to compose space-linked
+// game invites onto the shared facades. A nil composer is ignored (the default
+// no-op is kept), so it is always safe to call.
+func WithInviteComposer(c InviteComposer) ServiceOption {
+	return func(s *Service) {
+		if c != nil {
+			s.inviteComposer = c
+		}
+	}
 }
 
 // NewService wires a Service over an EventStore. If the store also implements
 // GameStore / FollowStore / GameInviteStore (the dalgo store does), those
-// capabilities are enabled.
-func NewService(store EventStore) *Service {
-	s := &Service{store: store}
+// capabilities are enabled. Optional ServiceOptions (e.g. WithInviteComposer)
+// inject the composition seam; without them the Service runs fully standalone.
+func NewService(store EventStore, opts ...ServiceOption) *Service {
+	s := &Service{store: store, inviteComposer: NewInviteComposerTODO()}
 	if gs, ok := store.(GameStore); ok {
 		s.games = gs
 	}
@@ -40,6 +63,9 @@ func NewService(store EventStore) *Service {
 	}
 	if gis, ok := store.(GameInviteStore); ok {
 		s.gameInvites = gis
+	}
+	for _, opt := range opts {
+		opt(s)
 	}
 	return s
 }
