@@ -63,15 +63,72 @@ func (s *Service) CreateGameInvite(ctx context.Context, organizerUID string, inp
 		Recurring:     input.Recurring,
 		OrganizerName: organizerName,
 		OrganizerUID:  organizerUID,
+		SpaceID:       strings.TrimSpace(input.SpaceID),
 		Roster:        roster,
 		Responses:     map[string]RsvpRecord{},
 		CreatedAtMs:   now,
 		UpdatedAtMs:   now,
 	}
+	// Phase 2 (#29): when the game is organized INSIDE a space (mounted-in-the-
+	// Sneat-app context — SpaceID set), compose it onto the shared ecosystem
+	// facades (invitus invite records + calendarius happening + membership/
+	// notification fan-out) through the InviteComposer port. Standalone games
+	// (no SpaceID) skip this entirely and keep the lightweight token path.
+	if err := s.composeIfMounted(ctx, &g); err != nil {
+		return GameInviteRecord{}, err // only a fatal membership rejection reaches here
+	}
 	if err := s.gameInvites.CreateGameInvite(ctx, g); err != nil {
 		return GameInviteRecord{}, err
 	}
 	return g, nil
+}
+
+// composeIfMounted routes a freshly-built (not-yet-persisted) space-linked game
+// invite through the InviteComposer port, mutating g in place with the composed
+// happening + invite back-links on success. It is a no-op when g.SpaceID is
+// empty (standalone) or when only the no-op composer is wired.
+//
+// Error policy (the "do not lose functionality" contract):
+//   - ErrNotSpaceMember is FATAL and returned to the caller: organizing a game
+//     inside a space you do not belong to is a genuine authorization failure.
+//   - Any OTHER composition error is BEST-EFFORT and swallowed: the game invite
+//     is still persisted with its shareable token link intact (composition is
+//     additive enrichment, exactly like eventius's best-effort RSVP graph
+//     enrichment). g is left without back-links rather than the create failing.
+func (s *Service) composeIfMounted(ctx context.Context, g *GameInviteRecord) error {
+	if g.SpaceID == "" {
+		return nil
+	}
+	targets := make([]ComposeInviteTarget, 0, len(g.Roster))
+	for _, p := range g.Roster {
+		targets = append(targets, ComposeInviteTarget{
+			PlayerID:     p.PlayerID,
+			Name:         p.Name,
+			GuardianName: p.GuardianName,
+			Token:        encodeInviteToken(g.GameInviteID, p.PlayerID),
+		})
+	}
+	res, err := s.inviteComposer.ComposeGameInvite(ctx, ComposeInviteRequest{
+		SpaceID:       g.SpaceID,
+		GameInviteID:  g.GameInviteID,
+		OrganizerUID:  g.OrganizerUID,
+		OrganizerName: g.OrganizerName,
+		Sport:         g.Sport,
+		TeamName:      g.TeamName,
+		OpponentName:  g.OpponentName,
+		ScheduledMs:   g.ScheduledMs,
+		Venue:         g.Venue,
+		Targets:       targets,
+	})
+	if err != nil {
+		if errors.Is(err, ErrNotSpaceMember) {
+			return err // fatal
+		}
+		return nil // best-effort: keep the core game invite, drop the back-links
+	}
+	g.HappeningID = res.HappeningID
+	g.InviteRefs = res.InviteRefs
+	return nil
 }
 
 // GameInvite reads a game-invite record by id (the organizer/roster console

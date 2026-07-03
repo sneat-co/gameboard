@@ -142,6 +142,15 @@ type GameInviteRecord struct {
 	Responses    map[string]RsvpRecord `json:"responses"`
 	CreatedAtMs  int64                 `json:"createdAt"`
 	UpdatedAtMs  int64                 `json:"updatedAt"`
+	// HappeningID and InviteRefs are the Phase 2 (#29) composition back-links:
+	// when this game invite was created inside a space (SpaceID set) and a real
+	// InviteComposer was wired (mounted build), they hold the calendarius
+	// happening id the game was scheduled onto and the shared invitus invite-
+	// record ids minted for the roster. Both are empty for a standalone game
+	// invite — the shareable link never depends on them (see CreateGameInvite).
+	// Additive JSON fields: harmless extra properties to a GameInviteDoc consumer.
+	HappeningID string   `json:"happeningID,omitempty"`
+	InviteRefs  []string `json:"inviteRefs,omitempty"`
 }
 
 // CreateRosterPlayerInput is a roster player before a playerId is assigned
@@ -164,6 +173,12 @@ type CreateGameInviteInput struct {
 	Recurring     RecurringSchedule         `json:"recurring"`
 	OrganizerName string                    `json:"organizerName"`
 	Roster        []CreateRosterPlayerInput `json:"roster"`
+	// SpaceID, when non-empty, marks this as a game organized INSIDE a
+	// sneat-team/spaceus space (the mounted-in-the-Sneat-app context). It is the
+	// signal that flips CreateGameInvite from the standalone lightweight path to
+	// the shared-facade composition path (Phase 2 #29). Empty for a standalone /
+	// ad-hoc game (the gameboard.live web UI and @GameBoardLiveBot never set it).
+	SpaceID string `json:"spaceID,omitempty"`
 }
 
 // SubmitRsvpInput is one parent-proxy RSVP submission (by token).
@@ -234,6 +249,8 @@ type gameInviteDBO struct {
 	Responses     map[string]RsvpRecord `json:"responses" firestore:"responses"`
 	CreatedAtMs   int64                 `json:"createdAt" firestore:"createdAt"`
 	UpdatedAtMs   int64                 `json:"updatedAt" firestore:"updatedAt"`
+	HappeningID   string                `json:"happeningID,omitempty" firestore:"happeningID,omitempty"`
+	InviteRefs    []string              `json:"inviteRefs,omitempty" firestore:"inviteRefs,omitempty"`
 }
 
 func (g GameInviteRecord) toDBO() gameInviteDBO {
@@ -243,6 +260,7 @@ func (g GameInviteRecord) toDBO() gameInviteDBO {
 		Recurring: g.Recurring, OrganizerName: g.OrganizerName, OrganizerUID: g.OrganizerUID,
 		SpaceID: g.SpaceID, Roster: g.Roster, Responses: g.Responses,
 		CreatedAtMs: g.CreatedAtMs, UpdatedAtMs: g.UpdatedAtMs,
+		HappeningID: g.HappeningID, InviteRefs: g.InviteRefs,
 	}
 }
 
@@ -261,6 +279,7 @@ func (dbo gameInviteDBO) toRecord(gameInviteID string) GameInviteRecord {
 		Recurring: dbo.Recurring, OrganizerName: dbo.OrganizerName, OrganizerUID: dbo.OrganizerUID,
 		SpaceID: dbo.SpaceID, Roster: roster, Responses: responses,
 		CreatedAtMs: dbo.CreatedAtMs, UpdatedAtMs: dbo.UpdatedAtMs,
+		HappeningID: dbo.HappeningID, InviteRefs: dbo.InviteRefs,
 	}
 }
 
@@ -463,6 +482,22 @@ type inviteTokenPayload struct {
 // Fable: swap to invitus's InviteDbo (Type/Channel/TargetType/TargetIDs/Pin/
 // Limit/Expires) once invitus is registered in sneat-go (roadmap doc §8.1 —
 // today invitus.Extension() is never mounted).
+// encodeInviteToken mints the opaque invite-link token for (gameID, playerID),
+// the exact inverse of decodeInviteToken and byte-for-byte identical to the
+// frontend's invite-token.ts encodeInviteToken (base64url JSON, unpadded).
+// Used server-side by the Phase 2 composition path so a composed invitus record
+// carries the SAME shareable link a client would mint. playerID may be empty
+// for an open (untargeted) join link.
+func encodeInviteToken(gameID, playerID string) string {
+	raw, err := json.Marshal(inviteTokenPayload{GameID: gameID, PlayerID: playerID})
+	if err != nil {
+		// inviteTokenPayload is two plain strings — Marshal cannot fail; guard
+		// only so the signature stays panic-free.
+		return ""
+	}
+	return base64.RawURLEncoding.EncodeToString(raw)
+}
+
 func decodeInviteToken(token string) (gameID, playerID string, ok bool) {
 	raw, err := base64.RawURLEncoding.DecodeString(token)
 	if err != nil {
