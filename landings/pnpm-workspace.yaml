@@ -1,6 +1,15 @@
 packages:
   - .
 
+# pnpm 11 refuses to silently ignore dependency build scripts under
+# `--frozen-lockfile` (ERR_PNPM_IGNORED_BUILDS). Explicitly allow the ones the
+# Astro/wrangler toolchain needs so CI install succeeds. Mirrors rsvp-express
+# landings and the frontend workspace (PR #10).
+allowBuilds:
+  esbuild: true
+  sharp: true
+  workerd: true
+
 onlyBuiltDependencies:
   - esbuild
   - sharp
