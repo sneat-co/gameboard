@@ -5,7 +5,7 @@ go 1.25.8
 require (
 	cloud.google.com/go/firestore v1.22.0
 	github.com/dal-go/dalgo2firestore v0.8.5
-	github.com/sneat-co/ext-gameboard/backend v0.2.0
+	github.com/sneat-co/ext-gameboard/backend v0.2.1
 	github.com/strongo/strongoapp v0.31.39
 )
 

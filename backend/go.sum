@@ -56,8 +56,8 @@ github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 h1:GFCKgm
 github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10/go.mod h1:t/avpk3KcrXxUnYOhZhMXJlSEyie6gQbtLq5NM3loB8=
 github.com/pmezard/go-difflib v1.0.0 h1:4DBwDE0NGyQoBHbLQYPwSUPoCMWR5BEzIk/f1lZbAQM=
 github.com/pmezard/go-difflib v1.0.0/go.mod h1:iKH77koFhYxTK1pcRnkKkqfTogsbg7gZNVY4sRDYZ/4=
-github.com/sneat-co/ext-gameboard/backend v0.2.0 h1:HEZ7vvmeFn55qc4DQW98T/kJe2D6Q3mX76ypMavKjlo=
-github.com/sneat-co/ext-gameboard/backend v0.2.0/go.mod h1:hTaSwSOwl1Vs4y0CAR8yLG4IvELGVD4ve9hv8Bl7R/8=
+github.com/sneat-co/ext-gameboard/backend v0.2.1 h1:ugo3s7o6WHJguwGMtIWZh0R3z9MEZqYxrJ0ZX88oisU=
+github.com/sneat-co/ext-gameboard/backend v0.2.1/go.mod h1:uenU/dVxSjx2o2rFrB9eOGGDxECk7tbl/tuSIEFXPj0=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
 github.com/strongo/random v0.0.1 h1:OZHJBb/3uEa7OX8L2Dv2pLnSeewRmXMyTACoeto6O8I=
