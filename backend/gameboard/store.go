@@ -1,6 +1,6 @@
 // Package gameboard is the backend implementation of the GameBoard.live event
 // timeline: it appends authorized events to a game's append-only log and serves
-// the deterministic fold, all against the frozen gameboard-ext contract.
+// the deterministic fold, all against the frozen ext-gameboard contract.
 //
 // Persistence is a port (EventStore). The production adapter is dalgo→Firestore
 // at the global path /ext/gameboard/games/{gameID}/events/{eventID}; an
@@ -11,7 +11,7 @@ package gameboard
 import (
 	"context"
 
-	et "github.com/sneat-co/gameboard-ext/backend/eventtimeline"
+	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
 // EventStore is the persistence port for a game's append-only event log.

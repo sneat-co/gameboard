@@ -1,5 +1,5 @@
 // Wire types for the gameboard event-timeline API — the event/state half of the
-// thin client mirror of gameboard-ext/typespec/api4gameboard.tsp. The app is a
+// thin client mirror of ext-gameboard/typespec/api4gameboard.tsp. The app is a
 // thin client: the scoreboard renders server-folded state (GET /state), so it
 // does NOT re-fold (the Go↔TS reducer parity already lives in the backend).
 //

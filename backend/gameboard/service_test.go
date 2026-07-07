@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/dal-go/dalgo/adapters/dalgo2memory"
-	et "github.com/sneat-co/gameboard-ext/backend/eventtimeline"
+	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
 func newSvc() *Service { return NewService(NewDalgoStore(dalgo2memory.NewDB())) }

@@ -22,18 +22,18 @@ Master plan for the **GameBoard.live** umbrella: implement the basketball game-d
 - The **authoritative event-timeline** append log hangs off the game: **`/ext/gameboard/games/{gameID}/events/{eventID}`** — append-only. Each `eventID` is a **random GUID-like id without dashes**, **client-generated** and used as the Firestore doc key, so it doubles as an **idempotency key**: a retried append with the same id is a no-op (an event is never stored twice). Events are **ordered by a server-set wall-clock timestamp** (ties broken by `eventID` for a deterministic total order); current state is a deterministic fold over the log.
 - **Each team is its own sneat _space_** (`/spaces/{spaceID}`). A game stores an **inline side per team — `{name, colour, spaceID?: null}`**: when the side is a real team space, `spaceID` is set; for an **ad-hoc name** it is `null`, and [`first-use-backprop`](../features/sports/first-use-backprop/README.md) fills it when a durable team space materializes (no premature space creation). Roster, players, game-day roles, and minor publish-consent come from that team space ([`sneat-team`](../features/sports/sneat-team/README.md)) once linked; follows / stats / notifications hang off the game-side slot until the id resolves.
 - **Persistence:** all backend mutations go through **dalgo → Firestore** at the root `/ext/gameboard/...` collection (not under `/spaces`).
-- **Extension layout (contract/impl split):** a frozen **contract** (`gameboard-ext/backend` Go interfaces + `@sneat/extension-gameboard-contract` TS tokens/types + TypeSpec `api4gameboard.tsp`), a **backend** impl (`gameboard/backend` over dalgo/Firestore), and Angular **`@sneat/extension-gameboard-internal`** libs. The `-internal` libs are consumed **only by the `gameboard-app`** in the same workspace, so they are **non-buildable / non-publishable** (path-mapped source compiled into the app, no per-lib build or `package.json` publish target). The **contract** is the **only published artifact** — the cross-repo boundary.
+- **Extension layout (contract/impl split):** a frozen **contract** (`ext-gameboard/backend` Go interfaces + `@sneat/extension-gameboard-contract` TS tokens/types + TypeSpec `api4gameboard.tsp`), a **backend** impl (`gameboard/backend` over dalgo/Firestore), and Angular **`@sneat/extension-gameboard-internal`** libs. The `-internal` libs are consumed **only by the `gameboard-app`** in the same workspace, so they are **non-buildable / non-publishable** (path-mapped source compiled into the app, no per-lib build or `package.json` publish target). The **contract** is the **only published artifact** — the cross-repo boundary.
 
 ### Repositories / build targets
 
 | Layer | Identifier(s) | Repo |
 |---|---|---|
-| **Contract** (public, **the only published artifact**) | TypeSpec `api4gameboard.tsp` · Go `gameboard-ext/backend` · TS `@sneat/extension-gameboard-contract` | **`sneat-co/gameboard-ext`** — contract only, zero sibling deps (mirrors `contactus-ext`) |
+| **Contract** (public, **the only published artifact**) | TypeSpec `api4gameboard.tsp` · Go `ext-gameboard/backend` · TS `@sneat/extension-gameboard-contract` | **`sneat-co/ext-gameboard`** — contract only, zero sibling deps (mirrors `contactus-ext`) |
 | **Backend** impl | `gameboard/backend` (Go, dalgo→Firestore) | **`sneat-co/gameboard`** *(private)* |
 | **Frontend** impl libs | `@sneat/extension-gameboard-internal` (Angular, **non-buildable / non-publishable** — app-only) | **`sneat-co/gameboard`** *(private)* |
 | **App** | `gameboard-app` | **`sneat-co/gameboard`** *(private)* |
 
-The private **`sneat-co/gameboard`** repo holds **both** implementation libs (backend + frontend) **and** the `gameboard-app`. The public **`sneat-co/gameboard-ext`** holds only the frozen contract. The separate **`sneat-co/gameboard-live`** repo is the marketing/landing site (Astro + Cloudflare) — **not** the app or extension code.
+The private **`sneat-co/gameboard`** repo holds **both** implementation libs (backend + frontend) **and** the `gameboard-app`. The public **`sneat-co/ext-gameboard`** holds only the frozen contract. The separate **`sneat-co/gameboard-live`** repo is the marketing/landing site (Astro + Cloudflare) — **not** the app or extension code.
 
 ### Build order (contract-first, then parallel)
 
@@ -49,8 +49,8 @@ Within every sub-plan **task** the order is **contract-first**: author/freeze th
 
 Before any slice can run, stand up the repos and toolchain. This phase carries **no feature AC** — it is the foundation the contract-first slices build on. **Exit criteria:** an empty slice can be branched, built, tested (against the Firestore emulator), and merged to `integration/gameboard-mvp` green.
 
-- **Repos.** Create **`sneat-co/gameboard-ext`** (public contract — `backend/` Go module + the `@sneat/extension-gameboard-contract` TS package + `api4gameboard.tsp`, mirroring `contactus-ext`) and **`sneat-co/gameboard`** (private — the Nx workspace holding `gameboard/backend` (Go), the non-buildable `@sneat/extension-gameboard-internal` libs, and `gameboard-app`).
-- **TypeSpec pipeline.** Scaffold `api4gameboard.tsp` and the Go + TS type generation (in `gameboard-ext`).
+- **Repos.** Create **`sneat-co/ext-gameboard`** (public contract — `backend/` Go module + the `@sneat/extension-gameboard-contract` TS package + `api4gameboard.tsp`, mirroring `contactus-ext`) and **`sneat-co/gameboard`** (private — the Nx workspace holding `gameboard/backend` (Go), the non-buildable `@sneat/extension-gameboard-internal` libs, and `gameboard-app`).
+- **TypeSpec pipeline.** Scaffold `api4gameboard.tsp` and the Go + TS type generation (in `ext-gameboard`).
 - **Backend wiring.** The `gameboard/backend` Go module on **dalgo → Firestore** at the root `/ext/gameboard/...`, with the dalgo provider and the **Firestore emulator** wired for tests.
 - **Frontend wiring.** The Nx workspace (`gameboard-app` + `-internal` libs), pnpm, Nx module-boundary tags, and a browser **E2E runner** (Playwright/Cypress) against the emulator.
 - **CI.** Per-repo pipelines: lint + unit/integration + the **coverage gates** (≥ 85%, ~100% for `event-timeline`) + the **umbrella E2E** on `integration/gameboard-mvp`; and the worktree/branch scheme below.
@@ -58,15 +58,15 @@ Before any slice can run, stand up the repos and toolchain. This phase carries *
 
 ### Parallel execution & branching
 
-Work fans out across three repos (`gameboard-ext`, `gameboard`, and `sneat-go` for the TypeSpec) and across parallel agents. To keep that isolated and mergeable:
+Work fans out across three repos (`ext-gameboard`, `gameboard`, and `sneat-go` for the TypeSpec) and across parallel agents. To keep that isolated and mergeable:
 
 - **Worktree per parallel agent.** Each concurrent subtask runs in its own **git worktree** so backend and frontend agents don't collide — note **backend (Go) and frontend (Angular) live in the *same* `gameboard` repo**, so a slice's two impl agents need separate worktrees.
 - **Installs per worktree:** a **backend** (Go) worktree needs **no `node_modules`** (the shared `GOMODCACHE` covers it). A **frontend** worktree runs **`pnpm install`**, which is cheap — pnpm's global content-addressable store + hard-links mean per-worktree installs cost seconds and little disk. Point Nx's cache at a **shared/remote cache** so parallel worktrees reuse build/test results. With `-internal` libs **non-buildable**, the frontend worktree only needs the workspace install + `nx test`/`nx serve` on the app — no per-lib build.
 - **Branch scheme (consistent across all three repos):**
   - **Integration branch** (long-lived, per repo): **`integration/gameboard-mvp`** — where slices land and the umbrella E2E runs.
   - **Slice/task branches:** **`gameboard/<sub-plan>/t<task>-<slug>`** — e.g. `gameboard/event-timeline/t1-append-log`.
-  - **Contract branches** (in `gameboard-ext`): same scheme; the contract is **frozen and merged first**, before the backend/frontend agents branch off `integration/gameboard-mvp`.
-- **Per-slice flow:** contract branch → freeze & merge to `gameboard-ext` → backend ∥ frontend each branch off `integration/gameboard-mvp` in their own worktrees → both merge back → the slice's ACs verify on `integration/gameboard-mvp` → fast-forward to `main` once a phase is green (and the umbrella E2E passes before the MVP ships).
+  - **Contract branches** (in `ext-gameboard`): same scheme; the contract is **frozen and merged first**, before the backend/frontend agents branch off `integration/gameboard-mvp`.
+- **Per-slice flow:** contract branch → freeze & merge to `ext-gameboard` → backend ∥ frontend each branch off `integration/gameboard-mvp` in their own worktrees → both merge back → the slice's ACs verify on `integration/gameboard-mvp` → fast-forward to `main` once a phase is green (and the umbrella E2E passes before the MVP ships).
 
 ### Testing & coverage (applies to every sub-plan)
 
@@ -74,7 +74,7 @@ A task is **not done** until it ships **automated tests proving its `Verifies:` 
 
 - **Backend** (`gameboard/backend`, Go over dalgo→Firestore): unit + integration tests for each operation/fold; **≥ 85%** line/branch coverage.
 - **Frontend** (`@sneat/extension-gameboard-internal`, Angular): **unit tests** for components, pipes, services, and the contract consumers (reducers/clients); **≥ 85%** coverage.
-- **Contract** (`gameboard-ext` Go + `@sneat/extension-gameboard-contract` TS): shape/parity tests where logic (e.g. the shared reducer) lives in the contract.
+- **Contract** (`ext-gameboard` Go + `@sneat/extension-gameboard-contract` TS): shape/parity tests where logic (e.g. the shared reducer) lives in the contract.
 
 **Exception — `gameboard-event-timeline` is held to ~100% coverage and developed test-first (TDD).** As the substrate every other slice folds from, its idempotent-append (replay → "already processed"), authorized-source-only, append-only-corrections, deterministic-fold, and wall-clock ordering (ties by `eventID`) logic must be **exhaustively covered on both the backend and the frontend reducer** (which must agree). CI fails any task whose ACs are uncovered or whose coverage regresses below the bar.
 
@@ -169,8 +169,8 @@ Public surfaces show a minor without publish-consent by jersey number only. Deli
 
 The full vertical — contract, backend, **and** a browser frontend — is built and **green in CI on both repos**, including the **umbrella full-game browser E2E release gate**.
 
-- **Repos created.** [`sneat-co/gameboard-ext`](https://github.com/sneat-co/gameboard-ext) (public contract) and [`sneat-co/gameboard`](https://github.com/sneat-co/gameboard) (private impl), each with `main` + `integration/gameboard-mvp` and per-repo CI.
-- **Contract frozen** (`gameboard-ext`, tag `backend/v0.1.0`): `typespec/api4gameboard.tsp` (no-emitter source-of-truth), the Go `eventtimeline` model + deterministic **fold reducer** (100% coverage), the **TS reducer**, and a shared `parity/parity.json` oracle proving Go↔TS agree. CI: invariant + backend + typespec + frontend-parity all green.
+- **Repos created.** [`sneat-co/ext-gameboard`](https://github.com/sneat-co/ext-gameboard) (public contract) and [`sneat-co/gameboard`](https://github.com/sneat-co/gameboard) (private impl), each with `main` + `integration/gameboard-mvp` and per-repo CI.
+- **Contract frozen** (`ext-gameboard`, tag `backend/v0.1.0`): `typespec/api4gameboard.tsp` (no-emitter source-of-truth), the Go `eventtimeline` model + deterministic **fold reducer** (100% coverage), the **TS reducer**, and a shared `parity/parity.json` oracle proving Go↔TS agree. CI: invariant + backend + typespec + frontend-parity all green.
 - **Backend** (`gameboard`): dalgo store at the global `/ext/gameboard/games/{gameID}/events/{eventID}` (append-only, idempotent by `eventID`), per-source **authority** matrix, ordered record reads, and the public **state** fold — over an HTTP API + an HTTP full-game journey test. ≥85%, CI green.
 - **Frontend** (`gameboard/frontend`): a real Angular 21 app (zoneless, `@angular/build`) — a timekeeper+scorekeeper **console** + a public **scoreboard** rendering the server-folded `GET /state` (score, period, clock, fouls + **bonus flip**, timeouts, possession). vitest units + a **Playwright full-game E2E** that drives a whole game through the real browser stack (UI → HTTP → backend → dalgo → fold → board) and asserts the board equals the fold after reload. **Passing in CI.**
 - **event-timeline sub-plan:** Tasks 1–3 **done**; Task 4 record-read done, true live-stream subscription pending (the app polls `GET /state` after each append today).

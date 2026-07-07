@@ -1,6 +1,6 @@
 // Gameboard new-game wire contract — the TS side of api4gameboard.tsp
-// (gameboard-ext). Lives in the `contract` tier per the extension-library
-// architecture. NOTE: still pending reconciliation with the gameboard-ext
+// (ext-gameboard). Lives in the `contract` tier per the extension-library
+// architecture. NOTE: still pending reconciliation with the ext-gameboard
 // `@sneat/extension-gameboard-contract` package (the *-ext repo).
 
 export type TeamSide = 'home' | 'away';

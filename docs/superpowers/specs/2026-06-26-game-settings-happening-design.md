@@ -3,7 +3,7 @@
 **Date:** 2026-06-26 (updated 2026-06-27)
 **Status:** Partially implemented — see "Implementation status" below
 **Owner:** alex
-**Repo:** sneat-co/gameboard (with changes in sneat-co/sneat-go and sneat-co/gameboard-ext)
+**Repo:** sneat-co/gameboard (with changes in sneat-co/sneat-go and sneat-co/ext-gameboard)
 
 ## Implementation status (2026-06-27)
 
@@ -120,8 +120,8 @@ gain:
 time (kept in sync on create/update) so the existing scoreboard read path keeps
 working unchanged. The happening is the source of truth for editing.
 
-The wire contract is mirrored in `gameboard-ext`
-(`/Users/alexandertrakhimenok/projects/sneat-co/gameboard-ext/typespec/api4gameboard.tsp`)
+The wire contract is mirrored in `ext-gameboard`
+(`/Users/alexandertrakhimenok/projects/sneat-co/ext-gameboard/typespec/api4gameboard.tsp`)
 and in the frontend client mirror
 (`frontend/apps/gameboard-app/src/app/new-game/game-contract.ts`).
 

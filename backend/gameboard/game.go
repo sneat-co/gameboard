@@ -9,7 +9,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
-	et "github.com/sneat-co/gameboard-ext/backend/eventtimeline"
+	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 	"github.com/strongo/strongoapp/with"
 )
 

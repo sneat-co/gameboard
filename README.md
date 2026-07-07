@@ -3,7 +3,7 @@
 Private implementation repo for **GameBoard.live** — the basketball game-day vertical of the Sneat
 ecosystem. It holds the **backend** (Go, dalgo→Firestore), the non-buildable
 `@sneat/extension-gameboard-internal` Angular libs, and the `gameboard-app`. It implements the
-**frozen contract** published by the public [`sneat-co/gameboard-ext`](https://github.com/sneat-co/gameboard-ext)
+**frozen contract** published by the public [`sneat-co/ext-gameboard`](https://github.com/sneat-co/ext-gameboard)
 repo.
 
 > The marketing/landing site lives separately in `sneat-co/gameboard-live` (Astro + Cloudflare) —
@@ -20,7 +20,7 @@ gameboard/
 
 ## Status (Phase 0 / Phase 1 foundation)
 
-- `backend/gameboard`: append service over the frozen `gameboard-ext` event-timeline contract —
+- `backend/gameboard`: append service over the frozen `ext-gameboard` event-timeline contract —
   EventID idempotency, per-source authority (scorekeeper/timekeeper/judge/consensus), ordered
   record reads, and the deterministic fold (`State`). **100% statement coverage.**
 - Persistence is a port (`EventStore`); the in-memory adapter backs service tests today. The

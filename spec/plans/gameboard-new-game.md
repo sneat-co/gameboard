@@ -13,13 +13,13 @@ status: Approved
 
 ## Summary
 
-Implements the [`new-game`](../features/sports/gameboard-live/new-game/README.md) Feature as **contract-first full-stack vertical slices**: each task freezes its backend↔frontend API contract first (TypeSpec `api4gameboard.tsp` + the `gameboard-ext/backend` Go ext-types + `@sneat/extension-gameboard-contract` TS), then splits into a **backend subtask** (`gameboard/backend`, mutations via dalgo→Firestore) and a **frontend subtask** (`@sneat/extension-gameboard-internal`) that build against the frozen shapes in parallel. The game is a **root/global** extension record at `/ext/gameboard/games/{gameID}` (it belongs to no space), with each side referencing a sneat-team team-space (`/spaces/{spaceID}`) by id or carried as an ad-hoc name. All **8** Feature ACs are covered; none deferred.
+Implements the [`new-game`](../features/sports/gameboard-live/new-game/README.md) Feature as **contract-first full-stack vertical slices**: each task freezes its backend↔frontend API contract first (TypeSpec `api4gameboard.tsp` + the `ext-gameboard/backend` Go ext-types + `@sneat/extension-gameboard-contract` TS), then splits into a **backend subtask** (`gameboard/backend`, mutations via dalgo→Firestore) and a **frontend subtask** (`@sneat/extension-gameboard-internal`) that build against the frozen shapes in parallel. The game is a **root/global** extension record at `/ext/gameboard/games/{gameID}` (it belongs to no space), with each side referencing a sneat-team team-space (`/spaces/{spaceID}`) by id or carried as an ad-hoc name. All **8** Feature ACs are covered; none deferred.
 
 ## Approach
 
 Each task is a thin vertical slice that ships its ACs end-to-end (contract + persistence + API + UI). Within a task the order is **contract-first**:
 
-1. **Contract** — author/extend the slice's TypeSpec in `api4gameboard.tsp` (operations + request/response models) and the shared ext-types, following the existing `sneat-go/typespec` convention; generate the Go (`gameboard-ext/backend`) + TS (`@sneat/extension-gameboard-contract`) types. This frozen contract is the integration boundary.
+1. **Contract** — author/extend the slice's TypeSpec in `api4gameboard.tsp` (operations + request/response models) and the shared ext-types, following the existing `sneat-go/typespec` convention; generate the Go (`ext-gameboard/backend`) + TS (`@sneat/extension-gameboard-contract`) types. This frozen contract is the integration boundary.
 2. **Backend subtask** (`gameboard/backend`) and **Frontend subtask** (`@sneat/extension-gameboard-*`) then proceed **in parallel**, each implemented by its own agent against the generated types, so end-to-end integration has far fewer surprises.
 
 A task is "done" only when both subtasks land and its ACs verify end-to-end against the contract.
@@ -39,7 +39,7 @@ A task is "done" only when both subtasks land and its ACs verify end-to-end agai
 **Status:** planning
 
 The spine: a signed-in account holder creates a game from just two team names and a date/time, becoming organizer/scorer; a visitor with no account cannot.
-- **Contract (TypeSpec + ext types, first):** `Game` model (id, two `TeamSide` stubs `{name}`, `scheduledAt`, `status`, `organizerID`/`scorerID`) and a `createGame` operation requiring authentication, in `api4gameboard.tsp` + the `gameboard-ext/backend` Go types + `@sneat/extension-gameboard-contract`; generate Go + TS.
+- **Contract (TypeSpec + ext types, first):** `Game` model (id, two `TeamSide` stubs `{name}`, `scheduledAt`, `status`, `organizerID`/`scorerID`) and a `createGame` operation requiring authentication, in `api4gameboard.tsp` + the `ext-gameboard/backend` Go types + `@sneat/extension-gameboard-contract`; generate Go + TS.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore): persist the game at root `/ext/gameboard/games/{gameID}` (belongs to no space) with two ad-hoc sides and `organizerID = authenticated user`; reject unauthenticated callers. No roster, lineup, venue, or roles required.
 - **Frontend subtask** (`@sneat/extension-gameboard-*`): the create form taking two team names + date/time; the account gate (one-tap sign-in) before submit; no-account visitors are blocked from creating.
 

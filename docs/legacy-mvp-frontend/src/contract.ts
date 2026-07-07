@@ -1,5 +1,5 @@
 // Wire types for the gameboard API — a thin client mirror of
-// gameboard-ext/typespec/api4gameboard.tsp. The app is a thin client: the
+// ext-gameboard/typespec/api4gameboard.tsp. The app is a thin client: the
 // scoreboard renders server-folded state (GET /state), so it does NOT re-fold
 // (the Go↔TS reducer parity already lives in @sneat/extension-gameboard-contract).
 //

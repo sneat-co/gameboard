@@ -20,7 +20,7 @@ import (
 // gameboard backend module is built in a public-only CI. Importing them
 // directly would be both a dependency-weight and an import-cycle hazard. So the
 // gameboard module stays dependency-free (its go.mod requires only dalgo +
-// gameboard-ext + strongoapp) and the MOUNTED build injects the real behaviour
+// ext-gameboard + strongoapp) and the MOUNTED build injects the real behaviour
 // through these ports — exactly the pattern eventius uses
 // (eventius/backend/eventius/ports.go + sneat-go/pkg/modules/eventius/adapters.go).
 //

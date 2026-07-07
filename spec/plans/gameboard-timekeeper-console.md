@@ -15,7 +15,7 @@ status: Approved
 
 ## Summary
 
-Implements the [`timekeeper-console`](../features/sports/gameboard-live/timekeeper-console/README.md) Feature as **contract-first vertical slices**. `gameboard` is a **root/global extension**: each game lives at `/ext/gameboard/games/{gameID}` with an append-only event log at `/ext/gameboard/games/{gameID}/events/{eventID}`; teams are sneat spaces referenced by id. Every task freezes its **CONTRACT** first (TypeSpec `api4gameboard.tsp` + Go ext types in `gameboard-ext/backend` + TS `@sneat/extension-gameboard-contract`), then splits into a **backend subtask** (`gameboard/backend`, dalgo→Firestore appends over root `/ext/gameboard/...`) and a **frontend subtask** (`@sneat/extension-gameboard-internal`) that proceed in parallel against the frozen types. All 7 Feature ACs are covered; none deferred.
+Implements the [`timekeeper-console`](../features/sports/gameboard-live/timekeeper-console/README.md) Feature as **contract-first vertical slices**. `gameboard` is a **root/global extension**: each game lives at `/ext/gameboard/games/{gameID}` with an append-only event log at `/ext/gameboard/games/{gameID}/events/{eventID}`; teams are sneat spaces referenced by id. Every task freezes its **CONTRACT** first (TypeSpec `api4gameboard.tsp` + Go ext types in `ext-gameboard/backend` + TS `@sneat/extension-gameboard-contract`), then splits into a **backend subtask** (`gameboard/backend`, dalgo→Firestore appends over root `/ext/gameboard/...`) and a **frontend subtask** (`@sneat/extension-gameboard-internal`) that proceed in parallel against the frozen types. All 7 Feature ACs are covered; none deferred.
 
 ## Approach
 
@@ -34,7 +34,7 @@ Ordering is dependency-driven. Task 1 establishes the **authority gate** (accoun
 **Status:** planning
 
 Establish the write-boundary gate: every timekeeper append requires a signed-in sneat account holding the clock/board-runner game-day role; unauthorized or anonymous callers are refused, and an authorized append reflects live on the scoreboard projection.
-- **Contract (TypeSpec + ext types, first):** in `api4gameboard.tsp`, define the authenticated append envelope and the `source-authority` discriminator for the clock/board-runner role (reusing the frozen event-timeline envelope); emit the Go ext types in `gameboard-ext/backend` and `@sneat/extension-gameboard-contract`.
+- **Contract (TypeSpec + ext types, first):** in `api4gameboard.tsp`, define the authenticated append envelope and the `source-authority` discriminator for the clock/board-runner role (reusing the frozen event-timeline envelope); emit the Go ext types in `ext-gameboard/backend` and `@sneat/extension-gameboard-contract`.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore appends): enforce account + clock/board-runner role at the append boundary over root `/ext/gameboard/games/{gameID}/events`; refuse writes lacking the role.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): gate the console UI on sign-in + role; surface the live scoreboard projection reflecting an authorized append.
 

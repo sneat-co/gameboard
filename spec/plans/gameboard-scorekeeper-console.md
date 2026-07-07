@@ -15,7 +15,7 @@ status: Approved
 
 ## Summary
 
-Implements the [`scorekeeper-console`](../features/sports/gameboard-live/scorekeeper-console/README.md) Feature as **contract-first full-stack vertical slices**. Each task first freezes its API contract — TypeSpec (`api4gameboard.tsp`) plus the shared `gameboard-ext` extension types (`gameboard-ext/backend` Go + `@sneat/extension-gameboard-contract` TS) — then splits into a **backend subtask** (`gameboard/backend`, appending authoritative score/foul/substitution events to the event log at `/ext/gameboard/games/{gameID}/events/{eventID}` via dalgo→Firestore) and a **frontend subtask** (`@sneat/extension-gameboard-internal`) implemented in parallel against the frozen types. All 7 Feature ACs are covered; none deferred.
+Implements the [`scorekeeper-console`](../features/sports/gameboard-live/scorekeeper-console/README.md) Feature as **contract-first full-stack vertical slices**. Each task first freezes its API contract — TypeSpec (`api4gameboard.tsp`) plus the shared `ext-gameboard` extension types (`ext-gameboard/backend` Go + `@sneat/extension-gameboard-contract` TS) — then splits into a **backend subtask** (`gameboard/backend`, appending authoritative score/foul/substitution events to the event log at `/ext/gameboard/games/{gameID}/events/{eventID}` via dalgo→Firestore) and a **frontend subtask** (`@sneat/extension-gameboard-internal`) implemented in parallel against the frozen types. All 7 Feature ACs are covered; none deferred.
 
 ## Approach
 
@@ -23,7 +23,7 @@ Each task is a thin vertical slice shipping its ACs end-to-end. The **cross-plan
 
 Within a task the order is **contract-first**:
 
-1. **Contract** — author/extend the slice's event payloads in `api4gameboard.tsp` and the `gameboard-ext` types (Go + TS). This frozen contract is the integration boundary between backend and frontend.
+1. **Contract** — author/extend the slice's event payloads in `api4gameboard.tsp` and the `ext-gameboard` types (Go + TS). This frozen contract is the integration boundary between backend and frontend.
 2. **Backend subtask** ∥ **Frontend subtask** — each implemented by its own agent against the generated/frozen types, in parallel.
 
 A task is done only when both subtasks land and its ACs verify end-to-end against the contract.
@@ -39,7 +39,7 @@ Order is dependency-ordered. The **authority gate (Task 1)** comes first — not
 **Status:** planning
 
 Operating the console requires a sneat.app account and the score-sheet-keeper game-day role; the write boundary accepts an authorized scorekeeper's appends and refuses everyone else.
-- **Contract (TypeSpec + ext types, first):** in `api4gameboard.tsp`, define the authorization envelope for every scorekeeper append (game id, actor account, asserted game-day role) and the refusal response; freeze the score-sheet-keeper role constant in `gameboard-ext` (Go + `@sneat/extension-gameboard-contract`), consuming the frozen `gameboard-event-timeline` `source-authority` shape.
+- **Contract (TypeSpec + ext types, first):** in `api4gameboard.tsp`, define the authorization envelope for every scorekeeper append (game id, actor account, asserted game-day role) and the refusal response; freeze the score-sheet-keeper role constant in `ext-gameboard` (Go + `@sneat/extension-gameboard-contract`), consuming the frozen `gameboard-event-timeline` `source-authority` shape.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore appends to the event log): enforce account + score-sheet-keeper role (read from the team space via sneat-team `roles`) at the append boundary onto `/ext/gameboard/games/{gameID}/events`; reject unauthenticated or unauthorized writes.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): gate console entry/operation on sign-in + the role, surfacing a sign-in / not-authorized state for users lacking it.
 
@@ -50,7 +50,7 @@ Operating the console requires a sneat.app account and the score-sheet-keeper ga
 **Status:** planning
 
 The scorekeeper records a basket for a team by point value and attributes it to an on-court scorer with an optional on-court assist, increasing the projected score.
-- **Contract (TypeSpec + ext types, first):** define the `ScoreEvent` payload (team space id, points ∈ {1,2,3}, scorer player ref, optional assist player ref) in `api4gameboard.tsp` + `gameboard-ext`, plus the record-basket append operation over the frozen event-timeline append.
+- **Contract (TypeSpec + ext types, first):** define the `ScoreEvent` payload (team space id, points ∈ {1,2,3}, scorer player ref, optional assist player ref) in `api4gameboard.tsp` + `ext-gameboard`, plus the record-basket append operation over the frozen event-timeline append.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore appends to the event log): append the score event to `/ext/gameboard/games/{gameID}/events`; the projection fold raises the team score by the points value.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): the FT/2/3 point pad with a scorer picker from the team's on-court list and an optional assist picker (minor publish-consent honoured).
 
@@ -61,7 +61,7 @@ The scorekeeper records a basket for a team by point value and attributes it to 
 **Status:** planning
 
 The console maintains the authoritative on-court list as the fold of lineup + substitution events: an equal-count out/in swap that cannot confirm while counts differ, and confirming a pre-selected incoming coach substitution request.
-- **Contract (TypeSpec + ext types, first):** define the `SubstitutionEvent` payload (team space id, players-out refs, players-in refs) and both the standalone-swap and confirm-coach-request append operations in `api4gameboard.tsp` + `gameboard-ext`; specify the equal-count confirm precondition.
+- **Contract (TypeSpec + ext types, first):** define the `SubstitutionEvent` payload (team space id, players-out refs, players-in refs) and both the standalone-swap and confirm-coach-request append operations in `api4gameboard.tsp` + `ext-gameboard`; specify the equal-count confirm precondition.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore appends to the event log): append a substitution event per pair onto the event log; reject unequal out/in counts; the on-court fold reflects the swap. The coach-request confirm records the same authoritative substitution event.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): multi-select out/in substitution UI (confirm disabled while counts differ; add-from-roster where sneat-team allows) and a load-incoming-coach-request view that pre-selects exactly the coach's players for one-tap confirm.
 
@@ -72,7 +72,7 @@ The console maintains the authoritative on-court list as the fold of lineup + su
 **Status:** planning
 
 When the scorer taps a basket for a player not on the on-court list, the console folds a substitution into the scoring flow, then attributes the basket to the now-on-court scorer.
-- **Contract (TypeSpec + ext types, first):** specify the inline flow as the composition of Task 3's `SubstitutionEvent` append followed by Task 2's `ScoreEvent` append (no new event type) and document the ordering guarantee in `api4gameboard.tsp` + `gameboard-ext`.
+- **Contract (TypeSpec + ext types, first):** specify the inline flow as the composition of Task 3's `SubstitutionEvent` append followed by Task 2's `ScoreEvent` append (no new event type) and document the ordering guarantee in `api4gameboard.tsp` + `ext-gameboard`.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore appends to the event log): accept the substitution append then the score append; the on-court list updates before attribution so the scorer is valid.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): the inline prompt — pick who they replaced (from on-court) or add from roster/off-court — that updates the on-court list, then attributes the pending basket.
 
@@ -83,7 +83,7 @@ When the scorer taps a basket for a player not on the on-court list, the console
 **Status:** planning
 
 An individual foul on an on-court player increments that player's personal foul count and the team foul count; the projection shows the opponent in the bonus once the team-foul limit is reached.
-- **Contract (TypeSpec + ext types, first):** define the `FoulEvent` payload (team space id, fouling player ref) and the record-foul append operation in `api4gameboard.tsp` + `gameboard-ext`. The team-foul-limit/bonus **projection rule** (threshold + per-period reset) is owned by the [`gameboard-scoreboard`](gameboard-scoreboard.md) read-fold and referenced here — this console only appends the `FoulEvent`.
+- **Contract (TypeSpec + ext types, first):** define the `FoulEvent` payload (team space id, fouling player ref) and the record-foul append operation in `api4gameboard.tsp` + `ext-gameboard`. The team-foul-limit/bonus **projection rule** (threshold + per-period reset) is owned by the [`gameboard-scoreboard`](gameboard-scoreboard.md) read-fold and referenced here — this console only appends the `FoulEvent`.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore appends to the event log): append the foul event; the fold increments personal + team foul counts and flips the opponent into bonus/penalty at the limit.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): per-player foul entry showing personal foul counts, team foul count, and the bonus/penalty indicator.
 
@@ -94,7 +94,7 @@ An individual foul on an on-court player increments that player's personal foul 
 **Status:** planning
 
 The on-court state recorded here is authoritative: when it diverges from a private play-time report, the official substitution takes precedence and play-time reconciles to it.
-- **Contract (TypeSpec + ext types, first):** expose the authoritative on-court fold (the deterministic projection of lineup + substitution events) as the canonical read in `api4gameboard.tsp` + `gameboard-ext`, marked as the `official-substitution-precedence` source for play-time.
+- **Contract (TypeSpec + ext types, first):** expose the authoritative on-court fold (the deterministic projection of lineup + substitution events) as the canonical read in `api4gameboard.tsp` + `ext-gameboard`, marked as the `official-substitution-precedence` source for play-time.
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore appends to the event log): serve the official on-court fold from the event log as the precedence source; play-time defers to it rather than appending here.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): surface the authoritative on-court list as the canonical read consumed where play-time's crowd/private accounting would otherwise diverge.
 

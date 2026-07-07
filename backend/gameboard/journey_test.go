@@ -8,7 +8,7 @@ import (
 	"testing"
 
 	"github.com/dal-go/dalgo/adapters/dalgo2memory"
-	et "github.com/sneat-co/gameboard-ext/backend/eventtimeline"
+	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
 // newServer wires the full stack (Handler → Service → dalgo store) for tests.

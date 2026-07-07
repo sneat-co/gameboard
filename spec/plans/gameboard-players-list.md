@@ -13,7 +13,7 @@ status: Approved
 
 ## Summary
 
-Implements the [`players-list`](../features/sports/gameboard-live/players-list/README.md) Feature as **contract-first vertical slices**. The list is a **pure projection that owns no state**: a deterministic read-side fold over the frozen `event-timeline` projection (points/fouls), `play-time` on-court intervals (minutes), and `sneat-team` roster + minor publish-consent. Each task first **freezes its contract** (TypeSpec `api4gameboard.tsp` + the Go `gameboard-ext/backend` types + the TS `@sneat/extension-gameboard-contract`), then splits into a **backend subtask** (`gameboard/backend`, a dalgo→Firestore read-fold over root `/ext/gameboard/games/{gameID}` and its `events/{eventID}` log) and a **frontend subtask** (`@sneat/extension-gameboard-internal`, the one shared list component reused by `coach-console`, `spectator-screen`, and `post-game-recap`). All six Feature ACs are covered; none deferred.
+Implements the [`players-list`](../features/sports/gameboard-live/players-list/README.md) Feature as **contract-first vertical slices**. The list is a **pure projection that owns no state**: a deterministic read-side fold over the frozen `event-timeline` projection (points/fouls), `play-time` on-court intervals (minutes), and `sneat-team` roster + minor publish-consent. Each task first **freezes its contract** (TypeSpec `api4gameboard.tsp` + the Go `ext-gameboard/backend` types + the TS `@sneat/extension-gameboard-contract`), then splits into a **backend subtask** (`gameboard/backend`, a dalgo→Firestore read-fold over root `/ext/gameboard/games/{gameID}` and its `events/{eventID}` log) and a **frontend subtask** (`@sneat/extension-gameboard-internal`, the one shared list component reused by `coach-console`, `spectator-screen`, and `post-game-recap`). All six Feature ACs are covered; none deferred.
 
 ## Approach
 
@@ -32,7 +32,7 @@ Slices are dependency-ordered. **Task 1** establishes the core fold + DTO + the 
 **Status:** planning
 
 The deterministic core fold: each player's jersey #, name, points, personal fouls, and on-court minutes, working live and as a final box score, ordered for live/operational surfaces.
-- **Contract (TypeSpec + ext types, first):** the `PlayerStatRow` DTO (jersey #, name, points, personalFouls, minutesOnCourt) and the list-players operation in `api4gameboard.tsp`; the **default ordering rule** = ascending numeric jersey, un-numbered last by name, applied within on-court/bench groups when a surface groups them. Generate Go (`gameboard-ext/backend`) + TS (`@sneat/extension-gameboard-contract`).
+- **Contract (TypeSpec + ext types, first):** the `PlayerStatRow` DTO (jersey #, name, points, personalFouls, minutesOnCourt) and the list-players operation in `api4gameboard.tsp`; the **default ordering rule** = ascending numeric jersey, un-numbered last by name, applied within on-court/bench groups when a surface groups them. Generate Go (`ext-gameboard/backend`) + TS (`@sneat/extension-gameboard-contract`).
 - **Backend subtask** (`gameboard/backend`, dalgo→Firestore read-fold): the deterministic fold over the `event-timeline` projection (points/fouls) + `play-time` on-court intervals (minutes), read from root `/ext/gameboard/games/{gameID}/events/{eventID}`; identical on recompute, live and final; emits rows in the default order.
 - **Frontend subtask** (`@sneat/extension-gameboard-internal`): the shared players-list component rendering the DTO rows in contract order, reused by all three consumer surfaces.
 

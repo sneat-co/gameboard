@@ -1,5 +1,5 @@
 // Minimal client mirror of the gameboard new-game wire contract
-// (gameboard-ext/typespec/api4gameboard.tsp). Productionization: replace with an
+// (ext-gameboard/typespec/api4gameboard.tsp). Productionization: replace with an
 // import from @sneat/extension-gameboard-contract once that lib is published.
 
 export type TeamSide = 'home' | 'away';
