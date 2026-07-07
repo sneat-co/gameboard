@@ -9,6 +9,7 @@ allowBuilds:
   msgpackr-extract: true
   nx: true
   protobufjs: true
+  sharp: true
   stockfish: true
   unrs-resolver: true
   workerd: true
@@ -25,6 +26,7 @@ onlyBuiltDependencies:
   - msgpackr-extract
   - nx
   - protobufjs
+  - sharp
   - stockfish
   - unrs-resolver
   - workerd
