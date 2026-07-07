@@ -11,6 +11,7 @@ allowBuilds:
   protobufjs: true
   stockfish: true
   unrs-resolver: true
+  workerd: true
 minimumReleaseAgeExclude:
   - '@sneat/*'
 onlyBuiltDependencies:
@@ -26,3 +27,4 @@ onlyBuiltDependencies:
   - protobufjs
   - stockfish
   - unrs-resolver
+  - workerd
