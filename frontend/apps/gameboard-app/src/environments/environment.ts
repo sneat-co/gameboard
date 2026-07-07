@@ -13,6 +13,9 @@ export const gameboardAppEnvironmentConfig: IEnvironmentConfig =
   appEnvironmentConfig({
     production: true,
     agents: {},
+    // GA4 for gameboard.live. Sends via gtag through the shared analytics
+    // fan-out (see provideSneatAnalytics), tagging every hit surface=app.
+    googleAnalytics: { measurementId: 'G-D85S1P0EZS' },
     firebaseConfig: {
       projectId: 'sneat-eur3-1',
       appId: '1:588648831063:web:303af7e0c5f8a7b10d6b12',
