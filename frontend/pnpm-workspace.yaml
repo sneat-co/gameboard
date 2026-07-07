@@ -9,8 +9,10 @@ allowBuilds:
   msgpackr-extract: true
   nx: true
   protobufjs: true
+  sharp: true
   stockfish: true
   unrs-resolver: true
+  workerd: true
 minimumReleaseAgeExclude:
   - '@sneat/*'
 onlyBuiltDependencies:
@@ -24,5 +26,7 @@ onlyBuiltDependencies:
   - msgpackr-extract
   - nx
   - protobufjs
+  - sharp
   - stockfish
   - unrs-resolver
+  - workerd
