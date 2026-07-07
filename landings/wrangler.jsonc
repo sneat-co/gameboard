@@ -2,7 +2,32 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gameboard-live",
   "compatibility_date": "2026-06-23",
+  // Also exposed on *.workers.dev so the merged worker can be verified directly,
+  // bypassing the zone routes that (during the transition) still shadow /app/*
+  // and /__/auth/* to the legacy gameboard-app worker. Mirrors rsvp.express.
+  "workers_dev": true,
+  // Edge router: legacy /app/* -> 301; reserved public paths -> landing;
+  // everything else -> the root-mounted Angular SPA (index.app.html).
+  // run_worker_first makes the Worker authoritative for the split (see
+  // worker.js). Mirrors rsvp.express / requoter.app.
+  //
+  // One worker serves the whole gameboard.live/* zone: a Workers-static-assets
+  // worker cannot be routed on a path (Cloudflare rejects `gameboard.live/app/*`)
+  // and `/*` would collide on the apex, so the split lives in worker.js instead
+  // of a second worker.
+  "main": "worker.js",
   "assets": {
-    "directory": "./dist"
-  }
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "none"
+  },
+  // gameboard.live is attached to this worker as a Cloudflare **Custom Domain**
+  // (Cloudflare manages the proxied DNS record + TLS cert). Declaring it here
+  // keeps repo config matching reality. NOTE: attaching/creating a custom domain
+  // requires the deploy token to have Zone:DNS:Edit; it is already attached, so a
+  // scoped CLOUDFLARE_API_TOKEN just keeps it in sync.
+  "routes": [
+    { "pattern": "gameboard.live", "custom_domain": true }
+  ]
 }

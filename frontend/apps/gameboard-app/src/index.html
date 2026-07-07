@@ -3,9 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <title>gameboard-app</title>
-    <!-- Served under the /app/ prefix on gameboard.live (and via the local
-         Caddy proxy). The Cloudflare Worker strips /app before asset lookup. -->
-    <base href="/app/" />
+    <!-- Root-mounted on gameboard.live: the single `gameboard-live` worker
+         serves this SPA shell for application deep links (see
+         landings/worker.js). Legacy `/app/*` links 301-redirect to the
+         prefix-stripped path. -->
+    <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
   </head>
