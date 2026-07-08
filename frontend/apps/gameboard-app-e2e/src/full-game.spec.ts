@@ -37,9 +37,9 @@ import {
 //      driven via the lifecycle helper (real HTTP → gameboardd → emulator), not
 //      the auth-gated new-game UI form (UI authenticated-create is deferred to
 //      the Auth-emulator slice — see new-game-chain.spec.ts).
-//   2. The Angular app is served at baseHref `/app/`: console at
-//      `/app/g/<id>/console`, public board at `/app/g/<id>`, recap at
-//      `/app/g/<id>/recap`.
+//   2. The Angular app is served at baseHref `/`: console at
+//      `/g/<id>/console`, public board at `/g/<id>`, recap at
+//      `/g/<id>/recap`.
 //   3. Polling is 2 s; Playwright's auto-retrying assertions (5 s default)
 //      absorb the first poll cycle and any in-flight append ordering.
 //   4. Minor-safety (decision 7): the no-consent minor p2 renders as `#23`,
@@ -76,7 +76,7 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   expect(record.status).toBe('scheduled');
 
   // -------------------------------------------------------------------------
-  // PHASE 2 — CONSOLE DRIVE (`/app/g/<id>/console`): drive the full lifecycle
+  // PHASE 2 — CONSOLE DRIVE (`/g/<id>/console`): drive the full lifecycle
   // through the REAL Ionic console UI — go-live → period 1 → clock start
   // (→ 10:00, running) → score home +2/+3/FT + attributed +2(p1) and away +2
   // → 5 away fouls (→ home bonus) → subs p1(adult)/p2(no-consent minor)/
@@ -86,7 +86,7 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   await driveFullGameViaConsole(page, gameID);
 
   // -------------------------------------------------------------------------
-  // PHASE 3 — PUBLIC SCOREBOARD (`/app/g/<id>`): assert board == fold.
+  // PHASE 3 — PUBLIC SCOREBOARD (`/g/<id>`): assert board == fold.
   // -------------------------------------------------------------------------
   // First confirm the deterministic fold at the API layer; the public board
   // must equal exactly this.
@@ -104,7 +104,7 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   expect(fold.onCourt['home'], 'fold oncourt home').toContain('p1');
   expect(fold.onCourt['home'], 'fold oncourt home').toContain('p2');
 
-  await page.goto(`/app/g/${gameID}`);
+  await page.goto(`/g/${gameID}`);
   await expect(page.getByTestId('score-home')).toHaveText(
     String(FULL_GAME_FOLD.scoreHome),
   );
@@ -135,11 +135,11 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   await expect(page.getByTestId('possession')).toHaveText('away');
 
   // -------------------------------------------------------------------------
-  // PHASE 4 — RECAP (`/app/g/<id>/recap`): box score reflects the attributed
+  // PHASE 4 — RECAP (`/g/<id>/recap`): box score reflects the attributed
   // scoring and is minor-safe — the adult by name with points; the no-consent
   // minor by `#23`, never the name.
   // -------------------------------------------------------------------------
-  await page.goto(`/app/g/${gameID}/recap`);
+  await page.goto(`/g/${gameID}/recap`);
   const recap = page.getByTestId('recap');
   await expect(recap).toBeVisible();
 
@@ -165,7 +165,7 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   // PHASE 5 — FOLLOW (on the public scoreboard): an anonymous follow is
   // rejected with 'account required' (real client-auth rejection — no mocking).
   // -------------------------------------------------------------------------
-  await page.goto(`/app/g/${gameID}`);
+  await page.goto(`/g/${gameID}`);
   const followBtn = page.getByTestId('follow-home');
   await expect(followBtn).toBeVisible();
   await expect(page.getByTestId('follow-status')).toHaveText('');

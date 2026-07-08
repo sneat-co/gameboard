@@ -18,8 +18,8 @@ import {
 //   1. gameboardd's devIdentity authorizes all writes without a Firebase token,
 //      so the console route — intentionally NOT auth-guarded (decision 5) — is
 //      reachable and drivable by this anonymous E2E session.
-//   2. The Angular app is served at baseHref `/app/`, so the console is at
-//      `/app/g/<gameID>/console` and the public board at `/app/g/<gameID>`.
+//   2. The Angular app is served at baseHref `/`, so the console is at
+//      `/g/<gameID>/console` and the public board at `/g/<gameID>`.
 //   3. A playerOn-only substitution adds the id to onCourt (confirmed in
 //      Slice 2 from the backend journey test).
 //   4. Console controls append-then-refresh; Playwright's auto-retrying
@@ -60,7 +60,7 @@ test('real-stack: console drives a whole game and the public board reflects the 
 
   // 4. The PUBLIC scoreboard equals the fold (decision 1). Navigate to the
   //    read-only board — NO mocking.
-  await page.goto(`/app/g/${gameID}`);
+  await page.goto(`/g/${gameID}`);
   await expect(page.getByTestId('score-home')).toHaveText(
     String(FULL_GAME_FOLD.scoreHome),
   );

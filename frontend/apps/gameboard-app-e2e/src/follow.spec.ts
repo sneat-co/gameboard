@@ -35,7 +35,7 @@ test('real-stack: anonymous follow → "account required" (client-auth rejection
   const { gameID } = game;
 
   // 2. Navigate the real browser to the public scoreboard (anonymous — no session).
-  await page.goto(`/app/g/${gameID}`);
+  await page.goto(`/g/${gameID}`);
 
   // 3. The follow-home button must be visible on the spectator surface.
   const followBtn = page.getByTestId('follow-home');

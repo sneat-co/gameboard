@@ -10,7 +10,7 @@ import { test, expect } from '@playwright/test';
 test('sign-in affordance is shown and does not block editing', async ({
   page,
 }) => {
-  await page.goto('/app/new-game');
+  await page.goto('/new-game');
   await expect(page.locator('gameboard-new-game-page')).toBeVisible({
     timeout: 20_000,
   });
@@ -31,7 +31,7 @@ test('sign-in affordance is shown and does not block editing', async ({
 test('signing in mid-form returns to /new-game with the draft intact', async ({
   page,
 }) => {
-  await page.goto('/app/new-game');
+  await page.goto('/new-game');
   await expect(page.locator('gameboard-new-game-page')).toBeVisible({
     timeout: 20_000,
   });
@@ -51,7 +51,7 @@ test('signing in mid-form returns to /new-game with the draft intact', async ({
 
   // Return to /new-game (what the login page does after auth) — the draft
   // survives because it lives in localStorage.
-  await page.goto('/app/new-game');
+  await page.goto('/new-game');
   await expect(page.locator('gameboard-new-game-page')).toBeVisible({
     timeout: 20_000,
   });

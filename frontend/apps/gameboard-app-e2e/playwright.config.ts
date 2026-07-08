@@ -20,17 +20,13 @@ const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
  * (see .github/workflows/ci.yml and the local run command in the slice brief);
  * gameboardd's newStore() reads it and wires the Firestore-backed dalgo DB.
  *
- * Same-origin static mapping (replaces the old Caddy server): the app is built
- * with baseHref `/app/`, so it requests assets under `/app/…`. gameboardd's
- * FileServer serves GAMEBOARD_STATIC_DIR at `/` and history-falls-back unknown
- * non-API paths to `<root>/index.html`. We therefore lay out a small static
- * root:
- *
- *   <dist>/e2e-static/app   -> symlink to the built `browser/` dir  (/app/* assets)
- *   <dist>/e2e-static/index.html -> copy of browser/index.html      (deep-link SPA fallback)
- *
- * so `/app/`, `/app/<asset>` and deep links like `/app/g/<id>` all resolve to
- * the app shell with correct asset content-types, same-origin with the API.
+ * Same-origin static mapping: the app is root-mounted (baseHref `/`, matching
+ * the production `gameboard-live` worker), so it requests assets under `/…`.
+ * gameboardd's FileServer serves GAMEBOARD_STATIC_DIR at `/` and
+ * history-falls-back unknown non-API paths to `<root>/index.html`. We therefore
+ * point GAMEBOARD_STATIC_DIR straight at the built `browser/` dir, so `/`,
+ * `/<asset>` and deep links like `/g/<id>` all resolve to the app shell with
+ * correct asset content-types, same-origin with the API.
  */
 export default defineConfig({
   ...nxE2EPreset(__filename, { testDir: './src' }),
@@ -49,12 +45,8 @@ export default defineConfig({
       '[ -n "$FIRESTORE_EMULATOR_HOST" ]' +
       ' || { echo "Real-stack E2E requires FIRESTORE_EMULATOR_HOST — run via: firebase emulators:exec --only firestore --project demo-gameboard \'...\'" >&2; exit 1; }' +
       ' && pnpm exec nx build gameboard-app' +
-      ' && rm -rf dist/apps/gameboard-app/e2e-static' +
-      ' && mkdir -p dist/apps/gameboard-app/e2e-static' +
-      ' && ln -s ../browser dist/apps/gameboard-app/e2e-static/app' +
-      ' && cp dist/apps/gameboard-app/browser/index.html dist/apps/gameboard-app/e2e-static/index.html' +
       ' && GAMEBOARD_ADDR=:4200' +
-      ' GAMEBOARD_STATIC_DIR="$PWD/dist/apps/gameboard-app/e2e-static"' +
+      ' GAMEBOARD_STATIC_DIR="$PWD/dist/apps/gameboard-app/browser"' +
       ' go -C ../backend run ./cmd/gameboardd',
     // gameboardd answers /health as soon as it is listening.
     url: 'http://localhost:4200/health',

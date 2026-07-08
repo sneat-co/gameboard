@@ -19,7 +19,7 @@ test('anonymous "Create game" routes through sign-in and writes nothing', async 
     return route.abort();
   });
 
-  await page.goto('/app/new-game');
+  await page.goto('/new-game');
   await expect(page.locator('gameboard-new-game-page')).toBeVisible({
     timeout: 20_000,
   });

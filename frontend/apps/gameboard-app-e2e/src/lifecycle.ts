@@ -330,7 +330,7 @@ export const FULL_GAME_FOLD = {
 } as const;
 
 /**
- * Drive the REAL operator console UI at `/app/g/<gameID>/console` through a full
+ * Drive the REAL operator console UI at `/g/<gameID>/console` through a full
  * game lifecycle — go-live → period → clock → score (incl. the attributed
  * `home-2-by-p1`) → 5 away fouls→bonus → subs → timeout → possession → final —
  * clicking the actual Ionic controls (no `page.route`/mocking). Each click is a
@@ -342,7 +342,7 @@ export async function driveFullGameViaConsole(
   page: Page,
   gameID: string,
 ): Promise<void> {
-  await page.goto(`/app/g/${gameID}/console`);
+  await page.goto(`/g/${gameID}/console`);
 
   // 1–2. tip-off: go live, period 1, start the clock (legacy 600000 = 10:00)
   await page.getByTestId('go-live').click();
