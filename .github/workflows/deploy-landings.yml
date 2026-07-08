@@ -1,17 +1,34 @@
-name: Deploy landings (Cloudflare)
+name: Deploy landing + app (Cloudflare)
 
-# Manual deploy of the Astro landing site (landings/) to Cloudflare
-# (Workers static assets, worker "gameboard-live") at the gameboard.live root.
-# Manual (workflow_dispatch) on purpose: it requires the CLOUDFLARE_*
-# repository secrets, so it must not run automatically until those are set.
-# Once the secrets exist, switch the trigger to `push: branches: [main]`
-# (with `paths: [landings/**]`) if you want auto-deploy.
+# Deploy of the single gameboard.live origin to Cloudflare (Workers static assets
+# + a worker "gameboard-live" that splits landing vs the root-mounted Angular app
+# gameboard-app). `landings/pnpm build` builds BOTH the Astro landing and the
+# Angular app, then assembles them into one dist/ (see
+# landings/scripts/assemble-app.mjs and landings/worker.js). So this job installs
+# deps for BOTH the Nx workspace (frontend/) and landings/.
 #
-# Standalone (not the shared cf-deploy.yml): that reusable workflow builds with
-# `nx build`, but landings is an Astro project built with `pnpm build`.
+# One worker for the whole zone: a Workers-static-assets worker cannot be routed
+# on a URL with a path component (Cloudflare rejects `gameboard.live/app/*`) and
+# `/*` collides with the landing on the apex, so the landing worker serves the
+# whole `gameboard.live/*` zone and routes to the app internally (worker.js).
+#
+# Standalone (not the shared cf-deploy.yml): that reusable workflow builds with a
+# single `nx build`, but landings is an Astro project whose `pnpm build`
+# orchestrates the app build + assembly.
+#
+# NOTE: the worker's route (gameboard.live custom domain) is declared in
+# landings/wrangler.jsonc. The CLOUDFLARE_API_TOKEN must include Workers Scripts
+# + Workers Routes edit (and Zone:DNS:Edit to attach the custom domain, which is
+# already attached).
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths:
+      - "landings/**"
+      - "frontend/apps/gameboard-app/**"
+      - "frontend/libs/**"
 
 jobs:
   deploy:
@@ -23,12 +40,17 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Setup pnpm + Node
+      - name: Setup pnpm + Node (frontend — for the Angular app build)
+        uses: sneat-co/cicd/actions/setup-pnpm-node@main
+        with:
+          working-directory: frontend
+
+      - name: Setup pnpm + Node (landings)
         uses: sneat-co/cicd/actions/setup-pnpm-node@main
         with:
           working-directory: landings
 
-      - name: Build
+      - name: Build combined distribution (landing + root-mounted app)
         working-directory: landings
         run: pnpm build
 
@@ -36,6 +58,13 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # Account id lives in a repo/org variable (not a secret). Passing it
+          # explicitly avoids wrangler's /memberships auto-detect, which a scoped
+          # API token can't do.
+          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: landings
           command: deploy --config wrangler.jsonc
+
+      - name: Post-deploy smoke (gameboard.live)
+        working-directory: landings
+        run: node scripts/post-deploy-smoke.mjs https://gameboard.live
