@@ -7,22 +7,29 @@ Monorepo for **GameBoard.live**. Three stacks, one repo:
 - `frontend/` — Nx + pnpm (Angular/Ionic `gameboard-app`)
 - `landings/` — Astro marketing site (was the `sneat-co/gameboard-live` repo)
 
-## Deployment — Cloudflare deploys on push to `main`
+## Deployment — GitHub Actions deploys one root-mount worker on push to `main`
 
-**Cloudflare's own Git integration builds & deploys `frontend/` (app) and
-`landings/` on every push to `main`.** There is no GitHub Actions deploy step in
-the normal flow and **no `CLOUDFLARE_*` secrets are needed** in this repo.
+**A single Cloudflare Worker `gameboard-live` serves BOTH the `landings/` Astro
+site and the `frontend/` Angular app on the whole `gameboard.live` zone**
+(root-mount pattern, like `requoter`/`rsvp-express`). `landings/worker.js` routes
+reserved public paths (`/`, static files) to the landing and everything else to
+the root-mounted app shell (`index.app.html`).
 
-- `frontend/` → Worker `gameboard-app` → `gameboard.live/app`
-- `landings/` → Worker `gameboard-live` → `gameboard.live`
+Deployed by **`.github/workflows/deploy-landings.yml`** ("Deploy landing + app")
+on push to `main` (paths `landings/**`, `frontend/apps/gameboard-app/**`,
+`frontend/libs/**`) and via `workflow_dispatch`. It builds `landings/` + the app
+(`nx build gameboard-app --base-href=/`), assembles the combined dist, deploys
+the single worker, then runs a post-deploy smoke. Requires repo secret
+`CLOUDFLARE_API_TOKEN` and var `CLOUDFLARE_ACCOUNT_ID`.
 
-`backend/` is **not** part of the Cloudflare deploy — see above (consumed by
-`sneat-co/sneat-go`).
+- `landings/` + `frontend/` → Worker `gameboard-live` → whole `gameboard.live` zone
+- Firebase auth (`/__/*`) is served by the shared `sneat-firebase-auth-proxy` worker
+- `backend/` is **not** deployed here — it's a Go module consumed by `sneat-co/sneat-go`
 
-The `.github/workflows/deploy-app.yml` and `deploy-landings.yml` files are
-**manual (`workflow_dispatch`) fallbacks only** — not the live deploy path.
-Their in-file comments about needing `CLOUDFLARE_*` secrets apply only to that
-manual fallback; ignore them for normal deploys.
+**Note:** the previous split setup (separate `gameboard-app` worker at
+`gameboard.live/app/*`, plus Cloudflare's own Git-integration builds) has been
+retired — the CF Workers Builds triggers were disconnected so GitHub Actions is
+the single deploy path.
 
 # AI agent guidance
 
