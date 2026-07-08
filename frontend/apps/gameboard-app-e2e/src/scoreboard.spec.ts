@@ -9,9 +9,9 @@ import { createGame, getState, seedScoredGame } from './lifecycle';
 //   2. The fold populates `onCourt[side]` by adding `playerOn` IDs from
 //      substitution events (confirmed from journey_test.go in the backend).
 //      A playerOn-only sub (no playerOff) simply adds the id to onCourt.
-//   3. The Angular app is served at baseHref `/app/`, so scoreboard is at
-//      `/app/g/<gameID>` (the `/app/` prefix is part of the Playwright
-//      baseURL-relative path since gameboardd's FileServer maps `/app/*` →
+//   3. The Angular app is served at baseHref `/`, so scoreboard is at
+//      `/g/<gameID>` (the `/` prefix is part of the Playwright
+//      baseURL-relative path since gameboardd's FileServer maps `/*` →
 //      the built SPA).
 //   4. Polling interval is 2 s; Playwright's default assertion timeout (5 s)
 //      covers the first poll cycle even if the initial navigate resolves
@@ -47,7 +47,7 @@ test('real-stack: scoreboard renders the fold after seeding events', async ({
   expect(fold.onCourt['home'], 'fold oncourt home').toContain('p2');
 
   // 4. Navigate the browser to the public scoreboard — NO page.route mocking.
-  await page.goto(`/app/g/${gameID}`);
+  await page.goto(`/g/${gameID}`);
 
   // 5. Assert board == fold (decision 1).
   await expect(page.getByTestId('score-home')).toHaveText('6');
@@ -79,7 +79,7 @@ test('real-stack: scoreboard big-screen layout renders when display=big', async 
   );
   const { gameID } = game;
 
-  await page.goto(`/app/g/${gameID}?display=big`);
+  await page.goto(`/g/${gameID}?display=big`);
 
   // The scoreboard container must exist and carry the .big CSS class.
   const scoreboard = page.getByTestId('scoreboard');

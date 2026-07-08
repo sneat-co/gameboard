@@ -10,7 +10,7 @@ const DRAFT_KEY = 'gameboard.new-game.draft';
 test('new-game form auto-saves a draft and restores it after reload', async ({
   page,
 }) => {
-  await page.goto('/app/new-game');
+  await page.goto('/new-game');
   await expect(page.locator('gameboard-new-game-page')).toBeVisible({
     timeout: 20_000,
   });

@@ -6,15 +6,15 @@ import { createGame, getState, seedRecapGame } from './lifecycle';
 // Drives the REAL stack — no page.route / api4gameboard mocking. Seeds a game
 // with attributed score events (scorerID=p1, assistID=p2) through gameboardd →
 // Firestore emulator, takes it to final, then navigates the browser to
-// `/app/g/<gameID>/recap` and asserts the rendered box score equals the fold.
+// `/g/<gameID>/recap` and asserts the rendered box score equals the fold.
 //
 // Assumptions logged (as required by the brief):
 //   1. Attributed `score` events with `scorerID` and `assistID` populate
 //      `playerPoints` and `playerAssists` in the server fold (confirmed
 //      empirically: the backend's scoreboard.go foldEvent adds scorerID to
 //      playerPoints and assistID to playerAssists on each score event).
-//   2. The `recap` route is at `/app/g/<gameID>/recap` (public, no guard —
-//      decision 5). The Angular app baseHref is `/app/`.
+//   2. The `recap` route is at `/g/<gameID>/recap` (public, no guard —
+//      decision 5). The Angular app baseHref is `/`.
 //   3. The poll interval is 2 s; Playwright's default assertion timeout (5 s)
 //      covers the first refresh cycle even if navigate resolves before the first
 //      poll fires.
@@ -52,7 +52,7 @@ test('real-stack: recap renders box score from attributed scoring, minor-safe', 
   expect(fold.playerAssists['p2'], 'fold p2 assists (2 = 2×assist)').toBe(2);
 
   // 4. Navigate the browser to the public recap page — NO page.route mocking.
-  await page.goto(`/app/g/${gameID}/recap`);
+  await page.goto(`/g/${gameID}/recap`);
 
   // 5. Assert box-score == fold (decision 1, minor-safe — decision 7).
   const recap = page.getByTestId('recap');
