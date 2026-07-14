@@ -171,7 +171,7 @@ export const appRoutes: Route[] = [
     path: 'space/:spaceType/:spaceID',
     loadChildren: () =>
       import('./space/gameboard-space.routes').then(
-        (m) => m.templateSpaceRoutes,
+        (m) => m.gameboardAppSpaceRoutes,
       ),
   },
   {

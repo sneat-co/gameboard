@@ -5,8 +5,8 @@
   "prefix": "gameboard",
   "sourceRoot": "apps/gameboard-app/src",
   "tags": [
-    "type:app",
-    "scope:gameboard"
+    "layer:app",
+    "domain:gameboard"
   ],
   "targets": {
     "build": {

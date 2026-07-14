@@ -93,13 +93,15 @@
   },
   "release": {
     "projects": [
-      "ext-gameboard-contract",
-      "ext-gameboard-internal",
-      "ext-gameboard-shared"
+      "ext-gameboard-runtime"
     ],
-    "projectsRelationship": "independent",
+    "projectsRelationship": "fixed",
     "docker": {
       "skipVersionActions": true
+    },
+    "releaseTagPattern": "v{version}",
+    "changelog": {
+      "automaticFromRef": true
     },
     "version": {
       "preVersionCommand": "pnpm dlx nx run-many -t build"

@@ -15,14 +15,8 @@
     "skipDefaultLibCheck": true,
     "baseUrl": ".",
     "paths": {
-      "@sneat/extension-gameboard-contract": [
-        "./libs/extensions/gameboard/contract/src/index.ts"
-      ],
-      "@sneat/extension-gameboard-shared": [
-        "./libs/extensions/gameboard/shared/src/index.ts"
-      ],
-      "@sneat/extension-gameboard-internal": [
-        "./libs/extensions/gameboard/internal/src/index.ts"
+      "@sneat/extension-gameboard": [
+        "./libs/extensions/gameboard/runtime/src/index.ts"
       ]
     }
   },

@@ -24,8 +24,7 @@ apps/
   gameboard-app-e2e/    # Playwright e2e
 libs/extensions/gameboard/
   contract/            # @sneat/extension-gameboard-contract  — tokens & DTOs
-  internal/            # @sneat/extension-gameboard-internal   — service impls + provideGameboardInternal()
-  shared/              # @sneat/extension-gameboard-shared     — pages/components
+  runtime/             # @sneat/extension-gameboard — providers, routes and implementation
 ```
 
 ## Create a new extension
