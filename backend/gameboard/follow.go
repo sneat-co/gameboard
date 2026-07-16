@@ -56,6 +56,16 @@ type FollowStore interface {
 	ListFollows(ctx context.Context, accountID string) ([]FollowEdge, error)
 }
 
+// FollowsByTargetStore extends FollowStore with a by-target reverse query.
+// The dalgoStore implements this with a WhereField query over the follows
+// collection (same approach as ListGroupBindings). All edges are returned;
+// callers filter handle-less edges if they only want chat-deliverable ones.
+type FollowsByTargetStore interface {
+	FollowStore
+	ListFollowsByTarget(ctx context.Context, targetType FollowTargetType, targetID string) ([]FollowEdge, error)
+	DeleteFollow(ctx context.Context, e FollowEdge) error
+}
+
 const followsCollection = "follows"
 
 func followKey(e FollowEdge) *dal.Key {
@@ -111,6 +121,42 @@ func (s *dalgoStore) ListFollows(ctx context.Context, accountID string) ([]Follo
 	return out, nil
 }
 
+// ListFollowsByTarget returns all follow edges for a given target across all
+// accounts. Uses a WhereField query on targetType + targetID (same pattern as
+// ListGroupBindings). All edges are returned; caller filters handle-less ones.
+func (s *dalgoStore) ListFollowsByTarget(ctx context.Context, targetType FollowTargetType, targetID string) ([]FollowEdge, error) {
+	root := dal.NewKeyWithID(extCollection, moduleID)
+	q := dal.From(dal.NewCollectionRef(followsCollection, "", root)).NewQuery().
+		WhereField("targetType", dal.Equal, string(targetType)).
+		WhereField("targetID", dal.Equal, targetID).
+		SelectIntoRecord(func() dal.Record {
+			return dal.NewRecordWithIncompleteKey(followsCollection, reflect.String, new(followDBO))
+		})
+	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, q, s.db)
+	if err != nil {
+		return nil, fmt.Errorf("failed to list follows by target: %w", err)
+	}
+	out := make([]FollowEdge, 0, len(records))
+	for _, rec := range records {
+		dbo := rec.Data().(*followDBO)
+		out = append(out, FollowEdge{
+			AccountID: dbo.AccountID, TargetType: dbo.TargetType, TargetID: dbo.TargetID,
+			NotificationHandle: dbo.NotificationHandle,
+		})
+	}
+	return out, nil
+}
+
+// DeleteFollow removes a follow edge by its composite key.
+func (s *dalgoStore) DeleteFollow(ctx context.Context, e FollowEdge) error {
+	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		if err := tx.Delete(ctx, followKey(e)); err != nil {
+			return fmt.Errorf("failed to delete follow: %w", err)
+		}
+		return nil
+	})
+}
+
 // Follow records that accountID follows a target. An empty accountID is an
 // anonymous viewer and is rejected (account-gate). Verifies follow-requires-
 // account + account-follow-records-edge.
@@ -130,6 +176,28 @@ func (s *Service) Follows(ctx context.Context, accountID string) ([]FollowEdge, 
 		return nil, nil
 	}
 	return s.follows.ListFollows(ctx, accountID)
+}
+
+// ListFollowsByTarget returns all follow edges for a given target across all
+// accounts. Returns nil, nil when the by-target store is not configured.
+// All edges are returned; callers filter handle-less edges for chat delivery.
+func (s *Service) ListFollowsByTarget(ctx context.Context, targetType FollowTargetType, targetID string) ([]FollowEdge, error) {
+	if s.followsByTarget == nil {
+		return nil, nil
+	}
+	return s.followsByTarget.ListFollowsByTarget(ctx, targetType, targetID)
+}
+
+// Unfollow removes an account's follow edge for a target.
+// Returns ErrAnonymousFollow if accountID is empty.
+func (s *Service) Unfollow(ctx context.Context, accountID string, t FollowTargetType, targetID string) error {
+	if accountID == "" {
+		return ErrAnonymousFollow
+	}
+	if s.followsByTarget == nil {
+		return errors.New("gameboard: follow store not configured")
+	}
+	return s.followsByTarget.DeleteFollow(ctx, FollowEdge{AccountID: accountID, TargetType: t, TargetID: targetID})
 }
 
 // SetFollowNotificationHandle sets or clears the chat notification handle on a

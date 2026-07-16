@@ -22,10 +22,11 @@ var ErrNotAuthorized = errors.New("gameboard: not authorized")
 
 // Service appends authorized events and serves the deterministic fold.
 type Service struct {
-	store       EventStore
-	games       GameStore       // optional; set when the store also persists game records
-	follows     FollowStore     // optional; set when the store also persists follow edges
-	gameInvites GameInviteStore // optional; set when the store also persists game-invite aggregates
+	store           EventStore
+	games           GameStore            // optional; set when the store also persists game records
+	follows         FollowStore          // optional; set when the store also persists follow edges
+	followsByTarget FollowsByTargetStore // optional; set when store implements FollowsByTargetStore
+	gameInvites     GameInviteStore      // optional; set when the store also persists game-invite aggregates
 	// inviteComposer composes a space-linked game invite onto the shared
 	// ecosystem facades (invitus/calendarius/spaceus) when GameBoard is mounted
 	// in a space. Defaults to the standalone no-op (NewInviteComposerTODO); the
@@ -82,6 +83,9 @@ func NewService(store EventStore, opts ...ServiceOption) *Service {
 	}
 	if fs, ok := store.(FollowStore); ok {
 		s.follows = fs
+	}
+	if fbs, ok := store.(FollowsByTargetStore); ok {
+		s.followsByTarget = fbs
 	}
 	if gis, ok := store.(GameInviteStore); ok {
 		s.gameInvites = gis

@@ -135,3 +135,111 @@ func TestSetFollowNotificationHandle_AnonymousRejected(t *testing.T) {
 		t.Fatalf("expected ErrAnonymousFollow, got %v", err)
 	}
 }
+
+// TestListFollowsByTarget_AppearsAfterFollow verifies that a follow edge is
+// visible in the by-target query immediately after Follow is called.
+func TestListFollowsByTarget_AppearsAfterFollow(t *testing.T) {
+	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	ctx := context.Background()
+
+	// Follow team-1 from two accounts.
+	if err := s.Follow(ctx, "acc-1", FollowTeam, "team-1"); err != nil {
+		t.Fatalf("follow acc-1: %v", err)
+	}
+	if err := s.Follow(ctx, "acc-2", FollowTeam, "team-1"); err != nil {
+		t.Fatalf("follow acc-2: %v", err)
+	}
+	// Also follow a different target — must NOT appear.
+	if err := s.Follow(ctx, "acc-1", FollowPlayer, "player-99"); err != nil {
+		t.Fatalf("follow player: %v", err)
+	}
+
+	edges, err := s.ListFollowsByTarget(ctx, FollowTeam, "team-1")
+	if err != nil {
+		t.Fatalf("ListFollowsByTarget: %v", err)
+	}
+	if len(edges) != 2 {
+		t.Fatalf("expected 2 edges for team-1, got %d: %+v", len(edges), edges)
+	}
+	accounts := map[string]bool{}
+	for _, e := range edges {
+		accounts[e.AccountID] = true
+	}
+	if !accounts["acc-1"] || !accounts["acc-2"] {
+		t.Errorf("missing expected accounts; got %+v", accounts)
+	}
+}
+
+// TestListFollowsByTarget_GoneAfterUnfollow verifies that after an account
+// unfollows, it no longer appears in by-target results.
+func TestListFollowsByTarget_GoneAfterUnfollow(t *testing.T) {
+	db := dalgo2memory.NewDB()
+	store := NewDalgoStore(db)
+	s := NewService(store)
+	ctx := context.Background()
+
+	if err := s.Follow(ctx, "acc-del", FollowTeam, "team-del"); err != nil {
+		t.Fatalf("follow: %v", err)
+	}
+	edges, _ := s.ListFollowsByTarget(ctx, FollowTeam, "team-del")
+	if len(edges) != 1 {
+		t.Fatalf("expected 1 before unfollow, got %d", len(edges))
+	}
+
+	// Unfollow by calling the Unfollow service method.
+	if err := s.Unfollow(ctx, "acc-del", FollowTeam, "team-del"); err != nil {
+		t.Fatalf("Unfollow: %v", err)
+	}
+	edges2, err := s.ListFollowsByTarget(ctx, FollowTeam, "team-del")
+	if err != nil {
+		t.Fatalf("ListFollowsByTarget after unfollow: %v", err)
+	}
+	if len(edges2) != 0 {
+		t.Errorf("expected 0 after unfollow, got %d: %+v", len(edges2), edges2)
+	}
+}
+
+// TestListFollowsByTarget_HandlelessEdgesIncluded verifies that edges WITHOUT
+// a NotificationHandle are still returned (caller decides to skip them).
+func TestListFollowsByTarget_HandlelessEdgesIncluded(t *testing.T) {
+	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	ctx := context.Background()
+
+	// Web-only follow (no handle).
+	if err := s.Follow(ctx, "acc-web", FollowTeam, "team-2"); err != nil {
+		t.Fatalf("follow: %v", err)
+	}
+	// Follow with handle.
+	handle := &FollowNotificationHandle{Platform: "telegram", ChatID: "111"}
+	if err := s.SetFollowNotificationHandle(ctx, "acc-web", FollowTeam, "team-2", handle); err != nil {
+		t.Fatalf("set handle: %v", err)
+	}
+	if err := s.Follow(ctx, "acc-chat", FollowTeam, "team-2"); err != nil {
+		t.Fatalf("follow acc-chat: %v", err)
+	}
+	if err := s.SetFollowNotificationHandle(ctx, "acc-chat", FollowTeam, "team-2",
+		&FollowNotificationHandle{Platform: "telegram", ChatID: "222"}); err != nil {
+		t.Fatalf("set handle acc-chat: %v", err)
+	}
+
+	edges, err := s.ListFollowsByTarget(ctx, FollowTeam, "team-2")
+	if err != nil {
+		t.Fatalf("ListFollowsByTarget: %v", err)
+	}
+	// Both edges (with and without handle) are returned; caller filters.
+	if len(edges) != 2 {
+		t.Fatalf("expected 2, got %d: %+v", len(edges), edges)
+	}
+}
+
+// TestListFollowsByTarget_UnconfiguredStore verifies graceful nil return.
+func TestListFollowsByTarget_UnconfiguredStore(t *testing.T) {
+	s := NewService(errStore{})
+	edges, err := s.ListFollowsByTarget(context.Background(), FollowTeam, "t")
+	if err != nil {
+		t.Errorf("expected nil error, got %v", err)
+	}
+	if edges != nil {
+		t.Errorf("expected nil edges, got %+v", edges)
+	}
+}
