@@ -1,5 +1,5 @@
 import { GAMEBOARD_SERVICE } from '@sneat/extension-gameboard-contract';
-import { ListService } from './services';
+import { ListService } from './impl-services';
 import { provideGameboard } from './provide-gameboard';
 
 describe('provideGameboard', () => {
