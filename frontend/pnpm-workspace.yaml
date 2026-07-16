@@ -1,3 +1,8 @@
+packages:
+  - 'apps/**'
+  - 'libs/**'
+  - '!dist/**'
+
 allowBuilds:
   '@firebase/util': true
   '@parcel/watcher': true
