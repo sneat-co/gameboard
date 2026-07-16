@@ -164,6 +164,7 @@ func (s *Service) UpdateGameSettings(ctx context.Context, gameID, userID string,
 			Key:    notificationKey(gameID, NotificationKindScheduled),
 			// PublicState is empty for a scheduled game (no events yet); the render
 			// model uses GameRecord fields (schedule, teams) not the fold.
+			Targets: gameTargets(gameID, g),
 		}
 		_ = s.notificationEmitter.Emit(ctx, n) // best-effort
 	}
@@ -221,7 +222,16 @@ func (s *Service) Append(ctx context.Context, gameID string, e et.Event) (Append
 		raw, err := s.store.List(ctx, gameID)
 		if err == nil {
 			postFold := et.Fold(raw)
-			s.emitTransition(ctx, gameID, preFold.Status, postFold)
+			// Load the game record to populate team targets (best-effort; if not
+			// available, use a minimal record with only GameID so FollowGame target
+			// is still included).
+			gr := GameRecord{GameID: gameID}
+			if s.games != nil {
+				if loaded, loadErr := s.games.GetGame(ctx, gameID); loadErr == nil {
+					gr = loaded
+				}
+			}
+			s.emitTransition(ctx, gr, preFold.Status, postFold)
 		}
 	}
 
@@ -229,8 +239,9 @@ func (s *Service) Append(ctx context.Context, gameID string, e et.Event) (Append
 }
 
 // emitTransition detects a lifecycle kind change and emits a notification.
+// g is the GameRecord used to derive follow targets (team SpaceIDs).
 // Best-effort: errors are silently discarded (mirrors composeIfMounted).
-func (s *Service) emitTransition(ctx context.Context, gameID string, priorStatus et.GameStatus, post et.State) {
+func (s *Service) emitTransition(ctx context.Context, g GameRecord, priorStatus et.GameStatus, post et.State) {
 	var kind NotificationKind
 	switch {
 	case priorStatus != et.StatusLive && post.Status == et.StatusLive:
@@ -241,11 +252,12 @@ func (s *Service) emitTransition(ctx context.Context, gameID string, priorStatus
 		return
 	}
 	n := GameNotification{
-		GameID:      gameID,
+		GameID:      g.GameID,
 		Kind:        kind,
 		At:          time.Now(),
-		Key:         notificationKey(gameID, kind),
+		Key:         notificationKey(g.GameID, kind),
 		PublicState: post,
+		Targets:     gameTargets(g.GameID, g),
 	}
 	_ = s.notificationEmitter.Emit(ctx, n) // best-effort
 }

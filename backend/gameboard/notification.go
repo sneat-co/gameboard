@@ -43,6 +43,33 @@ const (
 	NotificationKindFinal NotificationKind = "final"
 )
 
+// FollowTarget identifies a single follow target (game, team, or player) that
+// a GameNotification should be fanned out to. The emitter calls
+// ListFollowsByTarget once per entry and ListGroupBindings once per entry.
+//
+// Targets is populated by emitTransition and UpdateGameSettings from the
+// GameRecord: always includes FollowGame (the game itself), plus FollowTeam
+// for each side whose SpaceID is non-nil (ad-hoc sides have no team followers).
+type FollowTarget struct {
+	TargetType FollowTargetType `json:"targetType"`
+	TargetID   string           `json:"targetID"`
+}
+
+// gameTargets builds the FollowTarget slice for a game's notification:
+//   - FollowGame for the game itself (always included).
+//   - FollowTeam for Home.SpaceID if non-nil.
+//   - FollowTeam for Away.SpaceID if non-nil.
+func gameTargets(gameID string, g GameRecord) []FollowTarget {
+	targets := []FollowTarget{{TargetType: FollowGame, TargetID: gameID}}
+	if g.Home.SpaceID != nil && *g.Home.SpaceID != "" {
+		targets = append(targets, FollowTarget{TargetType: FollowTeam, TargetID: *g.Home.SpaceID})
+	}
+	if g.Away.SpaceID != nil && *g.Away.SpaceID != "" {
+		targets = append(targets, FollowTarget{TargetType: FollowTeam, TargetID: *g.Away.SpaceID})
+	}
+	return targets
+}
+
 // GameNotification carries all information a delivery adapter needs to fan out
 // a game-lifecycle notification to followers (direct) and group bindings.
 //
@@ -52,12 +79,18 @@ const (
 // PublicState is a snapshot of the public folded state AT THE TIME of the
 // transition. It is the ONLY rendering source — decision 5 (bot output ⊆ public
 // scoreboard content). The emitter populates it from Fold() before emitting.
+//
+// Targets are the follow targets (game + team sides) to fan out to. The emitter
+// iterates these and calls ListFollowsByTarget + ListGroupBindings for each.
+// Always includes at least FollowGame; includes FollowTeam for each side whose
+// SpaceID is non-nil.
 type GameNotification struct {
 	GameID      string           `json:"gameID"`
 	Kind        NotificationKind `json:"kind"`
 	At          time.Time        `json:"at"`
 	Key         string           `json:"key"` // deterministic dedup key
 	PublicState et.State         `json:"publicState"`
+	Targets     []FollowTarget   `json:"targets,omitempty"`
 }
 
 // notificationKey builds the deterministic dedup key for append-path

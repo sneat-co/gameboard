@@ -240,6 +240,117 @@ func TestUpdateGameSettings_ScheduledNotification(t *testing.T) {
 	}
 }
 
+// TestTransitionDetector_NotificationTargets verifies that when a game
+// transitions to live, the emitted GameNotification contains at least one
+// FollowTarget for the game itself (FollowGame).
+func TestTransitionDetector_NotificationTargets(t *testing.T) {
+	cap := &captureEmitter{}
+	s := newSvcWithEmitter(cap)
+	ctx := context.Background()
+
+	_, err := s.Append(ctx, "g-target-test", et.Event{
+		EventID: "e-live", Type: et.EventStatus, Source: et.SourceTimekeeper,
+		WallClockMs: 1, Status: et.StatusLive,
+	})
+	if err != nil {
+		t.Fatalf("append live: %v", err)
+	}
+	if len(cap.emitted) != 1 {
+		t.Fatalf("expected 1 notification, got %d", len(cap.emitted))
+	}
+	n := cap.emitted[0]
+	if len(n.Targets) == 0 {
+		t.Fatal("expected at least one FollowTarget in notification")
+	}
+	// The game target must always be included.
+	foundGame := false
+	for _, tgt := range n.Targets {
+		if tgt.TargetType == FollowGame && tgt.TargetID == "g-target-test" {
+			foundGame = true
+		}
+	}
+	if !foundGame {
+		t.Errorf("expected FollowGame target with id g-target-test in %+v", n.Targets)
+	}
+}
+
+// TestUpdateGameSettings_NotificationTargets verifies that a scheduled
+// notification also carries the game target and team target for sides with SpaceID.
+func TestUpdateGameSettings_NotificationTargets(t *testing.T) {
+	cap := &captureEmitter{}
+	s := NewService(NewDalgoStore(dalgo2memory.NewDB()), WithNotificationEmitter(cap))
+	ctx := context.Background()
+
+	spaceID := "space-home-1"
+	g, err := s.CreateGame(ctx, "organizer-1",
+		et.Side{Name: "Home", SpaceID: &spaceID},
+		et.Side{Name: "Away"},
+		0,
+	)
+	if err != nil {
+		t.Fatalf("create game: %v", err)
+	}
+
+	newMs := time.Now().Add(2 * time.Hour).UnixMilli()
+	_, err = s.UpdateGameSettings(ctx, g.GameID, "organizer-1", &newMs, nil)
+	if err != nil {
+		t.Fatalf("update game: %v", err)
+	}
+
+	if len(cap.emitted) != 1 {
+		t.Fatalf("expected 1 notification, got %d", len(cap.emitted))
+	}
+	n := cap.emitted[0]
+	if len(n.Targets) < 2 {
+		t.Fatalf("expected at least 2 targets (game + home team), got %d: %+v", len(n.Targets), n.Targets)
+	}
+	foundGame, foundTeam := false, false
+	for _, tgt := range n.Targets {
+		if tgt.TargetType == FollowGame && tgt.TargetID == g.GameID {
+			foundGame = true
+		}
+		if tgt.TargetType == FollowTeam && tgt.TargetID == spaceID {
+			foundTeam = true
+		}
+	}
+	if !foundGame {
+		t.Errorf("FollowGame target missing in %+v", n.Targets)
+	}
+	if !foundTeam {
+		t.Errorf("FollowTeam target for home space missing in %+v", n.Targets)
+	}
+}
+
+// TestGameTargets_BothSides verifies that gameTargets includes FollowTeam entries
+// for both sides when both sides have a non-nil SpaceID.
+func TestGameTargets_BothSides(t *testing.T) {
+	homeID := "space-home"
+	awayID := "space-away"
+	g := GameRecord{
+		GameID: "g-both",
+		Home:   et.Side{Name: "Home", SpaceID: &homeID},
+		Away:   et.Side{Name: "Away", SpaceID: &awayID},
+	}
+	targets := gameTargets("g-both", g)
+	if len(targets) != 3 {
+		t.Fatalf("expected 3 targets (game + home + away), got %d: %+v", len(targets), targets)
+	}
+	var foundGame, foundHome, foundAway bool
+	for _, tgt := range targets {
+		switch {
+		case tgt.TargetType == FollowGame && tgt.TargetID == "g-both":
+			foundGame = true
+		case tgt.TargetType == FollowTeam && tgt.TargetID == homeID:
+			foundHome = true
+		case tgt.TargetType == FollowTeam && tgt.TargetID == awayID:
+			foundAway = true
+		}
+	}
+	if !foundGame || !foundHome || !foundAway {
+		t.Errorf("missing targets: game=%v home=%v away=%v in %+v", foundGame, foundHome, foundAway, targets)
+	}
+}
+
 // TestWithNotificationEmitter_NilIgnored verifies that passing nil to
 // WithNotificationEmitter keeps the no-op (doesn't panic).
 func TestWithNotificationEmitter_NilIgnored(t *testing.T) {
