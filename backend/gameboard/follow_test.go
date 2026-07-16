@@ -84,3 +84,54 @@ func TestFollow_HTTP_BadBody(t *testing.T) {
 		t.Fatalf("expected 400, got %d", rec.Code)
 	}
 }
+
+// TestSetFollowNotificationHandle verifies the additive chat-handle field on
+// follow edges (Stage 1 bot contract, Task 4, 2026-07-16).
+func TestSetFollowNotificationHandle(t *testing.T) {
+	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	ctx := context.Background()
+
+	// Follow without a handle (web-only).
+	if err := s.Follow(ctx, "acc-1", FollowTeam, "team-1"); err != nil {
+		t.Fatalf("follow: %v", err)
+	}
+
+	// Set a Telegram handle (Stage 2 bot wiring would call this).
+	handle := &FollowNotificationHandle{Platform: "telegram", ChatID: "987654321"}
+	if err := s.SetFollowNotificationHandle(ctx, "acc-1", FollowTeam, "team-1", handle); err != nil {
+		t.Fatalf("SetFollowNotificationHandle: %v", err)
+	}
+
+	edges, err := s.Follows(ctx, "acc-1")
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+	if len(edges) != 1 {
+		t.Fatalf("expected 1 edge, got %d", len(edges))
+	}
+	e := edges[0]
+	if e.NotificationHandle == nil {
+		t.Fatal("expected non-nil NotificationHandle after set")
+	}
+	if e.NotificationHandle.Platform != "telegram" || e.NotificationHandle.ChatID != "987654321" {
+		t.Errorf("handle = %+v, want telegram/987654321", e.NotificationHandle)
+	}
+
+	// Clear the handle (unlink chat without unfollowing).
+	if err := s.SetFollowNotificationHandle(ctx, "acc-1", FollowTeam, "team-1", nil); err != nil {
+		t.Fatalf("clear handle: %v", err)
+	}
+	edges2, _ := s.Follows(ctx, "acc-1")
+	if len(edges2) != 1 || edges2[0].NotificationHandle != nil {
+		t.Errorf("handle should be nil after clear, got %+v", edges2)
+	}
+}
+
+// TestSetFollowNotificationHandle_AnonymousRejected verifies account gate.
+func TestSetFollowNotificationHandle_AnonymousRejected(t *testing.T) {
+	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	err := s.SetFollowNotificationHandle(context.Background(), "", FollowTeam, "t", nil)
+	if !errors.Is(err, ErrAnonymousFollow) {
+		t.Fatalf("expected ErrAnonymousFollow, got %v", err)
+	}
+}

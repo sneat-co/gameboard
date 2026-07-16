@@ -3,6 +3,7 @@ package gameboard
 import (
 	"context"
 	"errors"
+	"time"
 
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 	"github.com/strongo/strongoapp/with"
@@ -30,6 +31,11 @@ type Service struct {
 	// in a space. Defaults to the standalone no-op (NewInviteComposerTODO); the
 	// host (sneat-go) injects the real adapter via WithInviteComposer. Never nil.
 	inviteComposer InviteComposer
+	// notificationEmitter emits game-lifecycle notifications (scheduled/live/final)
+	// on each state transition detected in Append and UpdateGameSettings.
+	// Always non-nil (noopNotificationEmitter by default). A failed Emit NEVER
+	// fails the append — best-effort, mirrors composeIfMounted pattern.
+	notificationEmitter NotificationEmitter
 }
 
 // ServiceOption customises a Service at construction. It is the seam the host
@@ -49,12 +55,28 @@ func WithInviteComposer(c InviteComposer) ServiceOption {
 	}
 }
 
+// WithNotificationEmitter injects the NotificationEmitter used to fan out
+// game-lifecycle notifications on state transitions. A nil emitter is ignored
+// (the default no-op is kept), so it is always safe to call.
+func WithNotificationEmitter(e NotificationEmitter) ServiceOption {
+	return func(s *Service) {
+		if e != nil {
+			s.notificationEmitter = e
+		}
+	}
+}
+
 // NewService wires a Service over an EventStore. If the store also implements
 // GameStore / FollowStore / GameInviteStore (the dalgo store does), those
-// capabilities are enabled. Optional ServiceOptions (e.g. WithInviteComposer)
-// inject the composition seam; without them the Service runs fully standalone.
+// capabilities are enabled. Optional ServiceOptions (e.g. WithInviteComposer,
+// WithNotificationEmitter) inject the composition seam; without them the
+// Service runs fully standalone.
 func NewService(store EventStore, opts ...ServiceOption) *Service {
-	s := &Service{store: store, inviteComposer: NewInviteComposerTODO()}
+	s := &Service{
+		store:               store,
+		inviteComposer:      NewInviteComposerTODO(),
+		notificationEmitter: NewNoopNotificationEmitter(),
+	}
 	if gs, ok := store.(GameStore); ok {
 		s.games = gs
 	}
@@ -103,6 +125,10 @@ func (s *Service) CreateGame(ctx context.Context, createdBy string, home, away e
 // location are optional (nil leaves the existing value untouched). Returns the
 // updated record. (Crew-based authorization replaces the creator check in a
 // later slice; happening-backed storage layers on after that.)
+//
+// When scheduledMs is updated (and the game is not already live/final/cancelled),
+// a NotificationKindScheduled notification is emitted best-effort so followers
+// and group bindings receive the updated schedule. Emit failures are swallowed.
 func (s *Service) UpdateGameSettings(ctx context.Context, gameID, userID string, scheduledMs *int64, location *string) (GameRecord, error) {
 	if s.games == nil {
 		return GameRecord{}, ErrGameNotFound
@@ -114,6 +140,7 @@ func (s *Service) UpdateGameSettings(ctx context.Context, gameID, userID string,
 	if g.CreatedBy != userID {
 		return GameRecord{}, ErrNotAuthorized
 	}
+	scheduleChanged := scheduledMs != nil && *scheduledMs != g.ScheduledMs
 	if scheduledMs != nil {
 		g.ScheduledMs = *scheduledMs
 	}
@@ -122,6 +149,19 @@ func (s *Service) UpdateGameSettings(ctx context.Context, gameID, userID string,
 	}
 	if err := s.games.UpdateGame(ctx, g); err != nil {
 		return GameRecord{}, err
+	}
+	// Emit scheduled notification when the schedule changes and the game has not
+	// yet progressed past the scheduled phase.
+	if scheduleChanged && g.Status == et.StatusScheduled {
+		n := GameNotification{
+			GameID: gameID,
+			Kind:   NotificationKindScheduled,
+			At:     time.Now(),
+			Key:    notificationKey(gameID, NotificationKindScheduled),
+			// PublicState is empty for a scheduled game (no events yet); the render
+			// model uses GameRecord fields (schedule, teams) not the fold.
+		}
+		_ = s.notificationEmitter.Emit(ctx, n) // best-effort
 	}
 	return g, nil
 }
@@ -143,6 +183,9 @@ type AppendResult struct {
 
 // Append validates authority, then idempotently appends e to game gameID.
 // A replayed append (same EventID) is a no-op reported as already-processed.
+// On a new append, it computes pre/post fold state and emits a GameNotification
+// on status transitions (scheduled→live, *→final). Emit failures are swallowed
+// (best-effort — a failed emit never fails the append).
 func (s *Service) Append(ctx context.Context, gameID string, e et.Event) (AppendResult, error) {
 	if e.EventID == "" || e.Type == "" {
 		return AppendResult{}, ErrInvalidEvent
@@ -150,6 +193,17 @@ func (s *Service) Append(ctx context.Context, gameID string, e et.Event) (Append
 	if !IsAuthorized(e.Source, e.Type) {
 		return AppendResult{}, ErrUnauthorizedSource
 	}
+
+	// Capture pre-append state for transition detection (only for status events,
+	// to avoid the cost of two List+Fold calls on every append).
+	var preFold et.State
+	if e.Type == et.EventStatus {
+		raw, err := s.store.List(ctx, gameID)
+		if err == nil {
+			preFold = et.Fold(raw)
+		}
+	}
+
 	added, err := s.store.Append(ctx, gameID, e)
 	if err != nil {
 		return AppendResult{}, err
@@ -157,7 +211,39 @@ func (s *Service) Append(ctx context.Context, gameID string, e et.Event) (Append
 	if !added {
 		return AppendResult{EventID: e.EventID, Applied: false, Status: "already-processed"}, nil
 	}
+
+	// Transition detection: only status events can change lifecycle kind.
+	if e.Type == et.EventStatus {
+		raw, err := s.store.List(ctx, gameID)
+		if err == nil {
+			postFold := et.Fold(raw)
+			s.emitTransition(ctx, gameID, preFold.Status, postFold)
+		}
+	}
+
 	return AppendResult{EventID: e.EventID, Applied: true, Status: "appended"}, nil
+}
+
+// emitTransition detects a lifecycle kind change and emits a notification.
+// Best-effort: errors are silently discarded (mirrors composeIfMounted).
+func (s *Service) emitTransition(ctx context.Context, gameID string, priorStatus et.GameStatus, post et.State) {
+	var kind NotificationKind
+	switch {
+	case priorStatus != et.StatusLive && post.Status == et.StatusLive:
+		kind = NotificationKindLive
+	case post.Status == et.StatusFinal && priorStatus != et.StatusFinal:
+		kind = NotificationKindFinal
+	default:
+		return
+	}
+	n := GameNotification{
+		GameID:      gameID,
+		Kind:        kind,
+		At:          time.Now(),
+		Key:         notificationKey(gameID, kind),
+		PublicState: post,
+	}
+	_ = s.notificationEmitter.Emit(ctx, n) // best-effort
 }
 
 // Events returns the complete log in canonical total order (both clocks intact).

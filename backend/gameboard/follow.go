@@ -22,14 +22,32 @@ const (
 	FollowPlayer FollowTargetType = "player"
 )
 
+// FollowNotificationHandle is the chat identity stored on a follow edge so the
+// bot knows where to deliver direct-message notifications for this follower.
+// It is ADDITIVE — absence means the follower has no chat handle (web-only
+// follow). Stage 2 bot wiring sets this when a chat user follows via the bot.
+//
+// Platform + ChatID semantics:
+//   - Telegram: ChatID is the Telegram chat_id (int64 as string).
+//   - WhatsApp: ChatID is the E.164 phone number.
+type FollowNotificationHandle struct {
+	Platform string `json:"platform,omitempty"` // "telegram" | "whatsapp"
+	ChatID   string `json:"chatID,omitempty"`
+}
+
 // FollowEdge is an account → target follow relationship. In production this is
 // written via the linkage facade behind account-gate; here it is stored as a
 // dalgo edge at /ext/gameboard/follows/{accountID:targetType:targetID} so the
 // account-gate semantics (anonymous cannot follow) are testable now.
+//
+// NotificationHandle is ADDITIVE (optional): when set, the bot uses it to
+// deliver direct-message notifications to this follower's chat. Absent for
+// web-only followers. Set by Stage 2 bot wiring when a chat user follows.
 type FollowEdge struct {
-	AccountID  string           `json:"accountID"`
-	TargetType FollowTargetType `json:"targetType"`
-	TargetID   string           `json:"targetID"`
+	AccountID          string                    `json:"accountID"`
+	TargetType         FollowTargetType          `json:"targetType"`
+	TargetID           string                    `json:"targetID"`
+	NotificationHandle *FollowNotificationHandle `json:"notificationHandle,omitempty"`
 }
 
 // FollowStore persists follow edges.
@@ -49,14 +67,17 @@ func followKey(e FollowEdge) *dal.Key {
 type followDBO struct {
 	// firestore tags mirror the json tags so the ListFollows WhereField query
 	// matches the stored field names on Firestore (see eventDBO).
-	AccountID  string           `json:"accountID" firestore:"accountID"`
-	TargetType FollowTargetType `json:"targetType" firestore:"targetType"`
-	TargetID   string           `json:"targetID" firestore:"targetID"`
+	AccountID          string                    `json:"accountID"              firestore:"accountID"`
+	TargetType         FollowTargetType          `json:"targetType"             firestore:"targetType"`
+	TargetID           string                    `json:"targetID"               firestore:"targetID"`
+	NotificationHandle *FollowNotificationHandle `json:"notificationHandle,omitempty" firestore:"notificationHandle,omitempty"`
 }
 
 // PutFollow writes (idempotently — the composite id is the key) a follow edge.
+// NotificationHandle is stored when present (additive field; absent for web-only
+// follows). A re-follow with an updated handle overwrites the previous handle.
 func (s *dalgoStore) PutFollow(ctx context.Context, e FollowEdge) error {
-	dbo := followDBO{AccountID: e.AccountID, TargetType: e.TargetType, TargetID: e.TargetID}
+	dbo := followDBO{AccountID: e.AccountID, TargetType: e.TargetType, TargetID: e.TargetID, NotificationHandle: e.NotificationHandle}
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		rec := dal.NewRecordWithData(followKey(e), &dbo)
 		rec.SetError(nil) // mark data valid for write (dalgo2firestore reads record.Data())
@@ -82,7 +103,10 @@ func (s *dalgoStore) ListFollows(ctx context.Context, accountID string) ([]Follo
 	out := make([]FollowEdge, 0, len(records))
 	for _, rec := range records {
 		dbo := rec.Data().(*followDBO)
-		out = append(out, FollowEdge{AccountID: dbo.AccountID, TargetType: dbo.TargetType, TargetID: dbo.TargetID})
+		out = append(out, FollowEdge{
+			AccountID: dbo.AccountID, TargetType: dbo.TargetType, TargetID: dbo.TargetID,
+			NotificationHandle: dbo.NotificationHandle,
+		})
 	}
 	return out, nil
 }
@@ -106,4 +130,27 @@ func (s *Service) Follows(ctx context.Context, accountID string) ([]FollowEdge, 
 		return nil, nil
 	}
 	return s.follows.ListFollows(ctx, accountID)
+}
+
+// SetFollowNotificationHandle sets or clears the chat notification handle on a
+// follow edge. Pass nil to clear (unlink the chat handle without unfollowing).
+// Used by Stage 2 bot wiring when a chat user follows via the bot, and when
+// a user unlinks their chat account.
+//
+// The handle is stored additively: absent for web-only followers, set when a
+// chat user follows via the bot (Stage 2). This method is provided now so the
+// contract is in place for Stage 2 without blocking Stage 1.
+func (s *Service) SetFollowNotificationHandle(ctx context.Context, accountID string, t FollowTargetType, targetID string, handle *FollowNotificationHandle) error {
+	if accountID == "" {
+		return ErrAnonymousFollow
+	}
+	if s.follows == nil {
+		return errors.New("gameboard: follow store not configured")
+	}
+	return s.follows.PutFollow(ctx, FollowEdge{
+		AccountID:          accountID,
+		TargetType:         t,
+		TargetID:           targetID,
+		NotificationHandle: handle,
+	})
 }

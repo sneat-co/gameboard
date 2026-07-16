@@ -122,9 +122,22 @@ Rehearse stubs are deferred. The ACs are testable in principle (bot command hand
 ## Open Questions
 
 - **Follow identity & deep-linking.** The exact bot command / deep-link scheme from the scoreboard, and how a chat id maps to (and dedupes against) an existing or auto-created account; and the fallback if auto-account provisioning fails (verified chat identity but account creation errors).
-- **Group consent & noise.** Per-group opt-in/opt-out, rate of score updates into groups, and how minor-consent is enforced when a group includes non-club members.
 - **WhatsApp timing.** When the WhatsApp adapter follows, and whether Business API templating constraints affect the shared contract.
 - **Channel ownership.** Whether this delivery surface ultimately generalizes beyond Sports into a shared Sneat notification/bot feature (it is scoped to GameBoard.live for now).
+
+## Owner Resolutions (2026-07-16)
+
+The following open questions were resolved by the owner (alex) on 2026-07-16 and are recorded here for traceability. They informed Stage 1 implementation in `backend/gameboard/`.
+
+1. **Notification emission path.** Game-transition notifications are EMITTED FROM THE APPEND PATH (not polled): a transition detector on the folded state emits domain notification events through a `NotificationEmitter` port in `service.go`. `starting_soon` is time-based — a pure helper `StartingSoonAt(GameRecord) (time.Time, bool)` is provided; the HOST SCHEDULER owns the timing (mirrors ToGethered's IntentScheduler port pattern).
+
+2. **Auto-account on first follow.** Auto-accounts on first follow reuse the platform's botauth two-record pattern (chat identity → auto-created account). Stage 2 wiring only; the Stage 1 contract carries the `NotificationHandle{Platform, ChatID}` on the follow edge (`FollowNotificationHandle` field on `FollowEdge`) so Stage 2 can set it without a schema migration.
+
+3. **Group posting platform scope.** Group posting is Telegram-only Phase 1. WhatsApp cannot join groups (platform fact); WhatsApp Phase 2 = DMs + share links, same `Adapter` contract (no contract change needed).
+
+4. **Group opt-in semantics.** Group opt-in = an explicit admin action in the group binding a team to that chat (mirrors ToGethered's group-bind pattern). `GroupBinding` in `backend/gameboard/group_binding.go` records this. The bot layer (Stage 2) enforces the admin check before persisting a binding.
+
+5. **Minor safety rule (structural enforcement).** THE BOT NEVER RENDERS MORE THAN THE PUBLIC SCOREBOARD ALREADY SHOWS (bot output ⊆ public scoreboard content). Enforced structurally: `RenderGameNotification` in `backend/gameboard/chatdelivery/chatdelivery.go` is a pure function over `GameNotification.PublicState` (the public folded state) only. No private player data (DoB, roster details) is ever accessed by the render path.
 
 ---
 *This document follows the https://specscore.md/feature-specification*

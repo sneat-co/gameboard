@@ -25,3 +25,13 @@ func (noopInviteComposer) ComposeGameInvite(_ context.Context, _ ComposeInviteRe
 // (sneat-go) supplies the real one via WithInviteComposer(...); until then, and
 // in the standalone gameboardd scaffold, composition is a no-op.
 func NewInviteComposerTODO() InviteComposer { return noopInviteComposer{} }
+
+// noopNotificationEmitter is the standalone NotificationEmitter: it drops all
+// notifications and returns nil. Wired by default in NewService; the host
+// (sneat-go + bot wiring) injects the real emitter via WithNotificationEmitter.
+type noopNotificationEmitter struct{}
+
+func (noopNotificationEmitter) Emit(_ context.Context, _ GameNotification) error { return nil }
+
+// NewNoopNotificationEmitter returns the standalone no-op NotificationEmitter.
+func NewNoopNotificationEmitter() NotificationEmitter { return noopNotificationEmitter{} }

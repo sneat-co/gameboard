@@ -165,6 +165,21 @@ Public surfaces show a minor without publish-consent by jersey number only. Deli
 
 - sports/gameboard-live#ac:followers-notified — follower **notification delivery** (chat/bot) is **out of scope of this plan tree**. It is a substantial standalone effort (bot runtime, hosting, multi-channel delivery) to be specified and planned separately. The [`gameboardlive-bot`](../features/sports/gameboard-live/gameboardlive-bot/README.md) Feature remains, but has **no sub-plan here**; the follow *edge* (Task 4) is delivered, only its notification *fan-out* is deferred.
 
+## Notification Emission Addition (2026-07-16)
+
+**Owner decision (2026-07-16):** Game-transition notifications are emitted FROM THE APPEND PATH rather than polled. Stage 1 of the bot feature added the following to `backend/gameboard/` (does not break the append contract; emit is best-effort):
+
+- `NotificationEmitter` port (`Emit(ctx, GameNotification) error`, best-effort) in `notification.go`.
+- `GameNotification{GameID, Kind, At, Key, PublicState}` with `Kind ∈ scheduled | starting_soon | live | final`.
+- Transition detector in `Service.Append()` (pre/post fold compare on status events) and `Service.UpdateGameSettings()` (schedule change → `scheduled` kind).
+- Pure helper `StartingSoonAt(GameRecord) (time.Time, bool)` — the HOST SCHEDULER fires the `starting_soon` notification; no scheduler is built here.
+- `WithNotificationEmitter(NotificationEmitter)` service option; default is `NoopNotificationEmitter`.
+- `backend/gameboard/chatdelivery` package: channel-agnostic `Adapter` interface, `RenderGameNotification` pure function, `GroupBinding` type, `NotificationHandle`.
+- `GroupBinding` persistence (`Put`/`List`/`Remove` service methods + dalgo store) in `group_binding.go`.
+- Additive `NotificationHandle *FollowNotificationHandle` field on `FollowEdge`; `SetFollowNotificationHandle` service method.
+
+The Telegram bot itself (Stage 2) lives with the bots framework wiring (separate effort).
+
 ## Implementation Progress (2026-06-24)
 
 The full vertical — contract, backend, **and** a browser frontend — is built and **green in CI on both repos**, including the **umbrella full-game browser E2E release gate**.
