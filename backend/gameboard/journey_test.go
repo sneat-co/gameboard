@@ -7,14 +7,14 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
 // newServer wires the full stack (Handler → Service → dalgo store) for tests.
 func newServer() http.Handler {
 	mux := http.NewServeMux()
-	NewHandler(NewService(NewDalgoStore(dalgo2memory.NewDB())), testID{}).Register(mux)
+	NewHandler(NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB())), testID{}).Register(mux)
 	return mux
 }
 

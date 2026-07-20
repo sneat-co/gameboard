@@ -5,11 +5,13 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
-func newSvc() *Service { return NewService(NewDalgoStore(dalgo2memory.NewDB())) }
+func newSvc() *Service {
+	return NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
+}
 
 func scoreEvent(id string, ms int64, side et.TeamSide, pts int) et.Event {
 	return et.Event{EventID: id, Type: et.EventScore, Source: et.SourceScorekeeper, WallClockMs: ms, Side: side, Points: pts}

@@ -7,10 +7,12 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
-func newGameInviteSvc() *Service { return NewService(NewDalgoStore(dalgo2memory.NewDB())) }
+func newGameInviteSvc() *Service {
+	return NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
+}
 
 func makeInput() CreateGameInviteInput {
 	return CreateGameInviteInput{

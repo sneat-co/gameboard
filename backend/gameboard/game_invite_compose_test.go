@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
 // fakeComposer is a test InviteComposer that records the request it received and
@@ -25,7 +25,7 @@ func (f *fakeComposer) ComposeGameInvite(_ context.Context, req ComposeInviteReq
 }
 
 func newComposingSvc(c InviteComposer) *Service {
-	return NewService(NewDalgoStore(dalgo2memory.NewDB()), WithInviteComposer(c))
+	return NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()), WithInviteComposer(c))
 }
 
 // TestCreateGameInvite_StandaloneNeverComposes proves the standalone path: with
@@ -52,7 +52,7 @@ func TestCreateGameInvite_StandaloneNeverComposes(t *testing.T) {
 // degrades gracefully: the game invite is still created with its SpaceID
 // stamped, just without composition back-links. No functionality lost.
 func TestCreateGameInvite_DefaultNoopComposerWithSpace(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB())) // default no-op composer
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB())) // default no-op composer
 	input := makeInput()
 	input.SpaceID = "space-42"
 	g, err := s.CreateGameInvite(context.Background(), "organizer-1", input)
@@ -209,7 +209,7 @@ func TestEncodeDecodeInviteTokenRoundTrip(t *testing.T) {
 // ignored (the default no-op stays), so callers can pass an optional adapter
 // unconditionally.
 func TestWithInviteComposer_NilIgnored(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()), WithInviteComposer(nil))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()), WithInviteComposer(nil))
 	if s.inviteComposer == nil {
 		t.Fatal("nil composer option must leave the default no-op in place, not nil out the field")
 	}

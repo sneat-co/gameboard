@@ -6,7 +6,7 @@ require (
 	cloud.google.com/go/firestore v1.22.0
 	github.com/dal-go/dalgo2firestore v0.8.5
 	github.com/sneat-co/ext-gameboard/backend v0.2.1
-	github.com/strongo/strongoapp v0.31.39
+	github.com/strongo/strongoapp v0.31.46
 )
 
 require (
@@ -23,8 +23,11 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.16 // indirect
 	github.com/googleapis/gax-go/v2 v2.22.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
+	github.com/sneat-co/sneat-go-core v0.60.2 // indirect
+	github.com/strongo/analytics v0.2.5 // indirect
+	github.com/strongo/logus v0.4.1 // indirect
 	github.com/strongo/slice v0.3.5 // indirect
-	github.com/strongo/validation v0.0.9 // indirect
+	github.com/strongo/validation v0.0.10 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.67.0 // indirect
 	go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.67.0 // indirect
@@ -47,9 +50,9 @@ require (
 )
 
 require (
-	github.com/RoaringBitmap/roaring/v2 v2.18.2 // indirect
+	github.com/RoaringBitmap/roaring/v2 v2.21.0 // indirect
 	github.com/bits-and-blooms/bitset v1.24.4 // indirect
-	github.com/dal-go/dalgo v0.62.7
+	github.com/dal-go/dalgo v0.63.0
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/strongo/random v0.0.1 // indirect
 )
