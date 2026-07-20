@@ -87,11 +87,13 @@ start go "$GO_DIR" env \
 	FIRESTORE_EMULATOR_HOST=localhost:8080 \
 	go run ./cmd/sneatserver
 
-# 3. Angular app under /app/ (matches the Caddy route and the build baseHref).
+# 3. Angular app at the root, matching production: the deployed worker
+# root-mounts the app (base href "/"); /app/* is only a legacy 301. Serving
+# under --servePath=/app/ broke bootstrap (index base "/" made main.js
+# resolve to /main.js -> 404).
 # This is an Nx workspace (no angular.json), so use `nx serve`, not bare
-# `ng serve` (which errors: "not available ... outside a workspace"). The
-# @angular/build:dev-server executor spells the option --servePath.
-start app "$APP_DIR" pnpm exec nx serve gameboard-app --servePath=/app/ --host 127.0.0.1 --port 4301
+# `ng serve` (which errors: "not available ... outside a workspace").
+start app "$APP_DIR" pnpm exec nx serve gameboard-app --host 127.0.0.1 --port 4301
 
 # 4. Astro landing at the root.
 start landing "$LANDING_DIR" pnpm dev --host 127.0.0.1
