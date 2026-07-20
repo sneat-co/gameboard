@@ -9,11 +9,11 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
 func TestFollow_RequiresAccount(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	// anonymous (empty accountID) → rejected
 	if err := s.Follow(context.Background(), "", FollowTeam, "team-1"); !errors.Is(err, ErrAnonymousFollow) {
 		t.Fatalf("anonymous follow should be rejected, got %v", err)
@@ -21,7 +21,7 @@ func TestFollow_RequiresAccount(t *testing.T) {
 }
 
 func TestFollow_RecordsEdge(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	ctx := context.Background()
 	if err := s.Follow(ctx, "acc-1", FollowTeam, "team-1"); err != nil {
 		t.Fatalf("follow: %v", err)
@@ -88,7 +88,7 @@ func TestFollow_HTTP_BadBody(t *testing.T) {
 // TestSetFollowNotificationHandle verifies the additive chat-handle field on
 // follow edges (Stage 1 bot contract, Task 4, 2026-07-16).
 func TestSetFollowNotificationHandle(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	ctx := context.Background()
 
 	// Follow without a handle (web-only).
@@ -129,7 +129,7 @@ func TestSetFollowNotificationHandle(t *testing.T) {
 
 // TestSetFollowNotificationHandle_AnonymousRejected verifies account gate.
 func TestSetFollowNotificationHandle_AnonymousRejected(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	err := s.SetFollowNotificationHandle(context.Background(), "", FollowTeam, "t", nil)
 	if !errors.Is(err, ErrAnonymousFollow) {
 		t.Fatalf("expected ErrAnonymousFollow, got %v", err)
@@ -139,7 +139,7 @@ func TestSetFollowNotificationHandle_AnonymousRejected(t *testing.T) {
 // TestListFollowsByTarget_AppearsAfterFollow verifies that a follow edge is
 // visible in the by-target query immediately after Follow is called.
 func TestListFollowsByTarget_AppearsAfterFollow(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	ctx := context.Background()
 
 	// Follow team-1 from two accounts.
@@ -173,7 +173,7 @@ func TestListFollowsByTarget_AppearsAfterFollow(t *testing.T) {
 // TestListFollowsByTarget_GoneAfterUnfollow verifies that after an account
 // unfollows, it no longer appears in by-target results.
 func TestListFollowsByTarget_GoneAfterUnfollow(t *testing.T) {
-	db := dalgo2memory.NewDB()
+	db := sneatcoretesting.NewMemoryDB()
 	store := NewDalgoStore(db)
 	s := NewService(store)
 	ctx := context.Background()
@@ -202,7 +202,7 @@ func TestListFollowsByTarget_GoneAfterUnfollow(t *testing.T) {
 // TestListFollowsByTarget_HandlelessEdgesIncluded verifies that edges WITHOUT
 // a NotificationHandle are still returned (caller decides to skip them).
 func TestListFollowsByTarget_HandlelessEdgesIncluded(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	ctx := context.Background()
 
 	// Web-only follow (no handle).

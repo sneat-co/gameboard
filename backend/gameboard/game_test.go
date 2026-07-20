@@ -9,12 +9,12 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
 func TestCreateAndGetGame(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	ctx := context.Background()
 	spaceID := "space-home"
 	g, err := s.CreateGame(ctx, "organizer-1",
@@ -43,7 +43,7 @@ func TestCreateAndGetGame(t *testing.T) {
 }
 
 func TestUpdateGameSettings(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	ctx := context.Background()
 	g, err := s.CreateGame(ctx, "organizer-1",
 		et.Side{Name: "Hawks"}, et.Side{Name: "Foxes"}, 1700000000000)
@@ -96,14 +96,14 @@ func TestUpdateGameSettings(t *testing.T) {
 }
 
 func TestCreateGameValidation(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	if _, err := s.CreateGame(context.Background(), "u", et.Side{Name: ""}, et.Side{Name: "B"}, 0); !errors.Is(err, ErrInvalidEvent) {
 		t.Fatalf("expected invalid, got %v", err)
 	}
 }
 
 func TestGetGameNotFound(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()))
 	if _, err := s.Game(context.Background(), "missing"); !errors.Is(err, ErrGameNotFound) {
 		t.Fatalf("expected ErrGameNotFound, got %v", err)
 	}

@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
@@ -33,7 +33,7 @@ type errTestBoom string
 func (e errTestBoom) Error() string { return string(e) }
 
 func newSvcWithEmitter(emitter NotificationEmitter) *Service {
-	return NewService(NewDalgoStore(dalgo2memory.NewDB()), WithNotificationEmitter(emitter))
+	return NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()), WithNotificationEmitter(emitter))
 }
 
 // TestTransitionDetector_LiveEmit verifies that a status→live transition emits
@@ -212,7 +212,7 @@ func TestNotificationKey(t *testing.T) {
 // schedule emits a NotificationKindScheduled notification.
 func TestUpdateGameSettings_ScheduledNotification(t *testing.T) {
 	cap := &captureEmitter{}
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()), WithNotificationEmitter(cap))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()), WithNotificationEmitter(cap))
 	ctx := context.Background()
 
 	// Create a game first.
@@ -278,7 +278,7 @@ func TestTransitionDetector_NotificationTargets(t *testing.T) {
 // notification also carries the game target and team target for sides with SpaceID.
 func TestUpdateGameSettings_NotificationTargets(t *testing.T) {
 	cap := &captureEmitter{}
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()), WithNotificationEmitter(cap))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()), WithNotificationEmitter(cap))
 	ctx := context.Background()
 
 	spaceID := "space-home-1"
@@ -354,7 +354,7 @@ func TestGameTargets_BothSides(t *testing.T) {
 // TestWithNotificationEmitter_NilIgnored verifies that passing nil to
 // WithNotificationEmitter keeps the no-op (doesn't panic).
 func TestWithNotificationEmitter_NilIgnored(t *testing.T) {
-	s := NewService(NewDalgoStore(dalgo2memory.NewDB()), WithNotificationEmitter(nil))
+	s := NewService(NewDalgoStore(sneatcoretesting.NewMemoryDB()), WithNotificationEmitter(nil))
 	ctx := context.Background()
 	// Should not panic — no-op emitter is kept.
 	_, err := s.Append(ctx, "g", et.Event{
