@@ -24,6 +24,15 @@ type Handler struct {
 	identity UserIdentity
 }
 
+// NewHTTPHandler builds the complete Gameboard HTTP surface. Hosts provide
+// only the identity adapter; route registration remains owned by Gameboard so
+// the mounted and standalone binaries expose the same API.
+func NewHTTPHandler(svc *Service, identity UserIdentity) *http.ServeMux {
+	mux := http.NewServeMux()
+	NewHandler(svc, identity).Register(mux)
+	return mux
+}
+
 // NewHandler wraps a Service in an HTTP Handler. identity authenticates writes
 // (append / create-game / follow); reads (state / events / game) stay public.
 func NewHandler(svc *Service, identity UserIdentity) *Handler {

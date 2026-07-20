@@ -169,3 +169,35 @@ func TestScheduledNotificationCopy(t *testing.T) {
 		})
 	}
 }
+
+func TestRenderScheduledNotification(t *testing.T) {
+	for _, tc := range []struct {
+		channel     string
+		wantSubject string
+		wantErr     bool
+	}{
+		{channel: "telegram"},
+		{channel: "in-app"},
+		{channel: "email", wantSubject: "Game scheduled: U14 game"},
+		{channel: "push", wantErr: true},
+	} {
+		t.Run(tc.channel, func(t *testing.T) {
+			message, err := RenderScheduledNotification(tc.channel, "U14 game", "Coach Alex", "Main court")
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("expected unsupported-channel error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("RenderScheduledNotification: %v", err)
+			}
+			if message.Text != "Coach Alex scheduled U14 game at Main court." {
+				t.Errorf("text = %q", message.Text)
+			}
+			if message.Subject != tc.wantSubject {
+				t.Errorf("subject = %q, want %q", message.Subject, tc.wantSubject)
+			}
+		})
+	}
+}

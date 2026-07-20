@@ -124,3 +124,27 @@ func ScheduledNotificationSubject(title string) string {
 	}
 	return "Game scheduled: " + strings.TrimSpace(title)
 }
+
+// ScheduledNotificationMessage is Gameboard's delivery-neutral rendered
+// notification. The host maps it to its own channel message type.
+type ScheduledNotificationMessage struct {
+	Subject string
+	Text    string
+}
+
+// RenderScheduledNotification owns Gameboard's notification copy and channel
+// policy. channel uses the host's portable string identifier ("telegram",
+// "in-app", or "email") so this backend does not depend on host notifier
+// packages.
+func RenderScheduledNotification(channel, title, organizer, venue string) (ScheduledNotificationMessage, error) {
+	message := ScheduledNotificationMessage{Text: ScheduledNotificationBody(title, organizer, venue)}
+	switch channel {
+	case "telegram", "in-app":
+		return message, nil
+	case "email":
+		message.Subject = ScheduledNotificationSubject(title)
+		return message, nil
+	default:
+		return ScheduledNotificationMessage{}, fmt.Errorf("gameboard game-scheduled notification does not support channel %q", channel)
+	}
+}

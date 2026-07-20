@@ -15,7 +15,6 @@ import (
 
 	"cloud.google.com/go/firestore"
 	"github.com/dal-go/dalgo/adapters/dalgo2memory"
-	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/dalgo2firestore"
 
 	"github.com/sneat-co/gameboard/backend/gameboard"
@@ -39,19 +38,22 @@ func newStore(ctx context.Context) (gameboard.EventStore, func(), error) {
 		return gameboard.NewDalgoStore(dalgo2memory.NewDB()), func() {}, nil
 	}
 	log.Printf("gameboardd store=firestore-emulator (FIRESTORE_EMULATOR_HOST=%s)", os.Getenv("FIRESTORE_EMULATOR_HOST"))
-	projectID := os.Getenv("GOOGLE_CLOUD_PROJECT")
-	if projectID == "" {
-		projectID = os.Getenv("GCLOUD_PROJECT")
-	}
-	if projectID == "" {
-		projectID = defaultEmulatorProject
-	}
+	projectID := emulatorProjectID()
 	client, err := firestore.NewClient(ctx, projectID)
 	if err != nil {
 		return nil, func() {}, err
 	}
-	var db dal.DB = dalgo2firestore.NewDatabase(projectID, client)
-	return gameboard.NewDalgoStore(db), func() { _ = client.Close() }, nil
+	return gameboard.NewDalgoStore(dalgo2firestore.NewDatabase(projectID, client)), func() { _ = client.Close() }, nil
+}
+
+func emulatorProjectID() string {
+	if projectID := os.Getenv("GOOGLE_CLOUD_PROJECT"); projectID != "" {
+		return projectID
+	}
+	if projectID := os.Getenv("GCLOUD_PROJECT"); projectID != "" {
+		return projectID
+	}
+	return defaultEmulatorProject
 }
 
 // devIdentity is a DEV-ONLY UserIdentity for the local gameboardd server (and
@@ -62,29 +64,28 @@ type devIdentity struct{}
 
 func (devIdentity) UserID(context.Context, string) (string, bool) { return "dev-user", true }
 
-func main() {
-	addr := os.Getenv("GAMEBOARD_ADDR")
-	if addr == "" {
-		addr = ":8080"
-	}
-
+// newServer owns the standalone delivery composition. It is intentionally
+// separate from main so the same HTTP setup is covered without opening a port.
+func newServer(ctx context.Context, staticDir string) (*http.ServeMux, func(), error) {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 		_, _ = w.Write([]byte(`{"status":"ok"}`))
 	})
 
-	store, cleanup, err := newStore(context.Background())
+	store, cleanup, err := newStore(ctx)
 	if err != nil {
-		log.Fatalf("gameboardd: failed to init store: %v", err)
+		return nil, cleanup, err
 	}
-	defer cleanup()
-	gameboard.NewHandler(gameboard.NewService(store), devIdentity{}).Register(mux)
+	api := gameboard.NewHTTPHandler(gameboard.NewService(store), devIdentity{})
+	for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPut} {
+		mux.Handle(method+" /v0/api4gameboard/", api)
+	}
 
 	// Optionally serve a built SPA (used by the Playwright E2E for same-origin —
 	// the app and API share an origin, so no CORS is needed). Unknown non-API
 	// paths fall back to index.html.
-	if staticDir := os.Getenv("GAMEBOARD_STATIC_DIR"); staticDir != "" {
+	if staticDir != "" {
 		fs := http.FileServer(http.Dir(staticDir))
 		mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 			if _, err := os.Stat(staticDir + r.URL.Path); os.IsNotExist(err) && r.URL.Path != "/" {
@@ -94,6 +95,20 @@ func main() {
 			fs.ServeHTTP(w, r)
 		})
 	}
+	return mux, cleanup, nil
+}
+
+func main() {
+	addr := os.Getenv("GAMEBOARD_ADDR")
+	if addr == "" {
+		addr = ":8080"
+	}
+
+	mux, cleanup, err := newServer(context.Background(), os.Getenv("GAMEBOARD_STATIC_DIR"))
+	if err != nil {
+		log.Fatalf("gameboardd: failed to init store: %v", err)
+	}
+	defer cleanup()
 
 	log.Printf("gameboardd listening on %s", addr)
 	if err := http.ListenAndServe(addr, mux); err != nil {
