@@ -14,6 +14,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: backend/go.mod
+      - name: Architecture dependency guard
+        working-directory: backend
+        run: |
+          ! rg 'github.com/sneat-co/sneat-go/' .
+          ! rg 'github\.com/sneat-co/(?!ext-gameboard|ext-calendarius|gameboard/)[^/]+/backend' . --pcre2
       - name: Build
         working-directory: backend
         run: go build ./...
