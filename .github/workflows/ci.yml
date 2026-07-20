@@ -17,8 +17,34 @@ jobs:
       - name: Architecture dependency guard
         working-directory: backend
         run: |
-          ! rg 'github.com/sneat-co/sneat-go/' .
-          ! rg 'github\.com/sneat-co/(?!ext-gameboard|ext-calendarius|gameboard/)[^/]+/backend' . --pcre2
+          set -euo pipefail
+          if forbidden=$(git grep -n -E 'github\.com/sneat-co/sneat-go/'); then
+            echo "forbidden sneat-go implementation dependency:"
+            printf '%s\n' "$forbidden"
+            exit 1
+          else
+            guard_exit=$?
+            if [ "$guard_exit" -ne 1 ]; then
+              exit "$guard_exit"
+            fi
+          fi
+          if imports=$(git grep -n -E 'github\.com/sneat-co/[^/]+/backend'); then
+            if forbidden=$(printf '%s\n' "$imports" | grep -v -E 'github\.com/sneat-co/(ext-gameboard|ext-calendarius|gameboard)/'); then
+              echo "forbidden sibling implementation-backend dependency:"
+              printf '%s\n' "$forbidden"
+              exit 1
+            else
+              guard_exit=$?
+              if [ "$guard_exit" -ne 1 ]; then
+                exit "$guard_exit"
+              fi
+            fi
+          else
+            guard_exit=$?
+            if [ "$guard_exit" -ne 1 ]; then
+              exit "$guard_exit"
+            fi
+          fi
       - name: Build
         working-directory: backend
         run: go build ./...
