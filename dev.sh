@@ -5,7 +5,7 @@
 #
 #   1. Firebase emulators (auth :9099, firestore :8080, UI :8070)
 #   2. sneat-go backend API (:4300)
-#   3. Angular app dev server, served under /app/ (:4301)
+#   3. Angular app dev server, served at the root (:4301)
 #   4. Astro landing dev server (:4321)
 #   5. Caddy reverse proxy -> https://gameboard.localhost:8443/
 #
@@ -108,7 +108,7 @@ start caddy "$LANDING_DIR" caddy run --adapter caddyfile --config "$CADDYFILE_DE
 echo
 echo "==> Up. Open:"
 echo "      landing  https://gameboard.localhost:8443/"
-echo "      app      https://gameboard.localhost:8443/app/"
+echo "      app      https://gameboard.localhost:8443/login  (root-mounted; /app/* 301s here)"
 echo "      emu UI   http://127.0.0.1:8070/"
 echo "    Ctrl-C to stop everything."
 echo

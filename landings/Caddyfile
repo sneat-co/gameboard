@@ -1,27 +1,47 @@
-# Local dev reverse proxy emulating the production Cloudflare deployment:
-#   https://gameboard.localhost/        -> Astro landing  (astro dev, :4321)
-#   https://gameboard.localhost/app/*   -> Angular app     (ng serve --serve-path=/app/, :4301)
+# Local dev reverse proxy emulating the production Cloudflare deployment
+# (worker.js + scripts/assemble-app.mjs): ONE origin, root-mounted Angular app.
 #
-# Mirrors the Sneat Site Hosting & Auth Pattern
-# (backstage: spec/features/site-hosting-pattern): landing owns root, app
-# under the /app prefix, and the app responses carry the COOP header that
-# lets Firebase signInWithPopup work.
+#   /app or /app/* (legacy)  -> 301 to the same path without the /app prefix
+#   reserved landing paths   -> Astro landing only (a miss 404s as itself)
+#   everything else          -> landing first (stands in for production's
+#                               ASSETS.fetch over the merged dist), and on the
+#                               landing dev server's 404 falls through to the
+#                               Angular app dev server (SPA shell for deep links)
 #
-# Listening on :8443 so it runs WITHOUT sudo (binding :443 needs root on
-# macOS). For the clean https://gameboard.localhost/ (port 443):
-#   sudo caddy run --config Caddyfile        # privileged port
-#   caddy trust                              # trust the local CA (one-time)
-# and change ":8443" below to just "gameboard.localhost".
+#   Astro landing dev server:  astro dev, :4321
+#   Angular app dev server:    nx serve gameboard-app, :4301 (root, base href /)
+#
+# App responses carry the COOP header that lets Firebase signInWithPopup work.
+#
+# Caddy is not preinstalled on macOS: `brew install caddy`, then a one-time
+# `caddy trust` so the browser accepts the local CA.
+#
+# dev.sh rewrites the site address to :8443 so Caddy runs WITHOUT sudo
+# (binding :443 needs root on macOS). For the clean https://gameboard.localhost/
+# (port 443): sudo caddy run --config Caddyfile
 
 gameboard.localhost {
 	tls internal
 
-	# App: Angular dev server already serves under /app/ (--serve-path=/app/),
-	# so no prefix stripping here — the path matches production.
-	@app path /app /app/*
-	handle @app {
-		header Cross-Origin-Opener-Policy "same-origin-allow-popups"
-		reverse_proxy 127.0.0.1:4301
+	# Legacy /app prefix -> permanent redirect to the root-mounted path,
+	# mirroring worker.js: already-shared links like
+	# /app/game-invites/rsvp/<token> keep working as /game-invites/rsvp/<token>.
+	# The inner `route` preserves written order — with a bare `handle`, Caddy's
+	# default directive order would run `redir` before `uri` and redirect to
+	# the unstripped path.
+	@legacyApp path /app /app/*
+	handle @legacyApp {
+		route {
+			uri strip_prefix /app
+			redir {uri} 301
+		}
+	}
+
+	# Reserved landing-owned paths (KEEP IN SYNC with isReservedPublicPath in
+	# worker.js): these never fall through to the app — a miss 404s as itself.
+	@reserved path / /static /static/* /.well-known /.well-known/* /robots.txt /sitemap*.xml /favicon.ico /favicon.svg /manifest.webmanifest
+	handle @reserved {
+		reverse_proxy 127.0.0.1:4321
 	}
 
 	# (optional) Firebase redirect-auth: uncomment to proxy the reserved
@@ -32,8 +52,26 @@ gameboard.localhost {
 	# 	}
 	# }
 
-	# Landing: everything else -> Astro dev server.
+	# Everything else: try the landing first — in production ASSETS.fetch serves
+	# any matching file from the merged dist (Astro pages like /about live
+	# there; in dev so do Vite internals like /@vite/client and /src/*). On the
+	# landing dev server's 404, fall through to the root-mounted Angular app,
+	# whose dev server serves the SPA shell for deep links (/login, /my,
+	# /game-invites/...). Known dev-only quirk: both dev servers want
+	# /@vite/client, and the landing wins — the app page loads fine, only its
+	# HMR websocket goes quiet; use :4301 directly when iterating on the app.
 	handle {
-		reverse_proxy 127.0.0.1:4321
+		reverse_proxy 127.0.0.1:4321 {
+			@landingMiss status 404
+			handle_response @landingMiss {
+				reverse_proxy 127.0.0.1:4301 {
+					# COOP lets Firebase signInWithPopup postMessage its result
+					# back to the opener (MUST NOT be `same-origin`);
+					# Referrer-Policy mirrors the production worker.
+					header_down Cross-Origin-Opener-Policy "same-origin-allow-popups"
+					header_down Referrer-Policy "strict-origin"
+				}
+			}
+		}
 	}
 }
