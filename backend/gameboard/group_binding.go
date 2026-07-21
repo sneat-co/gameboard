@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 )
 
 // group_binding.go — GroupBinding persistence (Stage 1 bot, 2026-07-16).
@@ -59,9 +60,9 @@ func groupBindingID(b GroupBinding) string {
 	return string(b.Platform) + ":" + b.GroupChatID + ":" + string(b.TargetType) + ":" + b.TargetID
 }
 
-func groupBindingKey(id string) *dal.Key {
-	root := dal.NewKeyWithID(extCollection, moduleID)
-	return dal.NewKeyWithParentAndID(root, groupBindingsCollection, id)
+func groupBindingKey(id string) *record.Key {
+	root := record.NewKeyWithID(extCollection, moduleID)
+	return record.NewKeyWithParentAndID(root, groupBindingsCollection, id)
 }
 
 type groupBindingDBO struct {
@@ -84,7 +85,7 @@ func (s *dalgoStore) PutGroupBinding(ctx context.Context, b GroupBinding) error 
 		CreatedBy: b.CreatedBy, CreatedAt: b.CreatedAt,
 	}
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(groupBindingKey(b.BindingID), &dbo)
+		rec := record.NewRecordWithData(groupBindingKey(b.BindingID), &dbo)
 		rec.SetError(nil)
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to write group binding: %w", err)
@@ -95,12 +96,12 @@ func (s *dalgoStore) PutGroupBinding(ctx context.Context, b GroupBinding) error 
 
 // ListGroupBindings returns all group bindings for a given follow target.
 func (s *dalgoStore) ListGroupBindings(ctx context.Context, targetType FollowTargetType, targetID string) ([]GroupBinding, error) {
-	root := dal.NewKeyWithID(extCollection, moduleID)
+	root := record.NewKeyWithID(extCollection, moduleID)
 	q := dal.From(dal.NewCollectionRef(groupBindingsCollection, "", root)).NewQuery().
 		WhereField("targetType", dal.Equal, string(targetType)).
 		WhereField("targetID", dal.Equal, targetID).
-		SelectIntoRecord(func() dal.Record {
-			return dal.NewRecordWithIncompleteKey(groupBindingsCollection, reflect.String, new(groupBindingDBO))
+		SelectIntoRecord(func() record.Record {
+			return record.NewRecordWithIncompleteKey(groupBindingsCollection, reflect.String, new(groupBindingDBO))
 		})
 	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, q, s.db)
 	if err != nil {

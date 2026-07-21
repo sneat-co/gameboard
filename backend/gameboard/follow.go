@@ -7,6 +7,7 @@ import (
 	"reflect"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 )
 
 // ErrAnonymousFollow is returned when an anonymous (no-account) viewer tries to
@@ -68,10 +69,10 @@ type FollowsByTargetStore interface {
 
 const followsCollection = "follows"
 
-func followKey(e FollowEdge) *dal.Key {
-	root := dal.NewKeyWithID(extCollection, moduleID)
+func followKey(e FollowEdge) *record.Key {
+	root := record.NewKeyWithID(extCollection, moduleID)
 	id := e.AccountID + ":" + string(e.TargetType) + ":" + e.TargetID
-	return dal.NewKeyWithParentAndID(root, followsCollection, id)
+	return record.NewKeyWithParentAndID(root, followsCollection, id)
 }
 
 type followDBO struct {
@@ -89,7 +90,7 @@ type followDBO struct {
 func (s *dalgoStore) PutFollow(ctx context.Context, e FollowEdge) error {
 	dbo := followDBO(e)
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(followKey(e), &dbo)
+		rec := record.NewRecordWithData(followKey(e), &dbo)
 		rec.SetError(nil) // mark data valid for write (dalgo2firestore reads record.Data())
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to write follow: %w", err)
@@ -100,11 +101,11 @@ func (s *dalgoStore) PutFollow(ctx context.Context, e FollowEdge) error {
 
 // ListFollows returns an account's follow edges.
 func (s *dalgoStore) ListFollows(ctx context.Context, accountID string) ([]FollowEdge, error) {
-	root := dal.NewKeyWithID(extCollection, moduleID)
+	root := record.NewKeyWithID(extCollection, moduleID)
 	q := dal.From(dal.NewCollectionRef(followsCollection, "", root)).NewQuery().
 		WhereField("accountID", dal.Equal, accountID).
-		SelectIntoRecord(func() dal.Record {
-			return dal.NewRecordWithIncompleteKey(followsCollection, reflect.String, new(followDBO))
+		SelectIntoRecord(func() record.Record {
+			return record.NewRecordWithIncompleteKey(followsCollection, reflect.String, new(followDBO))
 		})
 	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, q, s.db)
 	if err != nil {
@@ -125,12 +126,12 @@ func (s *dalgoStore) ListFollows(ctx context.Context, accountID string) ([]Follo
 // accounts. Uses a WhereField query on targetType + targetID (same pattern as
 // ListGroupBindings). All edges are returned; caller filters handle-less ones.
 func (s *dalgoStore) ListFollowsByTarget(ctx context.Context, targetType FollowTargetType, targetID string) ([]FollowEdge, error) {
-	root := dal.NewKeyWithID(extCollection, moduleID)
+	root := record.NewKeyWithID(extCollection, moduleID)
 	q := dal.From(dal.NewCollectionRef(followsCollection, "", root)).NewQuery().
 		WhereField("targetType", dal.Equal, string(targetType)).
 		WhereField("targetID", dal.Equal, targetID).
-		SelectIntoRecord(func() dal.Record {
-			return dal.NewRecordWithIncompleteKey(followsCollection, reflect.String, new(followDBO))
+		SelectIntoRecord(func() record.Record {
+			return record.NewRecordWithIncompleteKey(followsCollection, reflect.String, new(followDBO))
 		})
 	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, q, s.db)
 	if err != nil {
