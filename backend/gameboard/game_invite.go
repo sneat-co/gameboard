@@ -28,6 +28,7 @@ import (
 	"reflect"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 )
 
 // ErrGameInviteNotFound is returned when a game-invite record does not exist.
@@ -217,15 +218,15 @@ const (
 	gameInviteParticipantsCollection = "gameInviteParticipants"
 )
 
-func gameInviteKey(gameInviteID string) *dal.Key {
-	root := dal.NewKeyWithID(extCollection, moduleID)
-	return dal.NewKeyWithParentAndID(root, gameInvitesCollection, gameInviteID)
+func gameInviteKey(gameInviteID string) *record.Key {
+	root := record.NewKeyWithID(extCollection, moduleID)
+	return record.NewKeyWithParentAndID(root, gameInvitesCollection, gameInviteID)
 }
 
-func gameInviteParticipantKey(accountID, gameInviteID string) *dal.Key {
-	root := dal.NewKeyWithID(extCollection, moduleID)
+func gameInviteParticipantKey(accountID, gameInviteID string) *record.Key {
+	root := record.NewKeyWithID(extCollection, moduleID)
 	id := accountID + ":" + gameInviteID
-	return dal.NewKeyWithParentAndID(root, gameInviteParticipantsCollection, id)
+	return record.NewKeyWithParentAndID(root, gameInviteParticipantsCollection, id)
 }
 
 // gameInviteDBO is the persisted form of GameInviteRecord. Both `json` and
@@ -297,7 +298,7 @@ type gameInviteParticipantDBO struct {
 func (s *dalgoStore) CreateGameInvite(ctx context.Context, g GameInviteRecord) error {
 	dbo := g.toDBO()
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(gameInviteKey(g.GameInviteID), &dbo)
+		rec := record.NewRecordWithData(gameInviteKey(g.GameInviteID), &dbo)
 		rec.SetError(nil) // mark data valid for write (dalgo2firestore reads record.Data())
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to create game invite: %w", err)
@@ -310,9 +311,9 @@ func (s *dalgoStore) CreateGameInvite(ctx context.Context, g GameInviteRecord) e
 func (s *dalgoStore) GetGameInvite(ctx context.Context, gameInviteID string) (GameInviteRecord, error) {
 	var dbo gameInviteDBO
 	err := s.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
-		rec := dal.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
+		rec := record.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
 		if err := tx.Get(ctx, rec); err != nil {
-			if dal.IsNotFound(err) {
+			if record.IsNotFound(err) {
 				return ErrGameInviteNotFound
 			}
 			return fmt.Errorf("failed to read game invite: %w", err)
@@ -332,16 +333,16 @@ func (s *dalgoStore) AddRosterPlayer(ctx context.Context, gameInviteID string, p
 	var out GameInviteRecord
 	err := s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		var dbo gameInviteDBO
-		rec := dal.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
+		rec := record.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
 		if err := tx.Get(ctx, rec); err != nil {
-			if dal.IsNotFound(err) {
+			if record.IsNotFound(err) {
 				return ErrGameInviteNotFound
 			}
 			return fmt.Errorf("failed to read game invite: %w", err)
 		}
 		dbo.Roster = append(dbo.Roster, player)
 		dbo.UpdatedAtMs = nowFunc().UnixMilli()
-		wrec := dal.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
+		wrec := record.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
 		wrec.SetError(nil)
 		if err := tx.Set(ctx, wrec); err != nil {
 			return fmt.Errorf("failed to add roster player: %w", err)
@@ -363,9 +364,9 @@ func (s *dalgoStore) SubmitRsvp(ctx context.Context, gameInviteID string, rsvp R
 	var out GameInviteRecord
 	err := s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		var dbo gameInviteDBO
-		rec := dal.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
+		rec := record.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
 		if err := tx.Get(ctx, rec); err != nil {
-			if dal.IsNotFound(err) {
+			if record.IsNotFound(err) {
 				return ErrGameInviteNotFound
 			}
 			return fmt.Errorf("failed to read game invite: %w", err)
@@ -385,7 +386,7 @@ func (s *dalgoStore) SubmitRsvp(ctx context.Context, gameInviteID string, rsvp R
 		}
 		dbo.Responses[rsvp.PlayerID] = rsvp
 		dbo.UpdatedAtMs = nowFunc().UnixMilli()
-		wrec := dal.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
+		wrec := record.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
 		wrec.SetError(nil)
 		if err := tx.Set(ctx, wrec); err != nil {
 			return fmt.Errorf("failed to submit rsvp: %w", err)
@@ -402,11 +403,11 @@ func (s *dalgoStore) SubmitRsvp(ctx context.Context, gameInviteID string, rsvp R
 // ListGameInvitesByOrganizer queries gameInvites where organizerUID == uid
 // (same WhereField query pattern as follow.go's ListFollows).
 func (s *dalgoStore) ListGameInvitesByOrganizer(ctx context.Context, organizerUID string) ([]GameInviteRecord, error) {
-	root := dal.NewKeyWithID(extCollection, moduleID)
+	root := record.NewKeyWithID(extCollection, moduleID)
 	q := dal.From(dal.NewCollectionRef(gameInvitesCollection, "", root)).NewQuery().
 		WhereField("organizerUID", dal.Equal, organizerUID).
-		SelectIntoRecord(func() dal.Record {
-			return dal.NewRecordWithIncompleteKey(gameInvitesCollection, reflect.String, new(gameInviteDBO))
+		SelectIntoRecord(func() record.Record {
+			return record.NewRecordWithIncompleteKey(gameInvitesCollection, reflect.String, new(gameInviteDBO))
 		})
 	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, q, s.db)
 	if err != nil {
@@ -426,7 +427,7 @@ func (s *dalgoStore) ListGameInvitesByOrganizer(ctx context.Context, organizerUI
 func (s *dalgoStore) PutGameInviteParticipant(ctx context.Context, accountID, gameInviteID string) error {
 	dbo := gameInviteParticipantDBO{AccountID: accountID, GameInviteID: gameInviteID}
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(gameInviteParticipantKey(accountID, gameInviteID), &dbo)
+		rec := record.NewRecordWithData(gameInviteParticipantKey(accountID, gameInviteID), &dbo)
 		rec.SetError(nil)
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to write game-invite participant index: %w", err)
@@ -439,11 +440,11 @@ func (s *dalgoStore) PutGameInviteParticipant(ctx context.Context, accountID, ga
 // then reads each referenced game invite. A stale index entry (the game was
 // somehow removed) is skipped rather than failing the whole list.
 func (s *dalgoStore) ListGameInvitesByParticipant(ctx context.Context, accountID string) ([]GameInviteRecord, error) {
-	root := dal.NewKeyWithID(extCollection, moduleID)
+	root := record.NewKeyWithID(extCollection, moduleID)
 	q := dal.From(dal.NewCollectionRef(gameInviteParticipantsCollection, "", root)).NewQuery().
 		WhereField("accountID", dal.Equal, accountID).
-		SelectIntoRecord(func() dal.Record {
-			return dal.NewRecordWithIncompleteKey(gameInviteParticipantsCollection, reflect.String, new(gameInviteParticipantDBO))
+		SelectIntoRecord(func() record.Record {
+			return record.NewRecordWithIncompleteKey(gameInviteParticipantsCollection, reflect.String, new(gameInviteParticipantDBO))
 		})
 	records, err := dal.ExecuteQueryAndReadAllToRecords(ctx, q, s.db)
 	if err != nil {

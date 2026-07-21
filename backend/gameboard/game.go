@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 	"github.com/strongo/strongoapp/with"
 )
@@ -56,7 +57,7 @@ type gameRecordDBO struct {
 func (s *dalgoStore) CreateGame(ctx context.Context, g GameRecord) error {
 	dbo := gameRecordDBO{Home: g.Home, Away: g.Away, ScheduledMs: g.ScheduledMs, Location: g.Location, Status: g.Status, CreatedFields: g.CreatedFields}
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(gameKey(g.GameID), &dbo)
+		rec := record.NewRecordWithData(gameKey(g.GameID), &dbo)
 		rec.SetError(nil) // mark data valid for write (dalgo2firestore reads record.Data())
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to create game: %w", err)
@@ -70,7 +71,7 @@ func (s *dalgoStore) CreateGame(ctx context.Context, g GameRecord) error {
 func (s *dalgoStore) UpdateGame(ctx context.Context, g GameRecord) error {
 	dbo := gameRecordDBO{Home: g.Home, Away: g.Away, ScheduledMs: g.ScheduledMs, Location: g.Location, Status: g.Status, CreatedFields: g.CreatedFields}
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
-		rec := dal.NewRecordWithData(gameKey(g.GameID), &dbo)
+		rec := record.NewRecordWithData(gameKey(g.GameID), &dbo)
 		rec.SetError(nil) // mark data valid for write (dalgo2firestore reads record.Data())
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to update game: %w", err)
@@ -83,9 +84,9 @@ func (s *dalgoStore) UpdateGame(ctx context.Context, g GameRecord) error {
 func (s *dalgoStore) GetGame(ctx context.Context, gameID string) (GameRecord, error) {
 	var dbo gameRecordDBO
 	err := s.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
-		rec := dal.NewRecordWithData(gameKey(gameID), &dbo)
+		rec := record.NewRecordWithData(gameKey(gameID), &dbo)
 		if err := tx.Get(ctx, rec); err != nil {
-			if dal.IsNotFound(err) {
+			if record.IsNotFound(err) {
 				return ErrGameNotFound
 			}
 			return fmt.Errorf("failed to read game: %w", err)

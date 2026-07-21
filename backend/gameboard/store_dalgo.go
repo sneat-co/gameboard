@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/record"
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
@@ -34,13 +35,13 @@ const (
 	eventLogDocID   = "eventlog"
 )
 
-func gameKey(gameID string) *dal.Key {
-	root := dal.NewKeyWithID(extCollection, moduleID)
-	return dal.NewKeyWithParentAndID(root, gamesCollection, gameID)
+func gameKey(gameID string) *record.Key {
+	root := record.NewKeyWithID(extCollection, moduleID)
+	return record.NewKeyWithParentAndID(root, gamesCollection, gameID)
 }
 
-func eventLogKey(gameID string) *dal.Key {
-	return dal.NewKeyWithParentAndID(gameKey(gameID), logCollection, eventLogDocID)
+func eventLogKey(gameID string) *record.Key {
+	return record.NewKeyWithParentAndID(gameKey(gameID), logCollection, eventLogDocID)
 }
 
 // eventLogDBO is the persisted event log for a game (a single document).
@@ -61,9 +62,9 @@ func NewDalgoStore(db dal.DB) EventStore { return &dalgoStore{db: db} }
 // getEventLog loads the event-log doc within tx; returns an empty log if absent.
 func getEventLog(ctx context.Context, tx dal.ReadSession, gameID string) (eventLogDBO, bool, error) {
 	var dbo eventLogDBO
-	rec := dal.NewRecordWithData(eventLogKey(gameID), &dbo)
+	rec := record.NewRecordWithData(eventLogKey(gameID), &dbo)
 	if err := tx.Get(ctx, rec); err != nil {
-		if dal.IsNotFound(err) {
+		if record.IsNotFound(err) {
 			return eventLogDBO{}, false, nil
 		}
 		return eventLogDBO{}, false, fmt.Errorf("failed to read event log: %w", err)
@@ -87,7 +88,7 @@ func (s *dalgoStore) Append(ctx context.Context, gameID string, e et.Event) (boo
 			}
 		}
 		dbo.Events = append(dbo.Events, e)
-		rec := dal.NewRecordWithData(eventLogKey(gameID), &dbo)
+		rec := record.NewRecordWithData(eventLogKey(gameID), &dbo)
 		rec.SetError(nil) // mark data valid for write (dalgo2firestore reads record.Data())
 		if err := tx.Set(ctx, rec); err != nil {
 			return fmt.Errorf("failed to append event: %w", err)
