@@ -87,7 +87,7 @@ type followDBO struct {
 // NotificationHandle is stored when present (additive field; absent for web-only
 // follows). A re-follow with an updated handle overwrites the previous handle.
 func (s *dalgoStore) PutFollow(ctx context.Context, e FollowEdge) error {
-	dbo := followDBO{AccountID: e.AccountID, TargetType: e.TargetType, TargetID: e.TargetID, NotificationHandle: e.NotificationHandle}
+	dbo := followDBO(e)
 	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
 		rec := dal.NewRecordWithData(followKey(e), &dbo)
 		rec.SetError(nil) // mark data valid for write (dalgo2firestore reads record.Data())

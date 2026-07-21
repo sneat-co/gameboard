@@ -24,6 +24,15 @@ type Handler struct {
 	identity UserIdentity
 }
 
+// NewHTTPHandler builds the complete Gameboard HTTP surface. Hosts provide
+// only the identity adapter; route registration remains owned by Gameboard so
+// the mounted and standalone binaries expose the same API.
+func NewHTTPHandler(svc *Service, identity UserIdentity) *http.ServeMux {
+	mux := http.NewServeMux()
+	NewHandler(svc, identity).Register(mux)
+	return mux
+}
+
 // NewHandler wraps a Service in an HTTP Handler. identity authenticates writes
 // (append / create-game / follow); reads (state / events / game) stay public.
 func NewHandler(svc *Service, identity UserIdentity) *Handler {
@@ -283,7 +292,7 @@ func (h *Handler) createGameInvite(w http.ResponseWriter, r *http.Request) {
 	}
 	roster := make([]CreateRosterPlayerInput, 0, len(body.Roster))
 	for _, p := range body.Roster {
-		roster = append(roster, CreateRosterPlayerInput{Name: p.Name, Jersey: p.Jersey, GuardianName: p.GuardianName})
+		roster = append(roster, CreateRosterPlayerInput(p))
 	}
 	g, err := h.svc.CreateGameInvite(r.Context(), userID, CreateGameInviteInput{
 		Sport: body.Sport, TeamName: body.TeamName, OpponentName: body.OpponentName,
@@ -335,7 +344,7 @@ func (h *Handler) addRosterPlayer(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid player body")
 		return
 	}
-	g, err := h.svc.AddRosterPlayer(r.Context(), r.PathValue("gameInviteID"), CreateRosterPlayerInput{Name: body.Name, Jersey: body.Jersey, GuardianName: body.GuardianName})
+	g, err := h.svc.AddRosterPlayer(r.Context(), r.PathValue("gameInviteID"), CreateRosterPlayerInput(body))
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrGameInviteNotFound):
@@ -373,7 +382,7 @@ func (h *Handler) getGameInviteByToken(w http.ResponseWriter, r *http.Request) {
 		}
 		return
 	}
-	writeJSON(w, http.StatusOK, gameInviteByTokenResponse{Game: res.Game, TargetPlayerID: res.TargetPlayerID})
+	writeJSON(w, http.StatusOK, gameInviteByTokenResponse(res))
 }
 
 // submitRsvpByTokenRequest is the body of
@@ -399,9 +408,7 @@ func (h *Handler) submitRsvpByToken(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	respondedByUID, _ := h.identity.UserID(r.Context(), bearerToken(r)) // optional; "" when anonymous
-	g, err := h.svc.SubmitRsvpByToken(r.Context(), r.PathValue("token"), respondedByUID, SubmitRsvpInput{
-		PlayerID: body.PlayerID, Status: body.Status, RespondedBy: body.RespondedBy, Note: body.Note,
-	})
+	g, err := h.svc.SubmitRsvpByToken(r.Context(), r.PathValue("token"), respondedByUID, SubmitRsvpInput(body))
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrInvalidToken):

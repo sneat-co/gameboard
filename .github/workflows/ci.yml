@@ -6,30 +6,58 @@ on:
   pull_request:
 
 jobs:
-  backend:
-    name: backend build + test (≥85% coverage)
+  architecture:
+    name: backend dependency direction
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: backend/go.mod
-      - name: Build
-        working-directory: backend
-        run: go build ./...
-      - name: Vet
-        working-directory: backend
-        run: go vet ./...
-      - name: Test (full suite incl. HTTP journey)
-        working-directory: backend
-        run: go test ./...
-      - name: Coverage floor (≥85% of the library; cmd/ is thin wiring)
-        working-directory: backend
+      - uses: actions/checkout@v6
+      - name: Reject host, bot framework, and sibling implementation imports
+        shell: bash
         run: |
-          go test ./gameboard/... -covermode=set -coverprofile=cover.out
-          pct=$(go tool cover -func=cover.out | grep '^total:' | grep -oE '[0-9.]+%' | tr -d '%')
-          echo "library coverage: ${pct}%"
-          awk -v p="$pct" 'BEGIN{ if (p+0 < 85.0) { print "coverage below 85% floor"; exit 1 } }'
+          set -euo pipefail
+
+          scan() {
+            local pattern="$1" output scan_status
+            set +e
+            output="$(git grep -n -E "$pattern" -- 'backend/**/*.go' backend/go.mod 2>&1)"
+            scan_status=$?
+            set -e
+            if (( scan_status > 1 )); then
+              printf '%s\n' "$output" >&2
+              exit "$scan_status"
+            fi
+            printf '%s' "$output"
+          }
+
+          forbidden_host="$(scan 'github\.com/sneat-co/(sneat-go|sneat-bots)(/|"|$)|github\.com/bots-go-framework/|github\.com/strongo/(bots-framework|botsfw)')"
+          if [[ -n "$forbidden_host" ]]; then
+            printf '%s\nGameboard backend must not import the host or bot frameworks.\n' "$forbidden_host" >&2
+            exit 1
+          fi
+
+          backend_imports="$(scan 'github\.com/sneat-co/[a-z0-9-]+/backend')"
+          violations="$(printf '%s\n' "$backend_imports" | grep -Ev 'github\.com/sneat-co/(gameboard|ext-[a-z0-9-]+)/backend' || true)"
+          if [[ -n "$violations" ]]; then
+            printf '%s\nUse ext-<id>/backend contracts or injected ports, not sibling implementations.\n' "$violations" >&2
+            exit 1
+          fi
+
+  # A release tag is cut only after the fail-closed architecture guard and the
+  # reusable workflow's lint, test, build, and numeric coverage checks succeed.
+  backend:
+    needs: architecture
+    uses: strongo/cicd/.github/workflows/workflow.yml@main
+    permissions:
+      contents: write
+    secrets:
+      GH_TOKEN: ${{ secrets.SNEAT_CI_READWRITE_TOKEN }}
+    with:
+      working_directory: backend
+      GOPRIVATE: github.com/sneat-co
+      goprivate_git_host: github.com/sneat-co
+      tag_prefix: backend/v
+      # Measured after deepening this extraction at 87.0%; only raise this.
+      min_test_coverage_percent: 85
 
   frontend:
     name: frontend build + unit + umbrella browser E2E

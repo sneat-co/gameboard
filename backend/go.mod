@@ -1,11 +1,14 @@
 module github.com/sneat-co/gameboard/backend
 
-go 1.25.8
+go 1.26
 
 require (
 	cloud.google.com/go/firestore v1.22.0
 	github.com/dal-go/dalgo2firestore v0.8.5
+	github.com/sneat-co/ext-calendarius/backend v0.0.2
 	github.com/sneat-co/ext-gameboard/backend v0.2.1
+	github.com/sneat-co/sneat-go-core v0.60.2
+	github.com/strongo/logus v0.4.1
 	github.com/strongo/strongoapp v0.31.46
 )
 
@@ -23,9 +26,7 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.16 // indirect
 	github.com/googleapis/gax-go/v2 v2.22.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/sneat-co/sneat-go-core v0.60.2 // indirect
 	github.com/strongo/analytics v0.2.5 // indirect
-	github.com/strongo/logus v0.4.1 // indirect
 	github.com/strongo/slice v0.3.5 // indirect
 	github.com/strongo/validation v0.0.10 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
