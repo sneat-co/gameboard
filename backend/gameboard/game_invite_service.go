@@ -2,22 +2,131 @@ package gameboard
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"strings"
+
+	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	"github.com/strongo/strongoapp/with"
 )
 
 // ErrGameInviteStoreUnconfigured is returned when the wired store does not
 // implement GameInviteStore (mirrors "game store not configured" in service.go).
 var ErrGameInviteStoreUnconfigured = errors.New("gameboard: game-invite store not configured")
 
-// GameInviteByTokenResult is the resolved read for an anonymous invite-link
-// visit: the game (teaser + full roster/RSVP state, all public reads per
-// account-gate's "reads are free") plus which roster player, if any, the link
-// specifically targets (role-invites' targeted-invite pattern; empty for an
-// open join link).
+// GameInviteByTokenResult is the resolved read for a public invite-link visit:
+// a privacy-projected game plus the one roster player the opaque capability
+// targets. The token never grants access to the organizer roster.
 type GameInviteByTokenResult struct {
 	Game           GameInviteRecord
 	TargetPlayerID string
+	// FollowGameID is the one intentionally shareable scoring identifier. It
+	// can only be used to construct the Telegram follow handoff, never to
+	// mutate scoring (AppendAs requires the organizer account).
+	FollowGameID string
+}
+
+// resolveInviteToken accepts current server-minted opaque mappings and the
+// explicit pre-launch compatibility shape used by already-issued links. The
+// legacy form is never minted now; it is limited to its exact base64url JSON
+// {gameId,playerId} shape and still passes the same roster membership/privacy/
+// account gates below. This preserves old links without silently widening a
+// generic token decoder into a new authorization mechanism.
+func (s *Service) resolveInviteToken(ctx context.Context, token string) (GameInviteToken, error) {
+	tokens, ok := s.store.(GameInviteTokenStore)
+	if !ok {
+		return GameInviteToken{}, ErrInvalidToken
+	}
+	resolved, err := tokens.GetGameInviteToken(ctx, token)
+	if err == nil {
+		return resolved, nil
+	}
+	legacy, ok := decodeLegacyInviteToken(token)
+	if !ok {
+		return GameInviteToken{}, ErrInvalidToken
+	}
+	return legacy, nil
+}
+
+func decodeLegacyInviteToken(token string) (GameInviteToken, bool) {
+	raw, err := base64.RawURLEncoding.DecodeString(token)
+	if err != nil {
+		return GameInviteToken{}, false
+	}
+	var payload struct {
+		GameID   string `json:"gameId"`
+		PlayerID string `json:"playerId"`
+	}
+	if json.Unmarshal(raw, &payload) != nil || strings.TrimSpace(payload.GameID) == "" || strings.TrimSpace(payload.PlayerID) == "" {
+		return GameInviteToken{}, false
+	}
+	return GameInviteToken{GameInviteID: payload.GameID, PlayerID: payload.PlayerID}, true
+}
+
+// tokenInviteView is the minimum parent-facing projection for one RSVP
+// capability. It deliberately excludes every other minor/guardian, all RSVP
+// attribution and notes, and every capability token; organizer roster reads
+// retain the full record. found is false for a stale token mapping.
+func tokenInviteView(g GameInviteRecord, playerID string) (view GameInviteRecord, found bool) {
+	var target RosterPlayer
+	for _, player := range g.Roster {
+		if player.PlayerID == playerID {
+			target = player
+			target.InviteToken = ""
+			target.GuardianName = ""
+			found = true
+			break
+		}
+	}
+	if !found {
+		return GameInviteRecord{}, false
+	}
+	responses := map[string]RsvpRecord{}
+	if response, ok := g.Responses[playerID]; ok {
+		// The cold-link page needs only a status for aggregate fill and its
+		// target response. The response actor, note, and timestamp stay private.
+		responses[playerID] = RsvpRecord{PlayerID: playerID, Status: response.Status}
+	}
+	summary := rsvpSummary(g.Roster, g.Responses)
+	g.Roster = []RosterPlayer{target}
+	g.Responses = responses
+	g.RsvpSummary = summary
+	g.OrganizerUID = ""
+	g.SpaceID = ""
+	// A token recipient can RSVP, not discover/control the linked scoring game.
+	g.LiveGameID = ""
+	g.InviteRefs = nil
+	return g, true
+}
+
+func rsvpSummary(roster []RosterPlayer, responses map[string]RsvpRecord) *RsvpSummary {
+	summary := &RsvpSummary{Total: len(roster)}
+	for _, response := range responses {
+		switch response.Status {
+		case RsvpGoing:
+			summary.Going++
+		case RsvpMaybe:
+			summary.Maybe++
+		case RsvpOut:
+			summary.Out++
+		}
+	}
+	return summary
+}
+
+// participantInviteView is the identity-free "my games" teaser for a parent
+// who RSVP'd. Only the organizer can receive roster data or the linked scoring
+// id; the participant needs enough schedule/team metadata to recognize it.
+func participantInviteView(g GameInviteRecord) GameInviteRecord {
+	g.OrganizerUID = ""
+	g.SpaceID = ""
+	g.LiveGameID = ""
+	g.Roster = nil
+	g.Responses = nil
+	g.HappeningID = ""
+	g.InviteRefs = nil
+	return g
 }
 
 // CreateGameInvite creates a new game-invite aggregate — the "organize a
@@ -46,6 +155,7 @@ func (s *Service) CreateGameInvite(ctx context.Context, organizerUID string, inp
 		}
 		roster = append(roster, RosterPlayer{
 			PlayerID:     newGameID(), // generic dashless-hex id generator (game.go), reused for roster player ids too
+			InviteToken:  newGameID(), // opaque random capability; mapping is persisted atomically with the invite
 			Name:         name,
 			Jersey:       strings.TrimSpace(p.Jersey),
 			GuardianName: strings.TrimSpace(p.GuardianName),
@@ -54,6 +164,7 @@ func (s *Service) CreateGameInvite(ctx context.Context, organizerUID string, inp
 	now := nowFunc().UnixMilli()
 	g := GameInviteRecord{
 		GameInviteID:  newGameID(),
+		LiveGameID:    newGameID(),
 		Sport:         input.Sport,
 		TeamName:      teamName,
 		OpponentName:  strings.TrimSpace(input.OpponentName),
@@ -69,6 +180,21 @@ func (s *Service) CreateGameInvite(ctx context.Context, organizerUID string, inp
 		CreatedAtMs:   now,
 		UpdatedAtMs:   now,
 	}
+	live := GameRecord{
+		GameID:      g.LiveGameID,
+		Home:        et.Side{Name: g.TeamName},
+		Away:        et.Side{Name: g.OpponentName},
+		ScheduledMs: g.ScheduledMs,
+		Location:    g.Venue,
+		Status:      et.StatusScheduled,
+		CreatedFields: with.CreatedFields{
+			CreatedAtField: with.CreatedAtField{CreatedAt: nowFunc()},
+			CreatedByField: with.CreatedByField{CreatedBy: organizerUID},
+		},
+	}
+	if live.Away.Name == "" {
+		live.Away.Name = "TBD"
+	}
 	// Phase 2 (#29): when the game is organized INSIDE a space (mounted-in-the-
 	// Sneat-app context — SpaceID set), compose it onto the shared ecosystem
 	// facades (invitus invite records + calendarius happening + membership/
@@ -77,7 +203,11 @@ func (s *Service) CreateGameInvite(ctx context.Context, organizerUID string, inp
 	if err := s.composeIfMounted(ctx, &g); err != nil {
 		return GameInviteRecord{}, err // only a fatal membership rejection reaches here
 	}
-	if err := s.gameInvites.CreateGameInvite(ctx, g); err != nil {
+	linkedStore, ok := s.store.(LinkedGameInviteStore)
+	if !ok {
+		return GameInviteRecord{}, ErrGameInviteStoreUnconfigured
+	}
+	if err := linkedStore.CreateLinkedGameInvite(ctx, g, live); err != nil {
 		return GameInviteRecord{}, err
 	}
 	return g, nil
@@ -105,7 +235,7 @@ func (s *Service) composeIfMounted(ctx context.Context, g *GameInviteRecord) err
 			PlayerID:     p.PlayerID,
 			Name:         p.Name,
 			GuardianName: p.GuardianName,
-			Token:        encodeInviteToken(g.GameInviteID, p.PlayerID),
+			Token:        p.InviteToken,
 		})
 	}
 	res, err := s.inviteComposer.ComposeGameInvite(ctx, ComposeInviteRequest{
@@ -131,8 +261,9 @@ func (s *Service) composeIfMounted(ctx context.Context, g *GameInviteRecord) err
 	return nil
 }
 
-// GameInvite reads a game-invite record by id (the organizer/roster console
-// read) — public, no auth required (account-gate: "reads are free").
+// GameInvite is the internal aggregate read. HTTP must use
+// OrganizerGameInvite or GameInviteByToken; this method remains available to
+// same-package composition and persistence tests.
 func (s *Service) GameInvite(ctx context.Context, gameInviteID string) (GameInviteRecord, error) {
 	if s.gameInvites == nil {
 		return GameInviteRecord{}, ErrGameInviteNotFound
@@ -140,11 +271,20 @@ func (s *Service) GameInvite(ctx context.Context, gameInviteID string) (GameInvi
 	return s.gameInvites.GetGameInvite(ctx, gameInviteID)
 }
 
-// AddRosterPlayer adds one player to an existing game invite's roster.
-// PUBLIC/anon-friendly by design (see Handler.addRosterPlayer's doc comment):
-// both the organizer console's "add a player" and the RSVP page's "not on the
-// list? add my kid" call this today with no sign-in required.
-func (s *Service) AddRosterPlayer(ctx context.Context, gameInviteID string, player CreateRosterPlayerInput) (GameInviteRecord, error) {
+// OrganizerGameInvite reads roster data only for its owning organizer.
+func (s *Service) OrganizerGameInvite(ctx context.Context, gameInviteID, organizerUID string) (GameInviteRecord, error) {
+	g, err := s.GameInvite(ctx, gameInviteID)
+	if err != nil {
+		return GameInviteRecord{}, err
+	}
+	if g.OrganizerUID != organizerUID {
+		return GameInviteRecord{}, ErrNotAuthorized
+	}
+	return g, nil
+}
+
+// AddRosterPlayer is an organizer-only mutation.
+func (s *Service) AddRosterPlayer(ctx context.Context, gameInviteID, organizerUID string, player CreateRosterPlayerInput) (GameInviteRecord, error) {
 	if s.gameInvites == nil {
 		return GameInviteRecord{}, ErrGameInviteStoreUnconfigured
 	}
@@ -152,8 +292,16 @@ func (s *Service) AddRosterPlayer(ctx context.Context, gameInviteID string, play
 	if name == "" {
 		return GameInviteRecord{}, ErrInvalidGameInvite
 	}
+	g, err := s.gameInvites.GetGameInvite(ctx, gameInviteID)
+	if err != nil {
+		return GameInviteRecord{}, err
+	}
+	if g.OrganizerUID != organizerUID {
+		return GameInviteRecord{}, ErrNotAuthorized
+	}
 	rp := RosterPlayer{
 		PlayerID:     newGameID(),
+		InviteToken:  newGameID(),
 		Name:         name,
 		Jersey:       strings.TrimSpace(player.Jersey),
 		GuardianName: strings.TrimSpace(player.GuardianName),
@@ -161,39 +309,61 @@ func (s *Service) AddRosterPlayer(ctx context.Context, gameInviteID string, play
 	return s.gameInvites.AddRosterPlayer(ctx, gameInviteID, rp)
 }
 
-// GameInviteByToken resolves an anonymous invite-link visit: decodes the
-// token (never requires auth — anyone with the link may read the teaser/
-// roster/fill), reads the game, and reports which roster player the link
-// targets (if any). Mirrors eventius's links.Resolve(token) → event read
-// (rsvp_handlers.go submitRsvp) but combined into one call since the
-// game-invites frontend always needs both together.
+// EnsureRosterPlayerInviteToken gives an organizer a shareable opaque token
+// for a roster row, including rows persisted before token minting existed. The
+// store performs organizer authorization and both writes atomically. Stores
+// without that capability fail closed; gameboardd's in-memory DAL and the
+// production DAL both use dalgoStore and support it.
+func (s *Service) EnsureRosterPlayerInviteToken(ctx context.Context, gameInviteID, playerID, organizerUID string) (string, error) {
+	provisioner, ok := s.store.(GameInviteTokenProvisioner)
+	if !ok {
+		return "", ErrGameInviteStoreUnconfigured
+	}
+	for range 3 {
+		token, err := provisioner.EnsureRosterPlayerInviteToken(ctx, gameInviteID, playerID, organizerUID, newGameID())
+		if !errors.Is(err, ErrInviteTokenCollision) {
+			return token, err
+		}
+	}
+	return "", ErrInviteTokenCollision
+}
+
+// GameInviteByToken resolves a public invite-link visit: the opaque token may
+// read the teaser, aggregate fill, and its one target player. It cannot read
+// the full roster or authorize a write.
 func (s *Service) GameInviteByToken(ctx context.Context, token string) (GameInviteByTokenResult, error) {
 	if s.gameInvites == nil {
 		return GameInviteByTokenResult{}, ErrGameInviteNotFound
 	}
-	gameID, playerID, ok := decodeInviteToken(token)
-	if !ok {
+	resolved, err := s.resolveInviteToken(ctx, token)
+	if err != nil {
 		return GameInviteByTokenResult{}, ErrInvalidToken
 	}
-	g, err := s.gameInvites.GetGameInvite(ctx, gameID)
+	g, err := s.gameInvites.GetGameInvite(ctx, resolved.GameInviteID)
 	if err != nil {
 		return GameInviteByTokenResult{}, err
 	}
-	return GameInviteByTokenResult{Game: g, TargetPlayerID: playerID}, nil
+	view, found := tokenInviteView(g, resolved.PlayerID)
+	if !found {
+		return GameInviteByTokenResult{}, ErrInvalidToken
+	}
+	return GameInviteByTokenResult{Game: view, TargetPlayerID: resolved.PlayerID, FollowGameID: g.LiveGameID}, nil
 }
 
 // SubmitRsvpByToken records a parent-proxy RSVP against a link token.
-// ANONYMOUS-FRIENDLY: respondedByUID is "" for an anonymous submission and
-// only set when the HTTP caller supplied a valid bearer token (see
-// Handler.submitRsvpByToken) — mirrors eventius's ViaAccount (rsvp.go).
+// The opaque token selects the player, while a verified account attributes the
+// parent actor. The UI preserves a draft and requires sign-in at submit.
 // Idempotent per (gameID, playerID): a resubmission for the same player
 // overwrites rather than duplicates (SubmitRsvp's map-key semantics).
 func (s *Service) SubmitRsvpByToken(ctx context.Context, token, respondedByUID string, input SubmitRsvpInput) (GameInviteRecord, error) {
 	if s.gameInvites == nil {
 		return GameInviteRecord{}, ErrGameInviteStoreUnconfigured
 	}
-	gameID, _, ok := decodeInviteToken(token)
-	if !ok {
+	if strings.TrimSpace(respondedByUID) == "" {
+		return GameInviteRecord{}, ErrNotAuthorized
+	}
+	resolved, err := s.resolveInviteToken(ctx, token)
+	if err != nil {
 		return GameInviteRecord{}, ErrInvalidToken
 	}
 	switch input.Status {
@@ -204,6 +374,16 @@ func (s *Service) SubmitRsvpByToken(ctx context.Context, token, respondedByUID s
 	playerID := strings.TrimSpace(input.PlayerID)
 	if playerID == "" {
 		return GameInviteRecord{}, ErrInvalidGameInvite
+	}
+	if playerID != resolved.PlayerID {
+		return GameInviteRecord{}, ErrPlayerNotFound
+	}
+	g, err := s.gameInvites.GetGameInvite(ctx, resolved.GameInviteID)
+	if err != nil {
+		return GameInviteRecord{}, err
+	}
+	if _, found := tokenInviteView(g, resolved.PlayerID); !found {
+		return GameInviteRecord{}, ErrPlayerNotFound
 	}
 	respondedBy := strings.TrimSpace(input.RespondedBy)
 	if respondedBy == "" {
@@ -217,7 +397,7 @@ func (s *Service) SubmitRsvpByToken(ctx context.Context, token, respondedByUID s
 		RespondedAtMs:  nowFunc().UnixMilli(),
 		Note:           strings.TrimSpace(input.Note),
 	}
-	updated, err := s.gameInvites.SubmitRsvp(ctx, gameID, rsvp)
+	updated, err := s.gameInvites.SubmitRsvp(ctx, resolved.GameInviteID, rsvp)
 	if err != nil {
 		return GameInviteRecord{}, err
 	}
@@ -226,9 +406,13 @@ func (s *Service) SubmitRsvpByToken(ctx context.Context, token, respondedByUID s
 	// mirrors eventius's attendance-edge enrichment being best-effort
 	// (rsvp_handlers.go submitRsvp: "enrichment is best-effort").
 	if respondedByUID != "" {
-		_ = s.gameInvites.PutGameInviteParticipant(ctx, respondedByUID, gameID)
+		_ = s.gameInvites.PutGameInviteParticipant(ctx, respondedByUID, resolved.GameInviteID)
 	}
-	return updated, nil
+	view, found := tokenInviteView(updated, resolved.PlayerID)
+	if !found {
+		return GameInviteRecord{}, ErrPlayerNotFound
+	}
+	return view, nil
 }
 
 // MyGameInvites lists the games uid organizes plus the games uid has RSVP'd
@@ -258,7 +442,7 @@ func (s *Service) MyGameInvites(ctx context.Context, uid string) ([]GameInviteRe
 			continue
 		}
 		seen[g.GameInviteID] = true
-		out = append(out, g)
+		out = append(out, participantInviteView(g))
 	}
 	return out, nil
 }

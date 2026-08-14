@@ -15,3 +15,10 @@ func (testID) UserID(_ context.Context, bearerToken string) (string, bool) {
 }
 
 const testBearer = "Bearer test-token"
+
+type testIDByToken map[string]string
+
+func (ids testIDByToken) UserID(_ context.Context, bearerToken string) (string, bool) {
+	userID, ok := ids[bearerToken]
+	return userID, ok
+}

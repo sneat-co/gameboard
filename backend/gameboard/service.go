@@ -238,6 +238,28 @@ func (s *Service) Append(ctx context.Context, gameID string, e et.Event) (Append
 	return AppendResult{EventID: e.EventID, Applied: true, Status: "appended"}, nil
 }
 
+// AppendAs applies a web scoring event on behalf of an authenticated actor.
+// Every HTTP-scored game must have a persisted GameRecord; only its organizer
+// may currently score. Raw Append remains available to internal domain flows.
+// The event source still selects allowed event types; it never grants authority.
+func (s *Service) AppendAs(ctx context.Context, gameID, actorID string, e et.Event) (AppendResult, error) {
+	if actorID == "" {
+		return AppendResult{}, ErrNotAuthorized
+	}
+	if s.games != nil {
+		g, err := s.games.GetGame(ctx, gameID)
+		if err != nil {
+			return AppendResult{}, err
+		}
+		if g.CreatedBy != actorID {
+			return AppendResult{}, ErrNotAuthorized
+		}
+	} else {
+		return AppendResult{}, ErrGameNotFound
+	}
+	return s.Append(ctx, gameID, e)
+}
+
 // emitTransition detects a lifecycle kind change and emits a notification.
 // g is the GameRecord used to derive follow targets (team SpaceIDs).
 // Best-effort: errors are silently discarded (mirrors composeIfMounted).

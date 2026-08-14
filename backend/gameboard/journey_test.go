@@ -7,8 +7,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
 // newServer wires the full stack (Handler → Service → dalgo store) for tests.
@@ -26,6 +26,23 @@ func post(t *testing.T, srv http.Handler, gameID string, e et.Event) *httptest.R
 	rec := httptest.NewRecorder()
 	srv.ServeHTTP(rec, req)
 	return rec
+}
+
+func createHTTPGame(t *testing.T, srv http.Handler) string {
+	t.Helper()
+	body, _ := json.Marshal(createGameRequest{Home: et.Side{Name: "Home"}, Away: et.Side{Name: "Away"}})
+	req := httptest.NewRequest(http.MethodPost, "/v0/api4gameboard/games", bytes.NewReader(body))
+	req.Header.Set("Authorization", testBearer)
+	rec := httptest.NewRecorder()
+	srv.ServeHTTP(rec, req)
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create game: %d %s", rec.Code, rec.Body.String())
+	}
+	var game GameRecord
+	if err := json.Unmarshal(rec.Body.Bytes(), &game); err != nil || game.GameID == "" {
+		t.Fatalf("decode created game: %+v err=%v", game, err)
+	}
+	return game.GameID
 }
 
 func getState(t *testing.T, srv http.Handler, gameID string) et.State {
@@ -48,7 +65,7 @@ func getState(t *testing.T, srv http.Handler, gameID string) et.State {
 // events — the umbrella full-lifecycle journey at the API layer.
 func TestFullGameJourney(t *testing.T) {
 	srv := newServer()
-	const g = "game-1"
+	g := createHTTPGame(t, srv)
 	tk := func(t et.EventType) et.Source { return sourceFor(t) }
 	var ts int64
 	next := func() int64 { ts++; return ts }
@@ -139,8 +156,9 @@ func TestFullGameJourney(t *testing.T) {
 // TestUnauthorizedAppendRejectedOverHTTP — timekeeper cannot append a score.
 func TestUnauthorizedAppendRejectedOverHTTP(t *testing.T) {
 	srv := newServer()
+	g := createHTTPGame(t, srv)
 	e := et.Event{EventID: "x", Type: et.EventScore, Source: et.SourceTimekeeper, WallClockMs: 1, Side: et.SideHome, Points: 2}
-	if rec := post(t, srv, "g", e); rec.Code != http.StatusForbidden {
+	if rec := post(t, srv, g, e); rec.Code != http.StatusForbidden {
 		t.Fatalf("expected 403, got %d %s", rec.Code, rec.Body.String())
 	}
 }
@@ -148,11 +166,12 @@ func TestUnauthorizedAppendRejectedOverHTTP(t *testing.T) {
 // TestIdempotentReplayOverHTTP — a replayed append returns 200 already-processed.
 func TestIdempotentReplayOverHTTP(t *testing.T) {
 	srv := newServer()
+	g := createHTTPGame(t, srv)
 	e := et.Event{EventID: "dup", Type: et.EventScore, Source: et.SourceScorekeeper, WallClockMs: 1, Side: et.SideHome, Points: 2}
-	if rec := post(t, srv, "g", e); rec.Code != http.StatusCreated {
+	if rec := post(t, srv, g, e); rec.Code != http.StatusCreated {
 		t.Fatalf("first: %d", rec.Code)
 	}
-	rec := post(t, srv, "g", e)
+	rec := post(t, srv, g, e)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("replay should be 200, got %d", rec.Code)
 	}
@@ -190,9 +209,10 @@ func TestAppendRequiresAuth(t *testing.T) {
 
 func TestInvalidEventOverHTTP(t *testing.T) {
 	srv := newServer()
+	g := createHTTPGame(t, srv)
 	// missing eventID
 	e := et.Event{Type: et.EventScore, Source: et.SourceScorekeeper}
-	if rec := post(t, srv, "g", e); rec.Code != http.StatusBadRequest {
+	if rec := post(t, srv, g, e); rec.Code != http.StatusBadRequest {
 		t.Fatalf("expected 400, got %d", rec.Code)
 	}
 }
