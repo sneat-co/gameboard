@@ -1,4 +1,5 @@
 import { APIRequestContext, expect, Page } from '@playwright/test';
+import { getE2EUser } from './support/firebase-auth';
 
 /**
  * Real-stack lifecycle helpers for the gameboard game-screens E2E.
@@ -18,9 +19,9 @@ import { APIRequestContext, expect, Page } from '@playwright/test';
  * Add each new segment as an exported helper below and chain it from the
  * umbrella spec, asserting against the real stack each step.
  *
- * Auth note: `gameboardd` uses a fixed DEV identity (devIdentity), so writes are
- * permitted without a real Firebase token; no Authorization header is needed in
- * these E2E primitives. Reads (GET /state) are public.
+ * Auth note: helpers mint an Auth-emulator coach bearer. gameboardd's DEV-only
+ * identity derives its uid from that JWT, so creator-only writes are exercised
+ * with the same actor model as production. Reads (GET /state) remain public.
  */
 
 // ---------------------------------------------------------------------------
@@ -108,8 +109,10 @@ export async function createGame(
   away: SideInput,
   scheduledMs = 0,
 ): Promise<CreatedGame> {
+  const coach = await getE2EUser();
   const res = await request.post('/v0/api4gameboard/games', {
     data: { home, away, scheduledMs },
+    headers: { Authorization: `Bearer ${coach.idToken}` },
   });
   expect(res.status(), `create game failed: ${await res.text()}`).toBe(201);
   const body = (await res.json()) as CreatedGame;
@@ -170,6 +173,7 @@ export async function appendEvent(
   type: string,
   payload: Record<string, unknown> = {},
 ): Promise<void> {
+  const coach = await getE2EUser();
   const event = {
     eventID: newEventID(),
     type,
@@ -181,7 +185,7 @@ export async function appendEvent(
   };
   const res = await request.post(
     `/v0/api4gameboard/games/${encodeURIComponent(gameID)}/events`,
-    { data: event },
+    { data: event, headers: { Authorization: `Bearer ${coach.idToken}` } },
   );
   expect(
     res.ok(),
@@ -343,6 +347,11 @@ export async function driveFullGameViaConsole(
   gameID: string,
 ): Promise<void> {
   await page.goto(`/g/${gameID}/console`);
+  // WebKit can finish the route render before Firebase restores the injected
+  // Auth-emulator session. Wait for the app-level identity before the first
+  // creator-only control, rather than accidentally exercising an anonymous
+  // client-side rejection.
+  await expect(page.getByText('Signed in as')).toBeVisible({ timeout: 15_000 });
 
   // 1–2. tip-off: go live, period 1, start the clock (legacy 600000 = 10:00)
   await page.getByTestId('go-live').click();

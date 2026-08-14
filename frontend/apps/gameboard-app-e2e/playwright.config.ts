@@ -3,7 +3,8 @@ import { nxE2EPreset } from '@nx/playwright/preset';
 import { workspaceRoot } from '@nx/devkit';
 
 // For CI, you may want to set BASE_URL to the deployed application.
-const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
+const port = process.env['GAMEBOARD_E2E_PORT'] || '4200';
+const baseURL = process.env['BASE_URL'] || `http://localhost:${port}`;
 
 /**
  * See https://playwright.dev/docs/test-configuration.
@@ -15,8 +16,9 @@ const baseURL = process.env['BASE_URL'] || 'http://localhost:4200';
  *   browser UI → GameService/SneatApiService → gameboardd → dalgo
  *              → Firestore emulator → fold → GET /state
  *
- * FIRESTORE_EMULATOR_HOST is injected into this process' env by
- * `firebase emulators:exec --only firestore --project demo-gameboard '…'`
+ * FIRESTORE_EMULATOR_HOST and FIREBASE_AUTH_EMULATOR_HOST are injected into
+ * this process by `firebase emulators:exec --only auth,firestore --project
+ * demo-gameboard '…'`
  * (see .github/workflows/ci.yml and the local run command in the slice brief);
  * gameboardd's newStore() reads it and wires the Firestore-backed dalgo DB.
  *
@@ -38,18 +40,19 @@ export default defineConfig({
   },
   webServer: {
     command:
-      // Guard: real-stack E2E requires the Firestore emulator. Fail fast with a
+      // Guard: real-stack E2E requires the Auth and Firestore emulators. Fail fast with a
       // clear message rather than silently running against the in-memory store.
       // This check runs only in the webServer shell; `nx serve` / dev paths are
       // unaffected because they do not go through this config.
       '[ -n "$FIRESTORE_EMULATOR_HOST" ]' +
-      ' || { echo "Real-stack E2E requires FIRESTORE_EMULATOR_HOST — run via: firebase emulators:exec --only firestore --project demo-gameboard \'...\'" >&2; exit 1; }' +
+      ' && [ -n "$FIREBASE_AUTH_EMULATOR_HOST" ]' +
+      ' || { echo "Real-stack E2E requires Auth + Firestore — run via: firebase emulators:exec --only auth,firestore --project demo-gameboard \'...\'" >&2; exit 1; }' +
       ' && pnpm exec nx build gameboard-app' +
-      ' && GAMEBOARD_ADDR=:4200' +
+      ` && GAMEBOARD_ADDR=:${port}` +
       ' GAMEBOARD_STATIC_DIR="$PWD/dist/apps/gameboard-app/browser"' +
       ' go -C ../backend run ./cmd/gameboardd',
     // gameboardd answers /health as soon as it is listening.
-    url: 'http://localhost:4200/health',
+    url: `http://localhost:${port}/health`,
     reuseExistingServer: true,
     cwd: workspaceRoot,
     stdout: 'pipe',
