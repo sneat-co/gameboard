@@ -6,6 +6,7 @@ import {
   getGame,
   getState,
 } from './lifecycle';
+import { getE2EUser, injectFirebaseAuth } from './support/firebase-auth';
 
 // ===========================================================================
 // UMBRELLA — the full-game lifecycle E2E (MVP release gate).
@@ -31,12 +32,8 @@ import {
 // drive is the exact canonical journey ported from the legacy spec.
 //
 // Assumptions logged (per the brief):
-//   1. gameboardd's devIdentity authorizes writes without a Firebase token, so
-//      the console route (intentionally NOT auth-guarded — decision 5) is
-//      reachable and drivable by this anonymous E2E session. The CREATE link is
-//      driven via the lifecycle helper (real HTTP → gameboardd → emulator), not
-//      the auth-gated new-game UI form (UI authenticated-create is deferred to
-//      the Auth-emulator slice — see new-game-chain.spec.ts).
+//   1. The lifecycle helper creates the game as an Auth-emulator coach and this
+//      spec injects that coach before opening the guarded console.
 //   2. The Angular app is served at baseHref `/`: console at
 //      `/g/<id>/console`, public board at `/g/<id>`, recap at
 //      `/g/<id>/recap`.
@@ -66,6 +63,7 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   const home = { name: 'Hawks', colour: '#ff0000' };
   const away = { name: 'Bears', colour: '#0000ff' };
   const { gameID } = await createGame(request, home, away);
+  await injectFirebaseAuth(page, await getE2EUser());
   expect(gameID, 'created game must have a gameID').toBeTruthy();
 
   // Confirm the record round-trips from the emulator (no drift on persist).
@@ -162,19 +160,17 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   await expect(page.getByTestId('status')).toHaveText('final');
 
   // -------------------------------------------------------------------------
-  // PHASE 5 — FOLLOW (on the public scoreboard): an anonymous follow is
-  // rejected with 'account required' (real client-auth rejection — no mocking).
+  // PHASE 5 — FOLLOW (on the public scoreboard): the same signed-in coach can
+  // follow their team. The separate follow.spec.ts preserves the anonymous
+  // rejection journey.
   // -------------------------------------------------------------------------
   await page.goto(`/g/${gameID}`);
   const followBtn = page.getByTestId('follow-home');
   await expect(followBtn).toBeVisible();
   await expect(page.getByTestId('follow-status')).toHaveText('');
 
-  // SneatApiService.post throws a client-side "not authenticated" guard before
-  // any network call when there is no Firebase session; followHome() catches it
-  // → 'account required'. A REAL rejection, not a mocked response.
+  // This is a real authenticated API call. The independent anonymous journey
+  // continues to assert client-side account-required behaviour without mocks.
   await followBtn.click();
-  await expect(page.getByTestId('follow-status')).toHaveText(
-    'account required',
-  );
+  await expect(page.getByTestId('follow-status')).toHaveText('following');
 });

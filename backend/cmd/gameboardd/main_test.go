@@ -2,6 +2,8 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -86,7 +88,16 @@ func TestNewServerStaticFallback(t *testing.T) {
 }
 
 func TestDevIdentity(t *testing.T) {
-	if id, ok := (devIdentity{}).UserID(context.Background(), ""); !ok || id != "dev-user" {
-		t.Fatalf("identity = %q, %v", id, ok)
+	jwt := func(claims string) string {
+		return fmt.Sprintf("x.%s.y", base64.RawURLEncoding.EncodeToString([]byte(claims)))
+	}
+	if _, ok := (devIdentity{}).UserID(context.Background(), ""); ok {
+		t.Fatal("empty bearer must be rejected")
+	}
+	if id, ok := (devIdentity{}).UserID(context.Background(), jwt(`{"user_id":"coach"}`)); !ok || id != "coach" {
+		t.Fatalf("coach identity = %q, %v", id, ok)
+	}
+	if id, ok := (devIdentity{}).UserID(context.Background(), jwt(`{"sub":"parent"}`)); !ok || id != "parent" {
+		t.Fatalf("parent identity = %q, %v", id, ok)
 	}
 }

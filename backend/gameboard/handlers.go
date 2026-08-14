@@ -83,6 +83,7 @@ func (h *Handler) Register(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v0/api4gameboard/game-invites/by-token/{token}/rsvp", h.submitRsvpByToken)
 	mux.HandleFunc("GET /v0/api4gameboard/game-invites/{gameInviteID}", h.getGameInvite)
 	mux.HandleFunc("POST /v0/api4gameboard/game-invites/{gameInviteID}/roster", h.addRosterPlayer)
+	mux.HandleFunc("POST /v0/api4gameboard/game-invites/{gameInviteID}/roster/{playerID}/invite-token", h.ensureRosterPlayerInviteToken)
 }
 
 // followRequest is the body of POST /v0/api4gameboard/follows.
@@ -195,16 +196,12 @@ type appendResponse struct {
 	Status  string `json:"status"`
 }
 
-// append records an event. The caller MUST be authenticated (no anonymous
-// writes). The event's `source` is checked against the authority matrix.
-//
-// STUB (recorded): the per-game ROLE check (does this user hold the scorekeeper/
-// timekeeper/judge role for this game?) needs the sneat-team/roles substrate,
-// which is spec-only; until then any authenticated user may append, and `source`
-// is taken from the body. Authentication (this gate) closes the anonymous-write
-// hole now; role authorization layers on when roles ships.
+// append records an event. The caller MUST be authenticated and is checked
+// server-side against the persisted game's organizer. Event source controls
+// which event type is valid, never who may claim that source.
 func (h *Handler) append(w http.ResponseWriter, r *http.Request) {
-	if _, ok := h.requireUser(w, r); !ok {
+	userID, ok := h.requireUser(w, r)
+	if !ok {
 		return
 	}
 	gameID := r.PathValue("gameID")
@@ -213,9 +210,13 @@ func (h *Handler) append(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid event body")
 		return
 	}
-	res, err := h.svc.Append(r.Context(), gameID, e)
+	res, err := h.svc.AppendAs(r.Context(), gameID, userID, e)
 	if err != nil {
 		switch {
+		case errors.Is(err, ErrGameNotFound):
+			writeError(w, http.StatusNotFound, "not_found", "game not found")
+		case errors.Is(err, ErrNotAuthorized):
+			writeError(w, http.StatusForbidden, "forbidden", "only the organizer or assigned scorekeeper can record this game")
 		case errors.Is(err, ErrUnauthorizedSource):
 			writeError(w, http.StatusForbidden, "unauthorized_source", err.Error())
 		case errors.Is(err, ErrInvalidEvent):
@@ -314,16 +315,23 @@ func (h *Handler) createGameInvite(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, g)
 }
 
-// getGameInvite reads a game invite by id — the organizer/roster console
-// read. PUBLIC — no auth required (account-gate: "reads are free").
+// getGameInvite reads an organizer's roster. The opaque token resolver is the
+// intentionally narrow anonymous read surface.
 func (h *Handler) getGameInvite(w http.ResponseWriter, r *http.Request) {
-	g, err := h.svc.GameInvite(r.Context(), r.PathValue("gameInviteID"))
+	userID, ok := h.requireUser(w, r)
+	if !ok {
+		return
+	}
+	g, err := h.svc.OrganizerGameInvite(r.Context(), r.PathValue("gameInviteID"), userID)
 	if err != nil {
-		if errors.Is(err, ErrGameInviteNotFound) {
+		switch {
+		case errors.Is(err, ErrGameInviteNotFound):
 			writeError(w, http.StatusNotFound, "not_found", "game invite not found")
-			return
+		case errors.Is(err, ErrNotAuthorized):
+			writeError(w, http.StatusForbidden, "forbidden", "only the organizer can view this roster")
+		default:
+			writeError(w, http.StatusInternalServerError, "internal", "failed to read game invite")
 		}
-		writeError(w, http.StatusInternalServerError, "internal", "failed to read game invite")
 		return
 	}
 	writeJSON(w, http.StatusOK, g)
@@ -331,24 +339,25 @@ func (h *Handler) getGameInvite(w http.ResponseWriter, r *http.Request) {
 
 // addRosterPlayer adds one player to an existing game invite's roster.
 //
-// PUBLIC/anon-friendly by design: this mirrors the frontend's existing
-// anon-first UX — the organizer console's "add a player" AND the RSVP page's
-// "not on the list? add my kid" both call this today with no sign-in. This
-// knowingly relaxes account-gate's strict "every mutation requires an
-// account" invariant until sneat.team's real roster/consent model ships
-// (roadmap doc §7, "minor-consent granularity for the roster itself" —
-// tracked as an open question, not silently ignored).
+// Organizer-only: opaque-token resolution is the sole public exception; RSVP
+// mutation still requires the parent account at submit.
 func (h *Handler) addRosterPlayer(w http.ResponseWriter, r *http.Request) {
+	userID, ok := h.requireUser(w, r)
+	if !ok {
+		return
+	}
 	var body gameInviteRosterPlayerRequest
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid player body")
 		return
 	}
-	g, err := h.svc.AddRosterPlayer(r.Context(), r.PathValue("gameInviteID"), CreateRosterPlayerInput(body))
+	g, err := h.svc.AddRosterPlayer(r.Context(), r.PathValue("gameInviteID"), userID, CreateRosterPlayerInput(body))
 	if err != nil {
 		switch {
 		case errors.Is(err, ErrGameInviteNotFound):
 			writeError(w, http.StatusNotFound, "not_found", "game invite not found")
+		case errors.Is(err, ErrNotAuthorized):
+			writeError(w, http.StatusForbidden, "forbidden", "only the organizer can change this roster")
 		case errors.Is(err, ErrInvalidGameInvite):
 			writeError(w, http.StatusBadRequest, "invalid_player", "player name is required")
 		default:
@@ -359,11 +368,37 @@ func (h *Handler) addRosterPlayer(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, g)
 }
 
+// ensureRosterPlayerInviteToken mints (or returns) the organizer's opaque link
+// capability for one roster player. It exists specifically to repair legacy
+// rows without exposing or reconstructing aggregate/player ids in the browser.
+func (h *Handler) ensureRosterPlayerInviteToken(w http.ResponseWriter, r *http.Request) {
+	userID, ok := h.requireUser(w, r)
+	if !ok {
+		return
+	}
+	token, err := h.svc.EnsureRosterPlayerInviteToken(r.Context(), r.PathValue("gameInviteID"), r.PathValue("playerID"), userID)
+	if err != nil {
+		switch {
+		case errors.Is(err, ErrGameInviteNotFound):
+			writeError(w, http.StatusNotFound, "not_found", "game invite not found")
+		case errors.Is(err, ErrPlayerNotFound):
+			writeError(w, http.StatusNotFound, "player_not_found", "player is not on this roster")
+		case errors.Is(err, ErrNotAuthorized):
+			writeError(w, http.StatusForbidden, "forbidden", "only the organizer can create invite links")
+		default:
+			writeError(w, http.StatusInternalServerError, "internal", "failed to create invite link")
+		}
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]string{"inviteToken": token})
+}
+
 // gameInviteByTokenResponse is the wire shape of
 // GET /v0/api4gameboard/game-invites/by-token/{token}.
 type gameInviteByTokenResponse struct {
 	Game           GameInviteRecord `json:"game"`
 	TargetPlayerID string           `json:"targetPlayerId,omitempty"`
+	FollowGameID   string           `json:"followGameId,omitempty"`
 }
 
 // getGameInviteByToken resolves an anonymous invite-link visit. PUBLIC — no
@@ -396,18 +431,19 @@ type submitRsvpByTokenRequest struct {
 
 // submitRsvpByToken records a parent-proxy RSVP against a link token.
 //
-// ANONYMOUS-FRIENDLY (mirrors eventius's POST rsvp/{token}, rsvp_handlers.go
-// submitRsvp): no bearer token is required to RSVP. If a valid bearer token IS
-// supplied it is captured as respondedByUID purely for the best-effort
-// participant-index enrichment (Service.SubmitRsvpByToken) — an absent or
-// invalid token never blocks the RSVP.
+// The token resolves the player, while a verified account records the parent
+// actor. The browser may fill the token page anonymously but signs in only on
+// this submit mutation, preserving its draft through the return journey.
 func (h *Handler) submitRsvpByToken(w http.ResponseWriter, r *http.Request) {
+	respondedByUID, ok := h.requireUser(w, r)
+	if !ok {
+		return
+	}
 	var body submitRsvpByTokenRequest
 	if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 		writeError(w, http.StatusBadRequest, "bad_request", "invalid rsvp body")
 		return
 	}
-	respondedByUID, _ := h.identity.UserID(r.Context(), bearerToken(r)) // optional; "" when anonymous
 	g, err := h.svc.SubmitRsvpByToken(r.Context(), r.PathValue("token"), respondedByUID, SubmitRsvpInput(body))
 	if err != nil {
 		switch {

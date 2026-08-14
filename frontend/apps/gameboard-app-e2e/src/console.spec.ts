@@ -5,6 +5,7 @@ import {
   FULL_GAME_FOLD,
   getState,
 } from './lifecycle';
+import { getE2EUser, injectFirebaseAuth } from './support/firebase-auth';
 
 // CHAIN GATE — Slice 3 (core drive): the full-game lifecycle, driven through the
 // REAL operator console UI and reflected by the public scoreboard.
@@ -15,9 +16,8 @@ import {
 // mocking — every control click is a real append to the Firestore emulator.
 //
 // Assumptions logged (as required by the brief):
-//   1. gameboardd's devIdentity authorizes all writes without a Firebase token,
-//      so the console route — intentionally NOT auth-guarded (decision 5) — is
-//      reachable and drivable by this anonymous E2E session.
+//   1. This spec injects the same Auth-emulator coach that created the game, so
+//      the guarded console and creator-only HTTP scoring are exercised together.
 //   2. The Angular app is served at baseHref `/`, so the console is at
 //      `/g/<gameID>/console` and the public board at `/g/<gameID>`.
 //   3. A playerOn-only substitution adds the id to onCourt (confirmed in
@@ -38,6 +38,7 @@ test('real-stack: console drives a whole game and the public board reflects the 
     { name: 'Hawks', colour: '#ff0000' },
     { name: 'Bears', colour: '#0000ff' },
   );
+  await injectFirebaseAuth(page, await getE2EUser());
 
   // 2. Drive the full lifecycle through the REAL console UI (asserts the
   //    on-surface scoreboard reflects each step as it goes).

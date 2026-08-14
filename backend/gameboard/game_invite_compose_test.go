@@ -101,15 +101,14 @@ func TestCreateGameInvite_MountedComposesAndPersists(t *testing.T) {
 	if len(req.Targets) != len(g.Roster) {
 		t.Fatalf("expected %d targets, got %d", len(g.Roster), len(req.Targets))
 	}
-	// Each target's token must round-trip back to (gameID, playerID) — proving
-	// the composed invitus record and the shareable link stay in sync.
+	// Each target receives the same opaque capability token that the organizer
+	// copies for that roster player.
 	for i, tgt := range req.Targets {
 		if tgt.PlayerID != g.Roster[i].PlayerID || tgt.Name != g.Roster[i].Name {
 			t.Fatalf("target %d mismatch: %+v vs roster %+v", i, tgt, g.Roster[i])
 		}
-		gid, pid, ok := decodeInviteToken(tgt.Token)
-		if !ok || gid != g.GameInviteID || pid != tgt.PlayerID {
-			t.Fatalf("target %d token does not round-trip: token=%q -> (%q,%q,%v)", i, tgt.Token, gid, pid, ok)
+		if tgt.Token != g.Roster[i].InviteToken || tgt.Token == "" {
+			t.Fatalf("target %d token mismatch: %q", i, tgt.Token)
 		}
 	}
 
@@ -180,28 +179,12 @@ func TestCreateGameInvite_ComposeBestEffortOnError(t *testing.T) {
 		t.Fatalf("no back-links on a failed compose: %+v", g)
 	}
 	// The game IS persisted and the token link still resolves.
-	res, err := s.GameInviteByToken(ctx, encodeInviteToken(g.GameInviteID, g.Roster[0].PlayerID))
+	res, err := s.GameInviteByToken(ctx, g.Roster[0].InviteToken)
 	if err != nil {
 		t.Fatalf("shareable link must still resolve after a failed compose: %v", err)
 	}
 	if res.Game.GameInviteID != g.GameInviteID {
 		t.Fatalf("token resolved to the wrong game: %+v", res)
-	}
-}
-
-// TestEncodeDecodeInviteTokenRoundTrip proves the new server-side encoder is the
-// exact inverse of the decoder (and matches the client shape) for both targeted
-// and open links.
-func TestEncodeDecodeInviteTokenRoundTrip(t *testing.T) {
-	for _, tc := range []struct{ game, player string }{
-		{"game-1", "player-1"},
-		{"game-1", ""}, // open link
-	} {
-		tok := encodeInviteToken(tc.game, tc.player)
-		gid, pid, ok := decodeInviteToken(tok)
-		if !ok || gid != tc.game || pid != tc.player {
-			t.Fatalf("round-trip failed for (%q,%q): token=%q -> (%q,%q,%v)", tc.game, tc.player, tok, gid, pid, ok)
-		}
 	}
 }
 

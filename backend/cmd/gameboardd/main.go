@@ -9,9 +9,12 @@ package main
 
 import (
 	"context"
+	"encoding/base64"
+	"encoding/json"
 	"log"
 	"net/http"
 	"os"
+	"strings"
 
 	"cloud.google.com/go/firestore"
 	"github.com/dal-go/dalgo/adapters/dalgo2memory"
@@ -56,13 +59,33 @@ func emulatorProjectID() string {
 	return defaultEmulatorProject
 }
 
-// devIdentity is a DEV-ONLY UserIdentity for the local gameboardd server (and
-// the Playwright E2E, which has no login yet): every request is treated as a
-// fixed dev user, so writes are permitted without real auth. PRODUCTION uses the
-// real Firebase-token adapter wired in sneat-go's pkg/modules/gameboard.
+// devIdentity is a DEV-ONLY UserIdentity for gameboardd's Auth-emulator E2E.
+// It requires a bearer JWT and extracts its Firebase user_id/sub. Production
+// instead uses Sneat-Go's verified Firebase-token adapter; decoding without
+// signature verification is safe only because this command is never deployed.
 type devIdentity struct{}
 
-func (devIdentity) UserID(context.Context, string) (string, bool) { return "dev-user", true }
+func (devIdentity) UserID(_ context.Context, bearer string) (string, bool) {
+	parts := strings.Split(bearer, ".")
+	if len(parts) != 3 {
+		return "", false
+	}
+	payload, err := base64.RawURLEncoding.DecodeString(parts[1])
+	if err != nil {
+		return "", false
+	}
+	var claims struct {
+		UserID string `json:"user_id"`
+		Sub    string `json:"sub"`
+	}
+	if json.Unmarshal(payload, &claims) != nil {
+		return "", false
+	}
+	if claims.UserID != "" {
+		return claims.UserID, true
+	}
+	return claims.Sub, claims.Sub != ""
+}
 
 // newServer owns the standalone delivery composition. It is intentionally
 // separate from main so the same HTTP setup is covered without opening a port.

@@ -84,12 +84,12 @@ jobs:
       - name: Install Playwright browser
         working-directory: frontend
         run: pnpm exec playwright install --with-deps
-      # The Firestore emulator is a Java app; firebase-tools runs it.
+      # Auth and Firestore emulators exercise the authenticated game lifecycle.
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
       - name: Install Firebase CLI
         run: npm i -g firebase-tools
-      - name: Umbrella full-game E2E (UI → API → gameboardd → Firestore emulator → fold)
-        run: firebase emulators:exec --only firestore --project demo-gameboard 'cd frontend && pnpm exec nx e2e gameboard-app-e2e'
+      - name: Umbrella GameBoard E2E (UI → API → Auth/Firestore emulators → fold)
+        run: firebase emulators:exec --only auth,firestore --project demo-gameboard 'cd frontend && pnpm exec nx e2e gameboard-app-e2e'

@@ -21,8 +21,6 @@ package gameboard
 // real facade, mirroring the frontend's game-invite-contract.ts markers.
 import (
 	"context"
-	"encoding/base64"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"reflect"
@@ -42,9 +40,14 @@ var ErrPlayerNotFound = errors.New("gameboard: player not on roster")
 // team name, missing player name, unrecognised RSVP status).
 var ErrInvalidGameInvite = errors.New("gameboard: invalid game invite")
 
-// ErrInvalidToken is returned when an invite-link token cannot be decoded —
-// malformed, foreign, or hand-edited.
+// ErrInvalidToken is returned when an invite-link token is not a stored opaque
+// capability or a valid legacy token for an existing roster player.
 var ErrInvalidToken = errors.New("gameboard: invalid invite token")
+
+// ErrInviteTokenCollision is returned when a newly generated opaque token is
+// already mapped to a different invite target. The service retries with a new
+// candidate; an existing roster token that conflicts fails closed.
+var ErrInviteTokenCollision = errors.New("gameboard: invite token collision")
 
 // Sport is the game's sport tag. Only basketball has real game-day semantics
 // today (see gameboard-live's "Not Doing" list); others are placeholders that
@@ -74,6 +77,7 @@ type RecurringSchedule struct {
 // real contact or account behind it yet.
 type RosterPlayer struct {
 	PlayerID     string `json:"playerId" firestore:"playerId"`
+	InviteToken  string `json:"inviteToken,omitempty" firestore:"inviteToken,omitempty"`
 	Name         string `json:"name" firestore:"name"`
 	Jersey       string `json:"jersey,omitempty" firestore:"jersey,omitempty"`
 	GuardianName string `json:"guardianName,omitempty" firestore:"guardianName,omitempty"`
@@ -110,6 +114,16 @@ type RsvpRecord struct {
 	Note           string     `json:"note,omitempty" firestore:"note,omitempty"`
 }
 
+// RsvpSummary is an identity-free attendance aggregate. It is attached only
+// to token-projected responses so a parent can see the team's progress without
+// receiving another child's roster or RSVP details.
+type RsvpSummary struct {
+	Total int `json:"total"`
+	Going int `json:"going"`
+	Maybe int `json:"maybe"`
+	Out   int `json:"out"`
+}
+
 // GameInviteRecord is the persisted aggregate for one organized game/practice
 // + its roster + RSVPs, at /ext/gameboard/gameInvites/{gameInviteID}.
 //
@@ -121,6 +135,9 @@ type RsvpRecord struct {
 // TypeScript consumer typing the response as GameInviteDoc).
 type GameInviteRecord struct {
 	GameInviteID string `json:"gameId"`
+	// LiveGameID is the separate scoring aggregate created atomically with this
+	// invite. RSVP stays on GameInviteID; live/final notifications use this id.
+	LiveGameID   string `json:"liveGameId,omitempty"`
 	Sport        Sport  `json:"sport"`
 	TeamName     string `json:"teamName"`
 	OpponentName string `json:"opponentName,omitempty"`
@@ -141,6 +158,7 @@ type GameInviteRecord struct {
 	SpaceID      string                `json:"spaceID,omitempty"`
 	Roster       []RosterPlayer        `json:"roster"`
 	Responses    map[string]RsvpRecord `json:"responses"`
+	RsvpSummary  *RsvpSummary          `json:"rsvpSummary,omitempty"`
 	CreatedAtMs  int64                 `json:"createdAt"`
 	UpdatedAtMs  int64                 `json:"updatedAt"`
 	// HappeningID and InviteRefs are the Phase 2 (#29) composition back-links:
@@ -213,9 +231,36 @@ type GameInviteStore interface {
 	PutGameInviteParticipant(ctx context.Context, accountID, gameInviteID string) error
 }
 
+// LinkedGameInviteStore atomically creates the invite and its scoring game.
+// Hosts without this DAL capability fail closed rather than issuing a Telegram
+// follow link that can never receive live/final notifications.
+type LinkedGameInviteStore interface {
+	CreateLinkedGameInvite(ctx context.Context, invite GameInviteRecord, live GameRecord) error
+}
+
+// GameInviteTokenStore resolves opaque RSVP capability tokens without exposing
+// either aggregate or player ids in the URL.
+type GameInviteTokenStore interface {
+	GetGameInviteToken(ctx context.Context, token string) (GameInviteToken, error)
+}
+
+// GameInviteTokenProvisioner atomically ensures that a roster player has an
+// opaque token and that the corresponding lookup mapping exists. Authorization
+// is checked inside the same transaction as the writes so a stale organizer
+// read can never authorize a backfill.
+type GameInviteTokenProvisioner interface {
+	EnsureRosterPlayerInviteToken(ctx context.Context, gameInviteID, playerID, organizerUID, candidateToken string) (string, error)
+}
+
+type GameInviteToken struct {
+	GameInviteID string
+	PlayerID     string
+}
+
 const (
 	gameInvitesCollection            = "gameInvites"
 	gameInviteParticipantsCollection = "gameInviteParticipants"
+	gameInviteTokensCollection       = "gameInviteTokens"
 )
 
 func gameInviteKey(gameInviteID string) *record.Key {
@@ -229,6 +274,16 @@ func gameInviteParticipantKey(accountID, gameInviteID string) *record.Key {
 	return record.NewKeyWithParentAndID(root, gameInviteParticipantsCollection, id)
 }
 
+func gameInviteTokenKey(token string) *record.Key {
+	root := record.NewKeyWithID(extCollection, moduleID)
+	return record.NewKeyWithParentAndID(root, gameInviteTokensCollection, token)
+}
+
+type gameInviteTokenDBO struct {
+	GameInviteID string `json:"gameInviteID" firestore:"gameInviteID"`
+	PlayerID     string `json:"playerID" firestore:"playerID"`
+}
+
 // gameInviteDBO is the persisted form of GameInviteRecord. Both `json` and
 // `firestore` tags are set to the same names: dalgo2memory's WhereField
 // filter (the in-memory test adapter) matches on the `json` tag, while
@@ -236,6 +291,7 @@ func gameInviteParticipantKey(accountID, gameInviteID string) *record.Key {
 // convention as followDBO/eventLogDBO, required for ListGameInvitesByOrganizer
 // to actually find rows under both adapters.
 type gameInviteDBO struct {
+	LiveGameID    string                `json:"liveGameId,omitempty" firestore:"liveGameId,omitempty"`
 	Sport         Sport                 `json:"sport" firestore:"sport"`
 	TeamName      string                `json:"teamName" firestore:"teamName"`
 	OpponentName  string                `json:"opponentName,omitempty" firestore:"opponentName,omitempty"`
@@ -256,7 +312,8 @@ type gameInviteDBO struct {
 
 func (g GameInviteRecord) toDBO() gameInviteDBO {
 	return gameInviteDBO{
-		Sport: g.Sport, TeamName: g.TeamName, OpponentName: g.OpponentName,
+		LiveGameID: g.LiveGameID,
+		Sport:      g.Sport, TeamName: g.TeamName, OpponentName: g.OpponentName,
 		ScheduledMs: g.ScheduledMs, Venue: g.Venue, PlayersNeeded: g.PlayersNeeded,
 		Recurring: g.Recurring, OrganizerName: g.OrganizerName, OrganizerUID: g.OrganizerUID,
 		SpaceID: g.SpaceID, Roster: g.Roster, Responses: g.Responses,
@@ -275,13 +332,41 @@ func (dbo gameInviteDBO) toRecord(gameInviteID string) GameInviteRecord {
 		roster = []RosterPlayer{}
 	}
 	return GameInviteRecord{
-		GameInviteID: gameInviteID, Sport: dbo.Sport, TeamName: dbo.TeamName, OpponentName: dbo.OpponentName,
+		GameInviteID: gameInviteID, LiveGameID: dbo.LiveGameID, Sport: dbo.Sport, TeamName: dbo.TeamName, OpponentName: dbo.OpponentName,
 		ScheduledMs: dbo.ScheduledMs, Venue: dbo.Venue, PlayersNeeded: dbo.PlayersNeeded,
 		Recurring: dbo.Recurring, OrganizerName: dbo.OrganizerName, OrganizerUID: dbo.OrganizerUID,
 		SpaceID: dbo.SpaceID, Roster: roster, Responses: responses,
 		CreatedAtMs: dbo.CreatedAtMs, UpdatedAtMs: dbo.UpdatedAtMs,
 		HappeningID: dbo.HappeningID, InviteRefs: dbo.InviteRefs,
 	}
+}
+
+// CreateLinkedGameInvite stores the invite and live-scoring game in one
+// datastore transaction. Splitting these writes would leave a roster pointing
+// at a non-existent live/follow target if either write failed.
+func (s *dalgoStore) CreateLinkedGameInvite(ctx context.Context, invite GameInviteRecord, live GameRecord) error {
+	inviteDBO := invite.toDBO()
+	liveDBO := gameRecordDBO{Home: live.Home, Away: live.Away, ScheduledMs: live.ScheduledMs, Location: live.Location, Status: live.Status, CreatedFields: live.CreatedFields}
+	return s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		liveRec := record.NewRecordWithData(gameKey(live.GameID), &liveDBO)
+		liveRec.SetError(nil)
+		if err := tx.Set(ctx, liveRec); err != nil {
+			return fmt.Errorf("failed to create linked live game: %w", err)
+		}
+		inviteRec := record.NewRecordWithData(gameInviteKey(invite.GameInviteID), &inviteDBO)
+		inviteRec.SetError(nil)
+		if err := tx.Set(ctx, inviteRec); err != nil {
+			return fmt.Errorf("failed to create linked game invite: %w", err)
+		}
+		for _, player := range invite.Roster {
+			tokenRec := record.NewRecordWithData(gameInviteTokenKey(player.InviteToken), &gameInviteTokenDBO{GameInviteID: invite.GameInviteID, PlayerID: player.PlayerID})
+			tokenRec.SetError(nil)
+			if err := tx.Set(ctx, tokenRec); err != nil {
+				return fmt.Errorf("failed to create invite token: %w", err)
+			}
+		}
+		return nil
+	})
 }
 
 // gameInviteParticipantDBO is a {accountID, gameInviteID} edge — same
@@ -347,11 +432,116 @@ func (s *dalgoStore) AddRosterPlayer(ctx context.Context, gameInviteID string, p
 		if err := tx.Set(ctx, wrec); err != nil {
 			return fmt.Errorf("failed to add roster player: %w", err)
 		}
+		tokenRec := record.NewRecordWithData(gameInviteTokenKey(player.InviteToken), &gameInviteTokenDBO{GameInviteID: gameInviteID, PlayerID: player.PlayerID})
+		tokenRec.SetError(nil)
+		if err := tx.Set(ctx, tokenRec); err != nil {
+			return fmt.Errorf("failed to create invite token: %w", err)
+		}
 		out = dbo.toRecord(gameInviteID)
 		return nil
 	})
 	if err != nil {
 		return GameInviteRecord{}, err
+	}
+	return out, nil
+}
+
+func (s *dalgoStore) GetGameInviteToken(ctx context.Context, token string) (GameInviteToken, error) {
+	if token == "" {
+		return GameInviteToken{}, ErrInvalidToken
+	}
+	var dbo gameInviteTokenDBO
+	err := s.db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
+		rec := record.NewRecordWithData(gameInviteTokenKey(token), &dbo)
+		if err := tx.Get(ctx, rec); err != nil {
+			if record.IsNotFound(err) {
+				return ErrInvalidToken
+			}
+			return fmt.Errorf("failed to read invite token: %w", err)
+		}
+		return nil
+	})
+	if err != nil {
+		return GameInviteToken{}, err
+	}
+	return GameInviteToken(dbo), nil
+}
+
+// EnsureRosterPlayerInviteToken repairs legacy roster rows that predate
+// server-minted invite tokens. The aggregate update and opaque-token mapping
+// are one transaction. Repeating or concurrently retrying the operation
+// returns the already-persisted token, and never mints a client-derived id.
+func (s *dalgoStore) EnsureRosterPlayerInviteToken(ctx context.Context, gameInviteID, playerID, organizerUID, candidateToken string) (string, error) {
+	if candidateToken == "" {
+		return "", ErrInvalidToken
+	}
+	var out string
+	err := s.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+		var dbo gameInviteDBO
+		inviteRec := record.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
+		if err := tx.Get(ctx, inviteRec); err != nil {
+			if record.IsNotFound(err) {
+				return ErrGameInviteNotFound
+			}
+			return fmt.Errorf("failed to read game invite: %w", err)
+		}
+		if organizerUID == "" || dbo.OrganizerUID != organizerUID {
+			return ErrNotAuthorized
+		}
+
+		playerIndex := -1
+		for i := range dbo.Roster {
+			if dbo.Roster[i].PlayerID == playerID {
+				playerIndex = i
+				break
+			}
+		}
+		if playerIndex < 0 {
+			return ErrPlayerNotFound
+		}
+
+		token := dbo.Roster[playerIndex].InviteToken
+		assignToken := token == ""
+		if assignToken {
+			token = candidateToken
+		}
+
+		// Firestore requires all transaction reads before writes. Check for a
+		// collision (or an already-correct mapping) before changing either doc.
+		var mapped gameInviteTokenDBO
+		tokenRec := record.NewRecordWithData(gameInviteTokenKey(token), &mapped)
+		mappingMissing := false
+		if err := tx.Get(ctx, tokenRec); err != nil {
+			if record.IsNotFound(err) {
+				mappingMissing = true
+			} else {
+				return fmt.Errorf("failed to read invite token mapping: %w", err)
+			}
+		} else if mapped.GameInviteID != gameInviteID || mapped.PlayerID != playerID {
+			return ErrInviteTokenCollision
+		}
+
+		if assignToken {
+			dbo.Roster[playerIndex].InviteToken = token
+			dbo.UpdatedAtMs = nowFunc().UnixMilli()
+			writeInvite := record.NewRecordWithData(gameInviteKey(gameInviteID), &dbo)
+			writeInvite.SetError(nil)
+			if err := tx.Set(ctx, writeInvite); err != nil {
+				return fmt.Errorf("failed to persist roster invite token: %w", err)
+			}
+		}
+		if mappingMissing {
+			writeMapping := record.NewRecordWithData(gameInviteTokenKey(token), &gameInviteTokenDBO{GameInviteID: gameInviteID, PlayerID: playerID})
+			writeMapping.SetError(nil)
+			if err := tx.Set(ctx, writeMapping); err != nil {
+				return fmt.Errorf("failed to persist invite token mapping: %w", err)
+			}
+		}
+		out = token
+		return nil
+	})
+	if err != nil {
+		return "", err
 	}
 	return out, nil
 }
@@ -463,53 +653,4 @@ func (s *dalgoStore) ListGameInvitesByParticipant(ctx context.Context, accountID
 		out = append(out, g)
 	}
 	return out, nil
-}
-
-// --- invite-link token (the hand-rolled invitus stand-in) ---
-
-// inviteTokenPayload mirrors the frontend's InviteTokenPayload
-// (invite-token.ts): {gameId, playerId?}.
-type inviteTokenPayload struct {
-	GameID   string `json:"gameId"`
-	PlayerID string `json:"playerId,omitempty"`
-}
-
-// decodeInviteToken decodes the opaque link token minted client-side by
-// invite-token.ts's encodeInviteToken (base64url JSON, unpadded — exactly
-// base64.RawURLEncoding). Returns ok=false for a malformed/foreign token,
-// never an error/panic — mirrors eventius's links.Resolve returning
-// ErrLinkNotFound for an unresolvable token rather than blowing up.
-//
-// Fable: swap to invitus's InviteDbo (Type/Channel/TargetType/TargetIDs/Pin/
-// Limit/Expires) once invitus is registered in sneat-go (roadmap doc §8.1 —
-// today invitus.Extension() is never mounted).
-// encodeInviteToken mints the opaque invite-link token for (gameID, playerID),
-// the exact inverse of decodeInviteToken and byte-for-byte identical to the
-// frontend's invite-token.ts encodeInviteToken (base64url JSON, unpadded).
-// Used server-side by the Phase 2 composition path so a composed invitus record
-// carries the SAME shareable link a client would mint. playerID may be empty
-// for an open (untargeted) join link.
-func encodeInviteToken(gameID, playerID string) string {
-	raw, err := json.Marshal(inviteTokenPayload{GameID: gameID, PlayerID: playerID})
-	if err != nil {
-		// inviteTokenPayload is two plain strings — Marshal cannot fail; guard
-		// only so the signature stays panic-free.
-		return ""
-	}
-	return base64.RawURLEncoding.EncodeToString(raw)
-}
-
-func decodeInviteToken(token string) (gameID, playerID string, ok bool) {
-	raw, err := base64.RawURLEncoding.DecodeString(token)
-	if err != nil {
-		return "", "", false
-	}
-	var p inviteTokenPayload
-	if err := json.Unmarshal(raw, &p); err != nil {
-		return "", "", false
-	}
-	if p.GameID == "" {
-		return "", "", false
-	}
-	return p.GameID, p.PlayerID, true
 }
