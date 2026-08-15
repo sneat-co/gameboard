@@ -32,7 +32,7 @@ import {
   ToastController,
 } from '@ionic/angular/standalone';
 import { GameInviteDoc, SPORTS } from './game-invite-contract';
-import { buildInviteLink } from './invite-token';
+import { buildInviteLink, buildTelegramFollowLink } from './invite-token';
 import { GameInviteService } from './game-invite.service';
 import {
   computeRosterFill,
@@ -42,7 +42,7 @@ import {
 
 /**
  * Roster / coach console — `game-invites/:gameId`. The organizer's view after
- * creating a game: invite links (open + per-player), the fill count, and the
+ * creating a game: player-specific invite links, the fill count, and the
  * roster grouped going/maybe/out/no-reply (the roadmap doc MVP item 4).
  *
  * Reads/writes go through GameInviteService (the real HTTP backend) with no
@@ -109,18 +109,34 @@ import {
               {{ fill().fillLabel }}
             </p>
 
-            <ion-button
-              expand="block"
-              fill="outline"
-              (click)="copyOpenLink()"
-              data-testid="copy-open-link"
-            >
-              🔗 Copy open invite link
-            </ion-button>
-            <ion-note class="hint"
-              >Anyone with this link can open the RSVP page and add
-              themselves.</ion-note
-            >
+            @if (doc.liveGameId) {
+              <ion-button
+                expand="block"
+                fill="outline"
+                [href]="telegramFollowLink()"
+                target="_blank"
+                rel="noopener noreferrer"
+                data-testid="telegram-follow"
+              >
+                Follow this game in Telegram
+              </ion-button>
+              <ion-note class="hint"
+                >Telegram opens GameBoardLiveBot for this game. Follow there to
+                receive live and final updates.</ion-note
+              >
+              <ion-button
+                expand="block"
+                fill="outline"
+                [routerLink]="['/g', doc.liveGameId, 'console']"
+                data-testid="open-live-console"
+                >Open live scoring console</ion-button
+              >
+            } @else {
+              <ion-note class="hint" data-testid="live-game-pending"
+                >Live scoring is not available for this older invite
+                yet.</ion-note
+              >
+            }
           </ion-card-content>
         </ion-card>
 
@@ -137,8 +153,8 @@ import {
 
         @if (fill().total === 0) {
           <ion-note class="hint" data-testid="empty-roster"
-            >No players on the roster yet — add one below, or copy the invite
-            link above so parents can add their kid.</ion-note
+            >No players on the roster yet — add one below to create that
+            player's private RSVP link.</ion-note
           >
         } @else {
           @for (group of groups(); track group.key) {
@@ -171,8 +187,14 @@ import {
                       slot="end"
                       fill="outline"
                       size="small"
+                      [disabled]="copyingPlayerId() === row.player.playerId"
                       (click)="copyPlayerLink(row.player.playerId)"
-                      >Copy invite</ion-button
+                      [attr.data-testid]="'copy-invite-' + row.player.playerId"
+                      >{{
+                        copyingPlayerId() === row.player.playerId
+                          ? 'Preparing link…'
+                          : 'Copy invite'
+                      }}</ion-button
                     >
                   </ion-item>
                 }
@@ -357,6 +379,7 @@ export class RosterPageComponent {
   protected readonly draftName = signal('');
   protected readonly draftJersey = signal('');
   protected readonly draftGuardian = signal('');
+  protected readonly copyingPlayerId = signal('');
 
   protected refresh(): void {
     this.version.update((v) => v + 1);
@@ -388,24 +411,63 @@ export class RosterPageComponent {
     }
   }
 
-  protected async copyOpenLink(): Promise<void> {
-    const id = this.gameId();
-    if (!id) return;
-    await this.copy(buildInviteLink(this.origin(), { gameId: id }));
+  protected telegramFollowLink(): string {
+    return buildTelegramFollowLink(this.doc()?.liveGameId ?? '');
   }
 
   protected async copyPlayerLink(playerId: string): Promise<void> {
-    const id = this.gameId();
-    if (!id) return;
-    await this.copy(buildInviteLink(this.origin(), { gameId: id, playerId }));
+    const gameId = this.gameId();
+    const player = this.doc()?.roster.find((p) => p.playerId === playerId);
+    if (!gameId || !player) {
+      await this.showCopyError();
+      return;
+    }
+
+    this.copyingPlayerId.set(playerId);
+    try {
+      let token = player.inviteToken;
+      if (!token) {
+        const provisioned =
+          await this.gameInviteService.ensureRosterPlayerInviteToken(
+            gameId,
+            playerId,
+          );
+        token = provisioned.inviteToken;
+        if (!token) throw new Error('invite token response was empty');
+        this.doc.update((doc) =>
+          doc
+            ? {
+                ...doc,
+                roster: doc.roster.map((row) =>
+                  row.playerId === playerId
+                    ? { ...row, inviteToken: token }
+                    : row,
+                ),
+              }
+            : doc,
+        );
+      }
+      await this.copy(buildInviteLink(this.origin(), token));
+    } catch {
+      await this.showCopyError();
+    } finally {
+      if (this.copyingPlayerId() === playerId) {
+        this.copyingPlayerId.set('');
+      }
+    }
   }
 
-  // NOT location.origin: the app is served under the `/app/` base href
-  // (project.json baseHref, wrangler.jsonc routes) while the bare root
-  // domain routes to a *different* Worker (the marketing landing) — an
-  // invite link built from location.origin alone 404s in production.
-  // document.baseURI resolves the <base href> tag to an absolute URL
-  // (e.g. "https://gameboard.live/app/"), so it round-trips correctly.
+  private async showCopyError(): Promise<void> {
+    const toast = await this.toasts.create({
+      message: 'Could not prepare the invite link. Please try again.',
+      duration: 4000,
+      color: 'danger',
+    });
+    await toast.present();
+  }
+
+  // The root-mounted Worker serves this app on the whole gameboard.live zone.
+  // document.baseURI keeps the link correct for local preview too.
   private origin(): string {
     if (typeof document === 'undefined') return '';
     return document.baseURI.replace(/\/+$/, '');

@@ -5,10 +5,8 @@ import { of, throwError } from 'rxjs';
 import { vi } from 'vitest';
 import { GameService } from './game.service';
 
-// Focused on the appendEvent auth-fallback logic (Slice 3): signed-in operators
-// write authenticated (decision 2); a token-less session (dev / real-stack E2E)
-// transparently retries anonymously so gameboardd's devIdentity can authorize
-// the write. Non-auth errors must NOT trigger the fallback.
+// Scoring is an authenticated organizer mutation; this suite locks the client
+// to SneatApiService.post and forbids a token-less transport downgrade.
 
 const OK = { eventID: 'e1', applied: true, status: 'ok' };
 const NOT_AUTH = 'User is not authenticated yet - no Firebase ID token';
@@ -48,20 +46,17 @@ describe('GameService.appendEvent', () => {
     expect(res.applied).toBe(true);
   });
 
-  it('falls back to anonymous post when not authenticated', async () => {
+  it('does not downgrade an unauthenticated scoring write to anonymous transport', async () => {
     const { post, postAsAnonymous } = configure(
       vi.fn().mockReturnValue(throwError(() => NOT_AUTH)),
     );
     const svc = TestBed.inject(GameService);
 
-    const res = await svc.append('g1', 'status', { status: 'live' });
-
-    expect(post).toHaveBeenCalled();
-    expect(postAsAnonymous).toHaveBeenCalledWith(
-      'api4gameboard/games/g1/events',
-      expect.objectContaining({ type: 'status', status: 'live' }),
+    await expect(svc.append('g1', 'status', { status: 'live' })).rejects.toBe(
+      NOT_AUTH,
     );
-    expect(res.applied).toBe(true);
+    expect(post).toHaveBeenCalled();
+    expect(postAsAnonymous).not.toHaveBeenCalled();
   });
 
   it('rethrows non-auth errors without falling back', async () => {

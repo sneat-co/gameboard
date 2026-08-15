@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import {
   IonButton,
@@ -22,19 +22,22 @@ import {
   IonInput,
   IonItem,
   IonNote,
-  IonSelect,
-  IonSelectOption,
   IonSpinner,
   IonTextarea,
   IonTitle,
   IonToolbar,
   ToastController,
 } from '@ionic/angular/standalone';
-import { GameInviteDoc, inviteTeaser, RsvpStatus } from './game-invite-contract';
-import { decodeInviteToken } from './invite-token';
+import { SneatAuthStateService } from '@sneat/auth-core';
+import {
+  GameInviteDoc,
+  inviteTeaser,
+  RsvpStatus,
+} from './game-invite-contract';
 import { getMyInviteeName, setMyInviteeName } from './game-invite-store';
 import { GameInviteService } from './game-invite.service';
-import { computeRosterFill, computeRosterFillForDoc } from './roster-fill';
+import { clearRsvpDraft, loadRsvpDraft, saveRsvpDraft } from './rsvp-draft';
+import { buildTelegramFollowLink } from './invite-token';
 
 const STATUSES: readonly { id: RsvpStatus; label: string }[] = [
   { id: 'going', label: "I'm in" },
@@ -44,24 +47,21 @@ const STATUSES: readonly { id: RsvpStatus; label: string }[] = [
 
 /**
  * The invitee experience — `game-invites/rsvp/:token` — reachable from the
- * shareable link a coach copies off the roster console. This is the anon-first
- * parent-proxy RSVP surface (roadmap doc MVP item 3): it works from the link
- * with NO sign-in (mirrors ../new-game's anon-first-new-game pattern), lets a
- * parent pick which roster kid they're responding for (or add a kid not yet
- * listed — the open-join / walk-in path), and records going/maybe/out. The
+ * shareable link a coach copies off the roster console. This is the parent-
+ * proxy RSVP surface: the recipient can open and fill it cold, then signs in
+ * only when submitting. The token selects one roster kid; the account records
+ * the parent actor and the locally persisted draft survives that sign-in hop.
  * ACTOR (parent, `respondedBy`) and the CONTACT (kid, `playerId`) are kept
  * distinct throughout — see parent-proxy.ts.
  *
- * NOT auth-guarded, by design: a first-time parent must be able to open the
- * link and RSVP with zero friction. A non-blocking "sign in" nudge is shown
- * after a successful RSVP, never before it.
+ * NOT route-guarded: a first-time parent can open and fill the link with zero
+ * friction. The submit itself is account-gated.
  */
 @Component({
   selector: 'gameboard-rsvp-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     FormsModule,
-    RouterLink,
     IonHeader,
     IonToolbar,
     IonTitle,
@@ -73,8 +73,6 @@ const STATUSES: readonly { id: RsvpStatus; label: string }[] = [
     IonItem,
     IonInput,
     IonTextarea,
-    IonSelect,
-    IonSelectOption,
     IonChip,
     IonNote,
     IonButton,
@@ -102,59 +100,17 @@ const STATUSES: readonly { id: RsvpStatus; label: string }[] = [
             <ion-card-title>{{ teaser() }}</ion-card-title>
           </ion-card-header>
           <ion-card-content>
-            <p class="fill-label">{{ fill().fillLabel }}</p>
+            @if (fillLabel()) {
+              <p class="fill-label">{{ fillLabel() }}</p>
+            }
 
             @if (!confirmed()) {
-              <!-- Step 1 — who are you RSVPing for. -->
-              @if (selectedPlayerId() && !addingNew()) {
-                <ion-item lines="none">
-                  <ion-note
-                    >RSVPing for
-                    <strong>{{ selectedPlayerName() }}</strong></ion-note
-                  >
-                  <ion-button
-                    slot="end"
-                    fill="clear"
-                    size="small"
-                    (click)="pickDifferentKid()"
-                    >Not them?</ion-button
-                  >
-                </ion-item>
-              } @else {
-                <ion-item>
-                  <ion-select
-                    label="Which kid?"
-                    labelPlacement="stacked"
-                    interface="popover"
-                    placeholder="Select from the roster"
-                    [ngModel]="selectedPlayerId()"
-                    (ngModelChange)="selectPlayer($event)"
-                  >
-                    @for (p of doc()!.roster; track p.playerId) {
-                      <ion-select-option [value]="p.playerId">{{
-                        p.name
-                      }}</ion-select-option>
-                    }
-                  </ion-select>
-                </ion-item>
-                <ion-button
-                  fill="clear"
-                  size="small"
-                  (click)="addingNew.set(true)"
-                  data-testid="add-my-kid-toggle"
-                  >Not on the list? Add my kid</ion-button
+              <ion-item lines="none">
+                <ion-note
+                  >RSVPing for
+                  <strong>{{ selectedPlayerName() }}</strong></ion-note
                 >
-                @if (addingNew()) {
-                  <ion-item>
-                    <ion-input
-                      label="Kid's name"
-                      labelPlacement="stacked"
-                      [ngModel]="newKidName()"
-                      (ngModelChange)="newKidName.set($event)"
-                    />
-                  </ion-item>
-                }
-              }
+              </ion-item>
 
               <!-- Step 2 — parent identity. -->
               <ion-item>
@@ -227,28 +183,23 @@ const STATUSES: readonly { id: RsvpStatus; label: string }[] = [
                 data-testid="confirmation"
               >
                 You're in for <strong>{{ selectedPlayerName() }}</strong> —
-                {{ statusLabel() }}. {{ fill().fillLabel }}
+                {{ statusLabel() }}. {{ fillLabel() }}
               </ion-note>
-
-              <ion-button
-                expand="block"
-                fill="outline"
-                [routerLink]="['/game-invites', doc()!.gameId]"
-                >See full roster</ion-button
-              >
-
-              <ion-item lines="none" class="signin-hint">
-                <ion-note
-                  >Want to manage this from your phone next time?</ion-note
-                >
+              @if (followGameId()) {
                 <ion-button
-                  slot="end"
+                  expand="block"
                   fill="outline"
-                  size="small"
-                  (click)="signIn()"
-                  >Create free account</ion-button
+                  class="ion-margin-top"
+                  [href]="telegramFollowLink()"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="telegram-follow"
+                  >Follow this game in Telegram</ion-button
                 >
-              </ion-item>
+                <ion-note class="confirmation"
+                  >Get live and final updates from GameBoardLiveBot.</ion-note
+                >
+              }
             }
           </ion-card-content>
         </ion-card>
@@ -275,18 +226,21 @@ const STATUSES: readonly { id: RsvpStatus; label: string }[] = [
       display: block;
       margin-bottom: 1rem;
     }
-    .signin-hint {
-      margin-top: 1rem;
-    }
   `,
 })
 export class RsvpPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly authStateService = inject(SneatAuthStateService);
   private readonly toasts = inject(ToastController);
   private readonly gameInviteService = inject(GameInviteService);
 
   protected readonly statuses = STATUSES;
+
+  private readonly isSignedIn = toSignal(
+    this.authStateService.authStatus.pipe(map((s) => s === 'authenticated')),
+    { initialValue: false },
+  );
 
   private readonly token = toSignal(
     this.route.paramMap.pipe(map((p) => p.get('token') ?? '')),
@@ -297,15 +251,21 @@ export class RsvpPageComponent {
   // network round-trip, mirrors the pre-swap behaviour. The actual game data
   // always comes from the backend's by-token resolution below (the token's
   // playerId is only ever a hint the server also honours).
-  private readonly payload = computed(() => decodeInviteToken(this.token()));
-  protected readonly tokenInvalid = computed(() => this.payload() === null);
+  protected readonly tokenInvalid = computed(() => !this.token());
 
   protected readonly doc = signal<GameInviteDoc | null>(null);
   protected readonly loading = signal(true);
 
-  protected readonly fill = computed(() => {
+  protected readonly fillLabel = computed(() => {
     const doc = this.doc();
-    return doc ? computeRosterFillForDoc(doc) : computeRosterFill([], {}, 0);
+    const summary = doc?.rsvpSummary;
+    if (!summary) return '';
+    const needed = doc?.playersNeeded ?? 0;
+    if (needed <= 0) return `${summary.going} going`;
+    const remaining = Math.max(0, needed - summary.going);
+    return summary.going >= needed
+      ? `${summary.going} of ${needed} going — full`
+      : `${summary.going} of ${needed} going, need ${remaining} more`;
   });
 
   protected readonly teaser = computed(() => {
@@ -314,8 +274,6 @@ export class RsvpPageComponent {
   });
 
   protected readonly selectedPlayerId = signal<string | null>(null);
-  protected readonly addingNew = signal(false);
-  protected readonly newKidName = signal('');
   protected readonly guardianName = signal(getMyInviteeName());
   protected readonly status = signal<RsvpStatus>('going');
   protected readonly note = signal('');
@@ -323,10 +281,20 @@ export class RsvpPageComponent {
   protected readonly showError = signal(false);
   protected readonly errorMessage = signal('');
   protected readonly confirmed = signal(false);
+  protected readonly followGameId = signal('');
+  private readonly resumeAfterSignIn = signal(false);
 
   constructor() {
+    const saved = loadRsvpDraft(this.token());
+    if (saved) {
+      this.selectedPlayerId.set(saved.playerId);
+      this.guardianName.set(saved.guardianName);
+      this.status.set(saved.status);
+      this.note.set(saved.note);
+      this.resumeAfterSignIn.set(true);
+    }
     // Resolve the token against the real backend (GET .../game-invites/
-    // by-token/{token}, anonymous) — replaces the old synchronous localStorage
+    // by-token/{token}, public) — replaces the old synchronous localStorage
     // read. A malformed token (tokenInvalid) skips the network call entirely.
     effect(() => {
       const token = this.token();
@@ -339,6 +307,7 @@ export class RsvpPageComponent {
       this.gameInviteService.getGameInviteByToken(token).then(
         (res) => {
           this.doc.set(res.game);
+          this.followGameId.set(res.followGameId ?? '');
           this.loading.set(false);
           // Pre-select the targeted player from the link, if any
           // (role-invites' targeted-invite pattern) — but only if the parent
@@ -353,6 +322,21 @@ export class RsvpPageComponent {
         },
       );
     });
+
+    // Exactly one automatic resume after the login return. Clear the flag
+    // before calling submit() so a retry/re-render cannot duplicate the RSVP.
+    effect(() => {
+      if (
+        this.doc() &&
+        this.isSignedIn() &&
+        this.resumeAfterSignIn() &&
+        !this.confirmed() &&
+        !this.submitting()
+      ) {
+        this.resumeAfterSignIn.set(false);
+        void this.submit();
+      }
+    });
   }
 
   protected selectedPlayerName(): string {
@@ -365,14 +349,8 @@ export class RsvpPageComponent {
     return this.statuses.find((s) => s.id === this.status())?.label ?? '';
   }
 
-  protected selectPlayer(id: string): void {
-    this.selectedPlayerId.set(id);
-    this.addingNew.set(false);
-  }
-
-  protected pickDifferentKid(): void {
-    this.selectedPlayerId.set(null);
-    this.addingNew.set(false);
+  protected telegramFollowLink(): string {
+    return buildTelegramFollowLink(this.followGameId());
   }
 
   protected async submit(): Promise<void> {
@@ -380,25 +358,31 @@ export class RsvpPageComponent {
     const doc = this.doc();
     if (!doc) return;
 
+    if (!this.isSignedIn()) {
+      const playerId = this.selectedPlayerId();
+      if (!playerId) {
+        this.showError.set(true);
+        this.errorMessage.set('This invite does not identify a player.');
+        return;
+      }
+      saveRsvpDraft(this.token(), {
+        playerId,
+        guardianName: this.guardianName(),
+        status: this.status(),
+        note: this.note(),
+      });
+      this.resumeAfterSignIn.set(true);
+      void this.router.navigate(['/login'], {
+        fragment: `/game-invites/rsvp/${this.token()}`,
+        queryParams: { reason: 'Sign in to send this RSVP.' },
+      });
+      return;
+    }
+
     this.submitting.set(true);
     this.showError.set(false);
     try {
-      let playerId = this.selectedPlayerId();
-      if (this.addingNew()) {
-        const name = this.newKidName().trim();
-        if (!name) {
-          this.showError.set(true);
-          this.errorMessage.set("Enter your kid's name.");
-          return;
-        }
-        const updated = await this.gameInviteService.addRosterPlayer(
-          doc.gameId,
-          { name, guardianName: this.guardianName().trim() || undefined },
-        );
-        playerId =
-          updated.roster[updated.roster.length - 1]?.playerId ?? null;
-        this.doc.set(updated);
-      }
+      const playerId = this.selectedPlayerId();
       if (!playerId) {
         this.showError.set(true);
         this.errorMessage.set('Pick which kid this RSVP is for.');
@@ -418,6 +402,7 @@ export class RsvpPageComponent {
       this.doc.set(result);
       this.selectedPlayerId.set(playerId);
       this.confirmed.set(true);
+      clearRsvpDraft(this.token());
     } catch {
       // Unexpected failure (not the handled "pick a kid" validation above) —
       // never fail silently on the highest-conversion page in the flow
@@ -435,14 +420,5 @@ export class RsvpPageComponent {
     } finally {
       this.submitting.set(false);
     }
-  }
-
-  protected signIn(): void {
-    void this.router.navigate(['/login'], {
-      fragment: `/game-invites/rsvp/${this.token()}`,
-      queryParams: {
-        reason: 'Create a free account to manage your RSVPs from anywhere.',
-      },
-    });
   }
 }

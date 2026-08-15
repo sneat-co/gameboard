@@ -52,6 +52,9 @@ export interface RosterPlayer {
   readonly name: string;
   readonly jersey?: string;
   readonly guardianName?: string;
+  /** Capability token minted by the server for this player's RSVP link.
+   * Present only on organizer-authenticated roster reads. */
+  readonly inviteToken?: string;
 }
 
 /**
@@ -71,6 +74,15 @@ export interface RsvpResponse {
   readonly respondedBy: string;
   readonly respondedAt: number;
   readonly note?: string;
+}
+
+/** Identity-free attendance progress included only in an opaque RSVP-token
+ * response. It lets a parent see team progress without exposing any teammate. */
+export interface RsvpSummary {
+  readonly total: number;
+  readonly going: number;
+  readonly maybe: number;
+  readonly out: number;
 }
 
 /**
@@ -115,6 +127,7 @@ export const WEEKDAYS: readonly {
  */
 export interface GameInviteDoc {
   readonly gameId: string;
+  readonly liveGameId?: string;
   readonly sport: Sport;
   readonly teamName: string;
   readonly opponentName?: string;
@@ -125,6 +138,7 @@ export interface GameInviteDoc {
   readonly organizerName: string;
   readonly roster: readonly RosterPlayer[];
   readonly responses: Readonly<Record<string, RsvpResponse>>;
+  readonly rsvpSummary?: RsvpSummary;
   readonly createdAt: number;
   readonly updatedAt: number;
 }

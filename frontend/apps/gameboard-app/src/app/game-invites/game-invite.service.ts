@@ -10,23 +10,13 @@
 // UNCHANGED in that file (never delete code) but are no longer imported by
 // the organize/roster/rsvp/my-games pages — this service is. Mirrors
 // GameService (../game.service.ts) for the sibling two-team scoreboard game:
-// SneatApiService carries the signed-in user's Firebase ID token for writes
-// that require one; public reads use getAsAnonymous.
+// SneatApiService carries the signed-in user's Firebase ID token for every
+// mutation. Only opaque-token resolution uses the public transport.
 import { inject, Injectable } from '@angular/core';
 import { SneatApiService } from '@sneat/api';
 import { firstValueFrom } from 'rxjs';
 import { GameInviteDoc, RsvpStatus } from './game-invite-contract';
 import { CreateGameInviteInput } from './game-invite-store';
-
-/**
- * True when an error is SneatApiService's synchronous "no Firebase ID token"
- * guard, thrown before any network call. Same substring match GameService
- * uses (game.service.ts isNotAuthenticatedError) for the same reason: it's
- * the literal string `@sneat/api`'s errorIfNotAuthenticated() throws.
- */
-function isNotAuthenticatedError(err: unknown): boolean {
-  return typeof err === 'string' && err.includes('not authenticated');
-}
 
 /** Body of POST .../game-invites and .../game-invites/{id}/roster — a roster
  * player before a playerId is assigned. */
@@ -44,11 +34,17 @@ interface SubmitRsvpBody {
   readonly note?: string;
 }
 
-/** Response of GET .../game-invites/by-token/{token} — the game (full public
- * read) plus which roster player, if any, the link specifically targets. */
+/** Response of GET .../game-invites/by-token/{token} — a privacy-projected
+ * public read plus the one roster player the link specifically targets. */
 export interface GameInviteByTokenResponse {
   readonly game: GameInviteDoc;
   readonly targetPlayerId?: string;
+  /** Deliberately shareable linked-game id for Telegram follow only. */
+  readonly followGameId?: string;
+}
+
+export interface RosterPlayerInviteTokenResponse {
+  readonly inviteToken: string;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -63,7 +59,9 @@ export class GameInviteService {
    * organize-game-page.component.ts's isSignedIn()/signIn(), mirroring
    * new-game-page's anon-first-then-gated-create pattern).
    */
-  public createGameInvite(input: CreateGameInviteInput): Promise<GameInviteDoc> {
+  public createGameInvite(
+    input: CreateGameInviteInput,
+  ): Promise<GameInviteDoc> {
     return firstValueFrom(
       this.api.post<GameInviteDoc>('api4gameboard/game-invites', {
         sport: input.sport,
@@ -81,12 +79,12 @@ export class GameInviteService {
 
   /**
    * Read a game invite by id (the organizer/roster console read).
-   * `GET .../game-invites/{id}` — PUBLIC/no-login (account-gate: "reads are
-   * free"), so it uses getAsAnonymous.
+   * `GET .../game-invites/{id}` — AUTHENTICATED organizer read. Public roster
+   * data would expose player and guardian details outside the RSVP capability.
    */
   public getGameInvite(gameId: string): Promise<GameInviteDoc> {
     return firstValueFrom(
-      this.api.getAsAnonymous<GameInviteDoc>(
+      this.api.get<GameInviteDoc>(
         `api4gameboard/game-invites/${encodeURIComponent(gameId)}`,
       ),
     );
@@ -94,19 +92,33 @@ export class GameInviteService {
 
   /**
    * Add one player to an existing game invite's roster.
-   * `POST .../game-invites/{id}/roster` — PUBLIC/anon-friendly by design: both
-   * the roster console's "add a player" and the RSVP page's "not on the
-   * list? add my kid" call this with no sign-in (mirrors the backend's
-   * addRosterPlayer handler doc comment).
+   * `POST .../game-invites/{id}/roster` — AUTHENTICATED organizer mutation.
    */
   public addRosterPlayer(
     gameId: string,
     player: RosterPlayerBody,
   ): Promise<GameInviteDoc> {
     return firstValueFrom(
-      this.api.postAsAnonymous<GameInviteDoc>(
+      this.api.post<GameInviteDoc>(
         `api4gameboard/game-invites/${encodeURIComponent(gameId)}/roster`,
         player,
+      ),
+    );
+  }
+
+  /**
+   * Ensure an organizer-owned roster player has a server-minted opaque invite
+   * token. This repairs pre-token roster rows on demand; ids are used only in
+   * the authenticated endpoint path and are never encoded into the shared URL.
+   */
+  public ensureRosterPlayerInviteToken(
+    gameId: string,
+    playerId: string,
+  ): Promise<RosterPlayerInviteTokenResponse> {
+    return firstValueFrom(
+      this.api.post<RosterPlayerInviteTokenResponse>(
+        `api4gameboard/game-invites/${encodeURIComponent(gameId)}/roster/${encodeURIComponent(playerId)}/invite-token`,
+        {},
       ),
     );
   }
@@ -131,28 +143,16 @@ export class GameInviteService {
    * PARENT, the actor) is always distinct from `playerId` (the CONTACT, the
    * kid the response is about) — see parent-proxy.ts.
    *
-   * `POST .../game-invites/by-token/{token}/rsvp` — ANONYMOUS-FRIENDLY: works
-   * with no session (the whole point of the anon-first RSVP page). If the
-   * responder IS signed in, the request is sent authenticated first so the
-   * backend can enrich the participant index (their "my games" list picks
-   * this game up); an absent/expired session falls back to an anonymous post
-   * — same try/fallback shape as GameService.appendEvent.
+   * `POST .../game-invites/by-token/{token}/rsvp` — AUTHENTICATED: the token
+   * authorizes the target, while the account records who submitted it. The page
+   * preserves its draft and signs in only when this mutation is requested.
    */
-  public async submitRsvpByToken(
+  public submitRsvpByToken(
     token: string,
     body: SubmitRsvpBody,
   ): Promise<GameInviteDoc> {
     const path = `api4gameboard/game-invites/by-token/${encodeURIComponent(token)}/rsvp`;
-    try {
-      return await firstValueFrom(this.api.post<GameInviteDoc>(path, body));
-    } catch (err) {
-      if (!isNotAuthenticatedError(err)) {
-        throw err;
-      }
-      return firstValueFrom(
-        this.api.postAsAnonymous<GameInviteDoc>(path, body),
-      );
-    }
+    return firstValueFrom(this.api.post<GameInviteDoc>(path, body));
   }
 
   /**

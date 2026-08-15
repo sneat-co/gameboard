@@ -8,7 +8,7 @@ import { GameInviteService } from './game-invite.service';
 // Mirrors game.service.spec.ts's shape: GameInviteService is a thin
 // SneatApiService wrapper (mirrors GameService for the sibling two-team
 // scoreboard game), so these tests focus on which endpoint/verb each method
-// calls and the anonymous-fallback behaviour for the RSVP write.
+// calls and the account gate for the RSVP write.
 
 const NOT_AUTH = 'User is not authenticated yet - no Firebase ID token';
 
@@ -72,26 +72,44 @@ describe('GameInviteService', () => {
     expect(result.gameId).toBe('g1');
   });
 
-  it('getGameInvite reads via getAsAnonymous (public)', async () => {
-    const { getAsAnonymous } = configure({});
+  it('getGameInvite reads via authenticated get (organizer roster)', async () => {
+    const { get } = configure({ get: vi.fn().mockReturnValue(of(DOC)) });
     const svc = TestBed.inject(GameInviteService);
 
     const result = await svc.getGameInvite('g1');
 
-    expect(getAsAnonymous).toHaveBeenCalledWith('api4gameboard/game-invites/g1');
+    expect(get).toHaveBeenCalledWith('api4gameboard/game-invites/g1');
     expect(result.teamName).toBe('U14 Girls');
   });
 
-  it('addRosterPlayer POSTs anonymously (public/anon-friendly)', async () => {
-    const { postAsAnonymous } = configure({});
+  it('addRosterPlayer POSTs as the authenticated organizer', async () => {
+    const { post } = configure({});
     const svc = TestBed.inject(GameInviteService);
 
     await svc.addRosterPlayer('g1', { name: 'Cy', guardianName: 'Dana' });
 
-    expect(postAsAnonymous).toHaveBeenCalledWith(
-      'api4gameboard/game-invites/g1/roster',
-      { name: 'Cy', guardianName: 'Dana' },
+    expect(post).toHaveBeenCalledWith('api4gameboard/game-invites/g1/roster', {
+      name: 'Cy',
+      guardianName: 'Dana',
+    });
+  });
+
+  it('ensures a legacy roster token through the authenticated organizer endpoint', async () => {
+    const { post } = configure({
+      post: vi.fn().mockReturnValue(of({ inviteToken: 'opaque-token' })),
+    });
+    const svc = TestBed.inject(GameInviteService);
+
+    const result = await svc.ensureRosterPlayerInviteToken(
+      'legacy game',
+      'legacy/player',
     );
+
+    expect(post).toHaveBeenCalledWith(
+      'api4gameboard/game-invites/legacy%20game/roster/legacy%2Fplayer/invite-token',
+      {},
+    );
+    expect(result).toEqual({ inviteToken: 'opaque-token' });
   });
 
   it('getGameInviteByToken reads via getAsAnonymous', async () => {
@@ -139,24 +157,21 @@ describe('GameInviteService', () => {
       expect(result.gameId).toBe('g1');
     });
 
-    it('falls back to anonymous post when not authenticated', async () => {
+    it('does not downgrade an unauthenticated RSVP write to anonymous transport', async () => {
       const { post, postAsAnonymous } = configure({
         post: vi.fn().mockReturnValue(throwError(() => NOT_AUTH)),
       });
       const svc = TestBed.inject(GameInviteService);
 
-      const result = await svc.submitRsvpByToken('tok123', {
-        playerId: 'p1',
-        status: 'maybe',
-        respondedBy: 'A parent',
-      });
-
+      await expect(
+        svc.submitRsvpByToken('tok123', {
+          playerId: 'p1',
+          status: 'maybe',
+          respondedBy: 'A parent',
+        }),
+      ).rejects.toBe(NOT_AUTH);
       expect(post).toHaveBeenCalled();
-      expect(postAsAnonymous).toHaveBeenCalledWith(
-        'api4gameboard/game-invites/by-token/tok123/rsvp',
-        expect.objectContaining({ playerId: 'p1', status: 'maybe' }),
-      );
-      expect(result.gameId).toBe('g1');
+      expect(postAsAnonymous).not.toHaveBeenCalled();
     });
 
     it('rethrows non-auth errors without falling back', async () => {

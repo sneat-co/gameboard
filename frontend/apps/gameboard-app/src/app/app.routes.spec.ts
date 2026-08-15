@@ -22,13 +22,12 @@ describe('appRoutes', () => {
     expect(typeof sb?.loadComponent).toBe('function');
   });
 
-  it('serves the operator console at g/:gameID/console WITHOUT an auth guard', () => {
-    // Decision 5 + E2E requirement: the console must be reachable without a
-    // signed-in session so the real-stack E2E (devIdentity-authorized writes)
-    // can drive the full lifecycle. An AuthGuard redirect would break the chain.
+  it('auth-guards the operator console at g/:gameID/console', () => {
+    // Scoring is a multiplayer mutation: the backend verifies ownership and
+    // the route must not offer an anonymous write surface.
     const console = appRoutes.find((r) => r.path === 'g/:gameID/console');
     expect(console).toBeDefined();
-    expect(console?.canActivate ?? []).toHaveLength(0);
+    expect(console?.canActivate?.length).toBeGreaterThan(0);
     expect(typeof console?.loadComponent).toBe('function');
   });
 
@@ -59,18 +58,18 @@ describe('appRoutes', () => {
       expect(typeof rsvp?.loadComponent).toBe('function');
     });
 
-    it('serves the roster/coach console without an auth guard', () => {
+    it('auth-guards the roster/coach console', () => {
       const roster = appRoutes.find((r) => r.path === 'game-invites/:gameId');
       expect(roster).toBeDefined();
-      expect(roster?.canActivate ?? []).toHaveLength(0);
+      expect(roster?.canActivate?.length).toBeGreaterThan(0);
       expect(typeof roster?.loadComponent).toBe('function');
     });
 
-    it('serves the my-rosters list without an auth guard', () => {
+    it('auth-guards the my-rosters list', () => {
       const list = appRoutes.find((r) => r.path === 'game-invites');
       expect(list).toBeDefined();
       expect(list?.pathMatch).toBe('full');
-      expect(list?.canActivate ?? []).toHaveLength(0);
+      expect(list?.canActivate?.length).toBeGreaterThan(0);
     });
 
     it('declares game-invites/new and game-invites/rsvp/:token before the :gameId catch-all, so literal segments are not shadowed', () => {
