@@ -165,6 +165,10 @@ test('UMBRELLA: full-game lifecycle across every screen on the real stack', asyn
   // rejection journey.
   // -------------------------------------------------------------------------
   await page.goto(`/g/${gameID}`);
+  // WebKit can render the public route before Firebase restores the injected
+  // coach session. Prove the account is ready before exercising the
+  // authenticated follow mutation, just as the console journey does.
+  await expect(page.getByText('Signed in as')).toBeVisible({ timeout: 15_000 });
   const followBtn = page.getByTestId('follow-home');
   await expect(followBtn).toBeVisible();
   await expect(page.getByTestId('follow-status')).toHaveText('');

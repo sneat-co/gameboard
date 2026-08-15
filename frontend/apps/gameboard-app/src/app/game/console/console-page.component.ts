@@ -40,13 +40,8 @@ import {
  * 600000/540000 clock values and the data-testids), so the salvaged
  * full-game journey ports near-verbatim.
  *
- * Route note (decision 5): this route is intentionally NOT auth-guarded. No
- * role-gating UI, and there is no blocking sign-in — gameboardd's devIdentity
- * authorizes writes, so the operator console is reachable and functional
- * without a real signed-in session (which is exactly what lets the real-stack
- * E2E drive the full lifecycle). Authenticated-write fidelity is a
- * prod/sneat-go concern; here the console proves the UI → API → emulator → fold
- * span. Any future sign-in affordance must stay non-blocking like new-game.
+ * The route is account-gated. The backend confirms the organizer owns the
+ * persisted game; future assigned-scorekeeper roles can extend that authority.
  */
 @Component({
   selector: 'gameboard-console-page',

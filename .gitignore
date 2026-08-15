@@ -18,6 +18,7 @@ dist/
 
 # Firebase Hosting deploy cache
 .firebase/
+/firestore-debug.log
 specscore.local.yaml
 
 # Brainstorming visual companion

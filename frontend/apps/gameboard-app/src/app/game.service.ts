@@ -33,10 +33,6 @@ import {
  * If that wording ever changes in the library the full-game E2E (follow.spec.ts)
  * will fail loudly, surfacing the mismatch before it reaches production.
  */
-function isNotAuthenticatedError(err: unknown): boolean {
-  return typeof err === 'string' && err.includes('not authenticated');
-}
-
 /**
  * GameService is the single client for the gameboard game API. It calls through
  * SneatApiService so every request carries the signed-in user's Firebase ID
@@ -115,7 +111,9 @@ export class GameService {
         map((records) =>
           (records as MyGame[])
             .slice()
-            .sort((a, b) => createdAtMs(b.createdAt) - createdAtMs(a.createdAt)),
+            .sort(
+              (a, b) => createdAtMs(b.createdAt) - createdAtMs(a.createdAt),
+            ),
         ),
       );
     });
@@ -155,14 +153,8 @@ export class GameService {
    * Append a fully-built event to a game's append-only log.
    * `POST .../games/{id}/events`. Idempotent on event.eventID.
    *
-   * Signed-in users write authenticated (SneatApiService attaches the Firebase
-   * token — decision 2). When there is NO session, SneatApiService.post refuses
-   * to send the request (it throws "User is not authenticated…" before any
-   * network call); in that case we retry with postAsAnonymous so the write still
-   * reaches the backend. This is what makes the operator console usable without
-   * a real signed-in session: gameboardd's devIdentity authorizes the write
-   * (and it lets the real-stack E2E drive the full lifecycle). Production stays
-   * authenticated for signed-in operators; only a token-less session falls back.
+   * This is an authenticated mutation. The backend verifies the persisted
+   * game's organizer; a declared event source never grants write authority.
    *
    * Prefer append() for the typed convenience.
    */
@@ -171,16 +163,7 @@ export class GameService {
     event: GameEvent,
   ): Promise<AppendResponse> {
     const path = `api4gameboard/games/${encodeURIComponent(gameID)}/events`;
-    try {
-      return await firstValueFrom(this.api.post<AppendResponse>(path, event));
-    } catch (err) {
-      if (!isNotAuthenticatedError(err)) {
-        throw err;
-      }
-      return firstValueFrom(
-        this.api.postAsAnonymous<AppendResponse>(path, event),
-      );
-    }
+    return firstValueFrom(this.api.post<AppendResponse>(path, event));
   }
 
   /**

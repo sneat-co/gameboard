@@ -10,9 +10,10 @@ Feature specifications — one per sub-system. Each Feature is a lint-clean spec
 
 | Feature | Status | Source Ideas |
 |---------|--------|--------------|
-| [anon-first-new-game](anon-first-new-game/README.md) | Approved | [anon-first-new-game](../ideas/anon-first-new-game.md) |
-| [sports](sports/README.md) | Approved | [sneat-sports](../ideas/sneat-sports.md) |
-| [chess-mvp](chess-mvp/README.md) | Implementing | — |
+| [Anonymous-first new game with sign-in at any moment](anon-first-new-game/README.md) | Approved | [anon-first-new-game](../ideas/anon-first-new-game.md) |
+| [Sports](sports/README.md) | Approved | [sneat-sports](../ideas/sneat-sports.md) |
+| [Chess MVP — board, clock, OTB record](chess-mvp/README.md) | Implementing | — |
+| [Coach parent live journey](coach-parent-live-journey/README.md) | Stable | — |
 
 ## Open Questions
 

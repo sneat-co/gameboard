@@ -42,19 +42,19 @@ export const appRoutes: Route[] = [
   },
   {
     // Operator console (timekeeper + scorekeeper) — `g/:gameID/console`.
-    // Intentionally NOT auth-guarded (decision 5): gameboardd's devIdentity
-    // authorizes writes, so the console must be reachable and functional
-    // WITHOUT a real signed-in session for the real-stack E2E to drive the full
-    // lifecycle (an AuthGuard redirecting anonymous users to /login would break
-    // the chain). No role-gating UI; any future sign-in affordance stays
-    // non-blocking like new-game. Authenticated-write fidelity is a
-    // prod/sneat-go concern.
+    // A coach reaches this from the linked invite roster after sign-in. The
+    // backend additionally verifies they own the persisted game before accepting
+    // an event; a declared event source never grants scoring authority.
     path: 'g/:gameID/console',
     loadComponent: () =>
       import('./game/console/console-page.component').then(
         (m) => m.ConsolePageComponent,
       ),
-    data: { title: 'Console' },
+    canActivate: [AuthGuard],
+    data: {
+      title: 'Console',
+      authGuardPipe: () => redirectToLoginIfNotSignedIn,
+    },
   },
   {
     // Game settings — `g/:gameID/settings`. The organizer lands here after
@@ -90,7 +90,7 @@ export const appRoutes: Route[] = [
     // Organize a basketball game — `/game-invites/new` — the on-ramp to the
     // organize→invite-roster→parent-RSVP→roster-fill loop (basketball game
     // invites MVP). Anonymous-first like new-game/chess: no auth guard, the
-    // whole feature is localStorage-backed today (game-invite-store.ts).
+    // draft-only route: persistence still waits for the in-page sign-in gate.
     // Declared before `game-invites/:gameId` below so this literal segment
     // isn't shadowed.
     path: 'game-invites/new',
@@ -114,25 +114,33 @@ export const appRoutes: Route[] = [
     data: { title: 'Game invite' },
   },
   {
-    // My organized games (game-invites feature) — `/game-invites`. Local-
-    // storage-backed like the chess games list, so it needs no sign-in.
+    // My organized/invited games — authenticated because it exposes roster data.
     path: 'game-invites',
     pathMatch: 'full',
     loadComponent: () =>
       import('./game-invites/game-invites-list-page.component').then(
         (m) => m.GameInvitesListPageComponent,
       ),
-    data: { title: 'My rosters' },
+    canActivate: [AuthGuard],
+    data: {
+      title: 'My rosters',
+      authGuardPipe: () => redirectToLoginIfNotSignedIn,
+    },
   },
   {
     // Roster / coach console for one organized game — `/game-invites/:gameId`
-    // — invite links, fill count, roster grouped by RSVP status.
+    // — invite links, fill count, roster grouped by RSVP status. Authenticated
+    // organizer data; the token RSVP route above is the only public roster view.
     path: 'game-invites/:gameId',
     loadComponent: () =>
       import('./game-invites/roster-page.component').then(
         (m) => m.RosterPageComponent,
       ),
-    data: { title: 'Roster' },
+    canActivate: [AuthGuard],
+    data: {
+      title: 'Roster',
+      authGuardPipe: () => redirectToLoginIfNotSignedIn,
+    },
   },
   {
     // Chess hub — `/chess`. The chess MVP's on-ramp: pick pass-and-play,
