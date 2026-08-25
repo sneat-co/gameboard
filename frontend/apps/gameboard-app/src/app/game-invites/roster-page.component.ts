@@ -30,7 +30,7 @@ import {
   IonTitle,
   IonToolbar,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { GameInviteDoc, SPORTS } from './game-invite-contract';
 import { buildInviteLink, buildTelegramFollowLink } from './invite-token';
 import { GameInviteService } from './game-invite.service';
