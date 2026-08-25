@@ -22,7 +22,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { SneatAuthStateService } from '@sneat/auth-core';
 import { GameInviteDoc, SPORTS } from './game-invite-contract';
 import { GameInviteService } from './game-invite.service';

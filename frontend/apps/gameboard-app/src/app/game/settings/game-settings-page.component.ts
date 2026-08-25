@@ -23,7 +23,7 @@ import {
   IonTitle,
   IonToolbar,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { GameService } from '../../game.service';
 import { GameRecord } from '../../new-game/game-contract';
 

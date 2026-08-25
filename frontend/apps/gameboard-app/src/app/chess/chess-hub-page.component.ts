@@ -28,7 +28,7 @@ import {
   IonNote,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import type { ChessTimeControl } from './chess-clock';
 import { TIME_CONTROL_PRESETS } from './chess-clock';
 import type { ChessGameDoc, ChessGameMode } from './chess-game-store';

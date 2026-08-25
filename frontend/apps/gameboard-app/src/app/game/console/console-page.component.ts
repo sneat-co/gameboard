@@ -17,7 +17,7 @@ import {
   IonMenuButton,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { TeamSide } from '../../new-game/game-contract';
 import { GameService } from '../../game.service';
 import { EventType, GameEvent, GameState } from '../game-state';

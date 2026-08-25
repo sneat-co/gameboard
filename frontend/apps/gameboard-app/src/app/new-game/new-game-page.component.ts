@@ -30,7 +30,7 @@ import {
   IonTitle,
   IonToolbar,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { CREATOR_ROLES, CreatorRole, Side } from './game-contract';
 
 // Sports a game can be created for — the very first choice on the new-game

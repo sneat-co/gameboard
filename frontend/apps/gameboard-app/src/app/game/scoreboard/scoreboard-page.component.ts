@@ -15,7 +15,7 @@ import {
   IonHeader,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { GameService } from '../../game.service';
 import { GameState } from '../game-state';
 import {

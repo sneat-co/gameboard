@@ -17,7 +17,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { listChessGames, type ChessGameDoc } from './chess-game-store';
 
 function statusLabel(g: ChessGameDoc): string {

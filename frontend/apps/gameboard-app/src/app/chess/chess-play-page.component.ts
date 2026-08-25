@@ -31,7 +31,7 @@ import {
   IonTitle,
   IonToolbar,
   ToastController,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import type { Key } from 'chessground/types';
 import { Chess } from 'chess.js';
 import { formatClockDisplay, type ChessColor } from './chess-clock';

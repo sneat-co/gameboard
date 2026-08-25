@@ -16,7 +16,7 @@ import {
   IonText,
   IonTitle,
   IonToolbar,
-} from '@ionic/angular/standalone';
+} from '@ionic/angular';
 import { SneatAuthStateService } from '@sneat/auth-core';
 import { GameService, MyGame } from '../../game.service';
 
