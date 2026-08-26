@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/sneat-co/ext-calendarius/backend/calendariusmodels"
-	"github.com/sneat-co/ext-calendarius/backend/facade4calendarius"
 	"github.com/sneat-co/gameboard/backend/gameboard"
+	"github.com/sneat-co/sneat-ext-contracts/calendarius/calendariusmodels"
+	"github.com/sneat-co/sneat-ext-contracts/calendarius/facade4calendarius"
 	"github.com/strongo/logus"
 )
 

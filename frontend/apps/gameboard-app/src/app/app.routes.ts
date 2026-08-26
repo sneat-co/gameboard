@@ -1,6 +1,5 @@
 import { Route } from '@angular/router';
-import { AuthGuard } from '@angular/fire/auth-guard';
-import { redirectToLoginIfNotSignedIn } from '@sneat/auth-core';
+import { sneatAuthGuard } from '@sneat/auth-core';
 
 export const appRoutes: Route[] = [
   {
@@ -50,11 +49,8 @@ export const appRoutes: Route[] = [
       import('./game/console/console-page.component').then(
         (m) => m.ConsolePageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: {
-      title: 'Console',
-      authGuardPipe: () => redirectToLoginIfNotSignedIn,
-    },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'Console' },
   },
   {
     // Game settings — `g/:gameID/settings`. The organizer lands here after
@@ -66,11 +62,8 @@ export const appRoutes: Route[] = [
       import('./game/settings/game-settings-page.component').then(
         (m) => m.GameSettingsPageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: {
-      title: 'Game settings',
-      authGuardPipe: () => redirectToLoginIfNotSignedIn,
-    },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'Game settings' },
   },
   {
     // New game — the on-ramp to a GameBoard.live game.
@@ -121,11 +114,8 @@ export const appRoutes: Route[] = [
       import('./game-invites/game-invites-list-page.component').then(
         (m) => m.GameInvitesListPageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: {
-      title: 'My rosters',
-      authGuardPipe: () => redirectToLoginIfNotSignedIn,
-    },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'My rosters' },
   },
   {
     // Roster / coach console for one organized game — `/game-invites/:gameId`
@@ -136,11 +126,8 @@ export const appRoutes: Route[] = [
       import('./game-invites/roster-page.component').then(
         (m) => m.RosterPageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: {
-      title: 'Roster',
-      authGuardPipe: () => redirectToLoginIfNotSignedIn,
-    },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'Roster' },
   },
   {
     // Chess hub — `/chess`. The chess MVP's on-ramp: pick pass-and-play,
@@ -200,11 +187,8 @@ export const appRoutes: Route[] = [
       import('./my/games/my-games-page.component').then(
         (m) => m.MyGamesPageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: {
-      title: 'My games',
-      authGuardPipe: () => redirectToLoginIfNotSignedIn,
-    },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'My games' },
   },
   {
     // User profile (linked auth accounts, country). Linked from the side menu's
@@ -214,10 +198,7 @@ export const appRoutes: Route[] = [
       import('./my/my-profile-page.component').then(
         (m) => m.MyProfilePageComponent,
       ),
-    canActivate: [AuthGuard],
-    data: {
-      title: 'My profile',
-      authGuardPipe: () => redirectToLoginIfNotSignedIn,
-    },
+    canActivate: [sneatAuthGuard],
+    data: { title: 'My profile' },
   },
 ];

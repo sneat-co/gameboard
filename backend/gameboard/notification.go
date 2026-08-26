@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 )
 
 // notification.go defines the transition-detector and NotificationEmitter port

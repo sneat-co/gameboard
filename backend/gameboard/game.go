@@ -10,7 +10,7 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/record"
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 	"github.com/strongo/strongoapp/with"
 )
 
