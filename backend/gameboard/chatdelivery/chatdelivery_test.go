@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 	"github.com/sneat-co/gameboard/backend/gameboard"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 )
 
 // TestRenderGameNotification_Table verifies all four notification kinds.

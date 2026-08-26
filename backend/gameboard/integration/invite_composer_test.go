@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/sneat-co/ext-calendarius/backend/calendariusmodels"
 	"github.com/sneat-co/gameboard/backend/gameboard"
+	"github.com/sneat-co/sneat-ext-contracts/calendarius/calendariusmodels"
 )
 
 type fakeMembershipGate struct {

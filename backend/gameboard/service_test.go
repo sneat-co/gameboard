@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 )
 
 func newSvc() *Service {

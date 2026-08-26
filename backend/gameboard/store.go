@@ -11,7 +11,7 @@ package gameboard
 import (
 	"context"
 
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 )
 
 // EventStore is the persistence port for a game's append-only event log.

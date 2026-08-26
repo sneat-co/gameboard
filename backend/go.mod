@@ -7,8 +7,8 @@ toolchain go1.27.0
 require (
 	cloud.google.com/go/firestore v1.24.0
 	github.com/dal-go/dalgo2firestore v0.9.6
-	github.com/sneat-co/ext-calendarius/backend v0.0.2
-	github.com/sneat-co/ext-gameboard/backend v0.2.1
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3
+	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.1
 	github.com/sneat-co/sneat-go-core v0.60.4
 	github.com/strongo/logus v0.4.1
 	github.com/strongo/strongoapp v0.31.48
@@ -21,6 +21,7 @@ require (
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	cloud.google.com/go/longrunning v1.2.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
+	github.com/crediterra/money v0.3.5 // indirect
 	github.com/felixge/httpsnoop v1.0.4 // indirect
 	github.com/go-logr/logr v1.4.3 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
@@ -29,6 +30,7 @@ require (
 	github.com/googleapis/gax-go/v2 v2.23.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/strongo/analytics v0.2.5 // indirect
+	github.com/strongo/decimal v0.1.2 // indirect
 	github.com/strongo/slice v0.3.5 // indirect
 	github.com/strongo/validation v0.0.10 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect

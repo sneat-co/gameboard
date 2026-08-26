@@ -1,6 +1,6 @@
 package gameboard
 
-import et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+import et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 
 // authorized maps each Source to the event types it may append, per the
 // event-timeline source-authority requirement:

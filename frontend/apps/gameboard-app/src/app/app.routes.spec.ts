@@ -1,3 +1,4 @@
+import { sneatAuthGuard } from '@sneat/auth-core';
 import { appRoutes } from './app.routes';
 
 describe('appRoutes', () => {
@@ -34,7 +35,7 @@ describe('appRoutes', () => {
   it('auth-guards the /my profile route', () => {
     const my = appRoutes.find((r) => r.path === 'my');
     expect(my?.canActivate?.length).toBeGreaterThan(0);
-    expect(typeof my?.data?.['authGuardPipe']).toBe('function');
+    expect(my?.canActivate?.[0]).toBe(sneatAuthGuard);
   });
 
   it('mounts the space-scoped routes lazily', () => {

@@ -5,7 +5,7 @@ import (
 	"errors"
 	"time"
 
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 	"github.com/strongo/strongoapp/with"
 )
 

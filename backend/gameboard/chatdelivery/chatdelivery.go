@@ -25,8 +25,8 @@ import (
 	"strings"
 	"time"
 
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
 	"github.com/sneat-co/gameboard/backend/gameboard"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 )
 
 // Platform identifies the chat platform.

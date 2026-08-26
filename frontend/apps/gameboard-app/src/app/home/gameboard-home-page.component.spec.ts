@@ -1,8 +1,8 @@
 import { TestBed } from '@angular/core/testing';
-import { Auth } from '@angular/fire/auth';
 import { provideRouter } from '@angular/router';
-import { getStandardSneatProviders } from '@sneat/app';
+import { getStandardSneatProviders, SNEAT_FIREBASE_AUTH } from '@sneat/app';
 import { SneatAuthStateService, SneatUserService } from '@sneat/auth-core';
+import type { Auth } from 'firebase/auth';
 import { BehaviorSubject } from 'rxjs';
 import { gameboardAppEnvironmentConfig } from '../../environments/environment';
 import { GameboardHomePageComponent } from './gameboard-home-page.component';
@@ -36,7 +36,7 @@ describe('GameboardHomePageComponent', () => {
         // Drive the isSignedIn() gate without standing up Firebase auth.
         {
           provide: SneatAuthStateService,
-          deps: [Auth],
+          deps: [SNEAT_FIREBASE_AUTH],
           useFactory: (fbAuth: Auth) => ({
             authStatus: new BehaviorSubject(authStatus),
             authState: new BehaviorSubject({ status: authStatus }),

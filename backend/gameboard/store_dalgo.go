@@ -6,7 +6,7 @@ import (
 
 	"github.com/dal-go/dalgo/dal"
 	"github.com/dal-go/record"
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 )
 
 // gameboard is a ROOT/GLOBAL extension (not space-scoped): a game belongs to no

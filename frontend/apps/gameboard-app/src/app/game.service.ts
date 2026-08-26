@@ -5,12 +5,15 @@ import {
   runInInjectionContext,
 } from '@angular/core';
 import {
+  CollectionReference,
+  DocumentData,
   Firestore,
+  Query,
   collection,
-  collectionData,
+  onSnapshot,
   query,
   where,
-} from '@angular/fire/firestore';
+} from 'firebase/firestore';
 import { SneatApiService } from '@sneat/api';
 import { firstValueFrom, map, Observable } from 'rxjs';
 import { GameRecord, Side, UpdateGameSettings } from './new-game/game-contract';
@@ -62,6 +65,30 @@ function createdAtMs(createdAt: MyGame['createdAt']): number {
   return createdAt.toMillis?.() ?? 0;
 }
 
+// The modular `firebase/firestore` SDK has no `collectionData` observable
+// wrapper (that was an rxfire helper the old Angular Firebase integration
+// re-exported), so this reimplements the same idField-merging behavior
+// directly on top of `onSnapshot` — mirroring the pattern @sneat/api's own
+// SneatFirestoreService uses.
+function watchCollectionData<T>(
+  ref: Query<DocumentData> | CollectionReference<DocumentData>,
+  idField: string,
+): Observable<T[]> {
+  return new Observable<T[]>((subscriber) => {
+    return onSnapshot(
+      ref,
+      (snapshot) => {
+        subscriber.next(
+          snapshot.docs.map(
+            (d) => ({ ...(d.data() as object), [idField]: d.id }) as T,
+          ),
+        );
+      },
+      (err) => subscriber.error(err),
+    );
+  });
+}
+
 @Injectable({ providedIn: 'root' })
 export class GameService {
   private readonly api = inject(SneatApiService);
@@ -100,16 +127,16 @@ export class GameService {
    * each doc's key.
    */
   public watchMyGames(uid: string): Observable<MyGame[]> {
-    // AngularFire's collection()/collectionData() must run inside an Angular
-    // injection context. This method is called lazily from a switchMap (on auth
-    // emissions), i.e. OUTSIDE the construction-time context, so wrap it in the
-    // service's EnvironmentInjector — otherwise AngularFire throws NG0203.
+    // Kept inside the service's EnvironmentInjector — this method is called
+    // lazily from a switchMap (on auth emissions), i.e. OUTSIDE the
+    // construction-time context — matching @sneat/api's own
+    // SneatFirestoreService convention for onSnapshot-based reads.
     return runInInjectionContext(this.injector, () => {
       const games = collection(this.afs, 'ext', 'gameboard', 'games');
       const myGames = query(games, where('createdBy', '==', uid));
-      return collectionData(myGames, { idField: 'gameID' }).pipe(
+      return watchCollectionData<MyGame>(myGames, 'gameID').pipe(
         map((records) =>
-          (records as MyGame[])
+          records
             .slice()
             .sort(
               (a, b) => createdAtMs(b.createdAt) - createdAtMs(a.createdAt),

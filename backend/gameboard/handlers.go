@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	et "github.com/sneat-co/ext-gameboard/backend/eventtimeline"
+	et "github.com/sneat-co/sneat-ext-contracts/gameboard/eventtimeline"
 )
 
 // UserIdentity verifies a request's Firebase bearer token and returns the
