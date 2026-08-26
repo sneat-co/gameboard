@@ -38,7 +38,7 @@ const defaultEmulatorProject = "demo-gameboard"
 func newStore(ctx context.Context) (gameboard.EventStore, func(), error) {
 	if os.Getenv("FIRESTORE_EMULATOR_HOST") == "" {
 		log.Printf("gameboardd store=memory (in-process)")
-		return gameboard.NewDalgoStore(dalgo2memory.NewDB()), func() {}, nil
+		return gameboard.NewDalgoStore(dalgo2memory.New(dalgo2memory.FirestoreProfile())), func() {}, nil
 	}
 	log.Printf("gameboardd store=firestore-emulator (FIRESTORE_EMULATOR_HOST=%s)", os.Getenv("FIRESTORE_EMULATOR_HOST"))
 	projectID := emulatorProjectID()
