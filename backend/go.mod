@@ -1,15 +1,17 @@
 module github.com/sneat-co/gameboard/backend
 
-go 1.27.0
+go 1.26.0
+
+toolchain go1.27.0
 
 require (
 	cloud.google.com/go/firestore v1.25.0
-	github.com/dal-go/dalgo v0.74.0
+	github.com/dal-go/dalgo v0.74.1
 	github.com/dal-go/dalgo2firestore v0.10.13
 	github.com/dal-go/record v0.1.3
 	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.1
-	github.com/sneat-co/sneat-go-core v0.66.6
+	github.com/sneat-co/sneat-go-core v0.66.7
 	github.com/strongo/logus v0.4.1
 	github.com/strongo/strongoapp v0.31.50
 )
