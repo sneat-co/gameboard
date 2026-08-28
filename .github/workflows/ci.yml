@@ -75,6 +75,9 @@ jobs:
       - name: Install deps
         working-directory: frontend
         run: pnpm install --frozen-lockfile
+      - name: Lint app
+        working-directory: frontend
+        run: pnpm exec nx lint gameboard-app --skip-nx-cache
       - name: Build app
         working-directory: frontend
         run: pnpm exec nx build gameboard-app
