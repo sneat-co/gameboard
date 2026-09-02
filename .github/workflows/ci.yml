@@ -5,7 +5,37 @@ on:
     branches: [main, integration/gameboard-mvp]
   pull_request:
 
+permissions:
+  contents: read
+  # dorny/paths-filter reads the authoritative base comparison from the GitHub
+  # API on a pull_request event. Without pull-requests: read that call fails
+  # with "Resource not accessible by integration".
+  pull-requests: read
+
 jobs:
+  # Selects whether backend/ changed so the backend job below can skip cutting
+  # a backend/vX.Y.Z tag on a push that never touched the Go module. Backend
+  # lint/test/build still run on every push (unchanged) — only the auto-tag
+  # step is conditioned. See the incident this fixes: calendarius cut
+  # backend/v0.8.1 on commit b1d7ce7, a frontend-only release bump.
+  changes:
+    name: Select changed stacks
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: filter
+        name: Select backend from changed paths
+        uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3.0.4
+        with:
+          filters: |
+            backend:
+              - 'backend/**'
+              - '.github/workflows/ci.yml'
+
   architecture:
     name: backend dependency direction
     runs-on: ubuntu-latest
@@ -45,7 +75,7 @@ jobs:
   # A release tag is cut only after the fail-closed architecture guard and the
   # reusable workflow's lint, test, build, and numeric coverage checks succeed.
   backend:
-    needs: architecture
+    needs: [architecture, changes]
     uses: strongo/cicd/.github/workflows/workflow.yml@main
     permissions:
       contents: write
@@ -56,6 +86,10 @@ jobs:
       GOPRIVATE: github.com/sneat-co
       goprivate_git_host: github.com/sneat-co
       tag_prefix: backend/v
+      # Cut a backend/vX.Y.Z tag only when this push actually touched
+      # backend/ (or this workflow file). A frontend-only push to main still
+      # runs the full Go CI above but must not stamp a version.
+      disable-version-bumping: ${{ needs.changes.outputs.backend != 'true' }}
       # Measured after deepening this extraction at 87.0%; only raise this.
       min_test_coverage_percent: 85
 
