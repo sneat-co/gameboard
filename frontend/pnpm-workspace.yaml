@@ -36,6 +36,8 @@ overrides:
   '@sneat/space-services': ^0.27.0
   '@sneat/ui': ^0.27.0
   '@sneat/wizard': ^0.27.0
+  'undici@7': ^7.29.1
+  'undici@8': ^8.11.2
 packages:
   - '.'
   - 'apps/**'
