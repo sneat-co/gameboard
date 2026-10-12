@@ -1,6 +1,10 @@
 packages:
   - .
 
+overrides:
+  'undici@7': ^7.29.1
+  'undici@8': ^8.11.2
+
 # pnpm 11 refuses to silently ignore dependency build scripts under
 # `--frozen-lockfile` (ERR_PNPM_IGNORED_BUILDS). Explicitly allow the ones the
 # Astro/wrangler toolchain needs so CI install succeeds. Mirrors rsvp-express
