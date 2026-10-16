@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 //
 // The app is served under the root path (baseHref `/`) same-origin by
 // gameboardd with SPA history fallback — see playwright.config.ts. That mirrors
-// the production Cloudflare Worker, so deep links below get the app shell
+// the production Cloudflare assets-only SPA fallback, so deep links below get the app shell
 // instead of a 404.
 
 test('app boots at / and renders the public home for an anonymous user', async ({

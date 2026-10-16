@@ -1,5 +1,5 @@
 # Local dev reverse proxy emulating the production Cloudflare deployment
-# (worker.js + scripts/assemble-app.mjs): ONE origin, root-mounted Angular app.
+# (public/_redirects + scripts/assemble-app.mjs): ONE origin, root-mounted Angular app.
 #
 #   /app or /app/* (legacy)  -> 301 to the same path without the /app prefix
 #   reserved landing paths   -> Astro landing only (a miss 404s as itself)
@@ -24,7 +24,7 @@ gameboard.localhost {
 	tls internal
 
 	# Legacy /app prefix -> permanent redirect to the root-mounted path,
-	# mirroring worker.js: already-shared links like
+	# mirroring public/_redirects: already-shared links like
 	# /app/game-invites/rsvp/<token> keep working as /game-invites/rsvp/<token>.
 	# The inner `route` preserves written order — with a bare `handle`, Caddy's
 	# default directive order would run `redir` before `uri` and redirect to
@@ -37,8 +37,9 @@ gameboard.localhost {
 		}
 	}
 
-	# Reserved landing-owned paths (KEEP IN SYNC with isReservedPublicPath in
-	# worker.js): these never fall through to the app — a miss 404s as itself.
+	# Landing-owned paths served by the landing dev server only. Dev-only: in
+	# production a missing file anywhere (even here) gets the SPA shell, because
+	# the deploy is assets-only with not_found_handling "single-page-application".
 	@reserved path / /static /static/* /.well-known /.well-known/* /robots.txt /sitemap*.xml /favicon.ico /favicon.svg /manifest.webmanifest
 	handle @reserved {
 		reverse_proxy 127.0.0.1:4321
@@ -52,7 +53,7 @@ gameboard.localhost {
 	# 	}
 	# }
 
-	# Everything else: try the landing first — in production ASSETS.fetch serves
+	# Everything else: try the landing first — in production static assets serve
 	# any matching file from the merged dist (Astro pages like /about live
 	# there; in dev so do Vite internals like /@vite/client and /src/*). On the
 	# landing dev server's 404, fall through to the root-mounted Angular app,
@@ -67,7 +68,7 @@ gameboard.localhost {
 				reverse_proxy 127.0.0.1:4301 {
 					# COOP lets Firebase signInWithPopup postMessage its result
 					# back to the opener (MUST NOT be `same-origin`);
-					# Referrer-Policy mirrors the production worker.
+					# Referrer-Policy mirror public/_headers.
 					header_down Cross-Origin-Opener-Policy "same-origin-allow-popups"
 					header_down Referrer-Policy "strict-origin"
 				}

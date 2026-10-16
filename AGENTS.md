@@ -11,9 +11,12 @@ Monorepo for **GameBoard.live**. Three stacks, one repo:
 
 **A single Cloudflare Worker `gameboard-live` serves BOTH the `landings/` Astro
 site and the `frontend/` Angular app on the whole `gameboard.live` zone**
-(root-mount pattern, like `requoter`/`rsvp-express`). `landings/worker.js` routes
-reserved public paths (`/`, static files) to the landing and everything else to
-the root-mounted app shell (`index.app.html`).
+(root-mount pattern, like `requoter`/`rsvp-express`). The Worker is **assets-only** (no script):
+`landings/public/_redirects` rewrites `/` to the landing (`dist/landing.html`),
+any path with a file is served as that file, and every other path gets the
+root-mounted app shell (`dist/index.html`) via the SPA fallback. Legacy `/app/*`
+301s and the app-shell COOP/Referrer-Policy headers (`public/_headers`) live in
+`landings/public/`.
 
 Deployed by **`.github/workflows/deploy-landings.yml`** ("Deploy landing + app")
 on push to `main` (paths `landings/**`, `frontend/apps/gameboard-app/**`,
