@@ -2,8 +2,8 @@
 // halves of the routing model render: the static Astro LANDING at reserved
 // public paths and the root-mounted Angular APP shell for application deep
 // links, plus the legacy `/app/*` -> stripped-path 301 redirect. A broken deploy
-// (blank page, 404, wrong half served, dead worker, lost /app links) fails here
-// before users see it. See landings/worker.js (mirrors rsvp.express / requoter).
+// (blank page, 404, wrong half served, dead deploy, lost /app links) fails here
+// before users see it. See landings/public/_redirects (mirrors rsvp.express / requoter).
 //
 // Usage: node scripts/post-deploy-smoke.mjs [baseUrl]
 //   baseUrl defaults to https://gameboard.live
@@ -41,7 +41,7 @@ async function runChecks() {
 
   // --- Legacy /app prefix ---
   // Final state: this worker 301-redirects /app/login -> /login (see
-  // worker.js). DURING the transition the legacy `gameboard.live/app/*` route
+  // public/_redirects). DURING the transition the legacy `gameboard.live/app/*` route
   // still shadows this worker and points at the old `gameboard-app` worker,
   // which serves the app shell (200) with the /app prefix stripped. Both keep
   // old invite links working, so accept EITHER: a 301 to /login (post-teardown)

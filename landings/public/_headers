@@ -1,0 +1,10 @@
+# App shell headers. COOP `same-origin-allow-popups` lets Firebase
+# `signInWithPopup` postMessage its result back to the opener (MUST NOT be
+# `same-origin`); Referrer-Policy matches the old gameboard-app worker. The old
+# Worker set these on the app shell only (deep-link responses); with assets-only
+# SPA fallback a header rule can only match by request path, and an app deep
+# link has no path pattern of its own, so they apply to every response
+# (landing pages and static files included, which is harmless).
+/*
+  Cross-Origin-Opener-Policy: same-origin-allow-popups
+  Referrer-Policy: strict-origin
