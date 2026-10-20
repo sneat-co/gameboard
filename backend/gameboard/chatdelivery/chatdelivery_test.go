@@ -72,6 +72,16 @@ func TestRenderGameNotification_Table(t *testing.T) {
 			wantLine: "68",
 			wantURL:  true,
 		},
+		{
+			name: "unknown kind default",
+			n: gameboard.GameNotification{
+				Kind: "unknown_kind",
+				At:   time.Now(),
+			},
+			gameID:   "g-unknown-1",
+			wantLine: "update",
+			wantURL:  true,
+		},
 	}
 
 	for _, tc := range cases {

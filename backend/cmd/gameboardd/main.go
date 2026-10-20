@@ -27,6 +27,8 @@ import (
 // CI Firestore emulator (matches firebase.json / .firebaserc at the repo root).
 const defaultEmulatorProject = "demo-gameboard"
 
+var firestoreNewClient = firestore.NewClient
+
 // newStore selects the persistence adapter. When FIRESTORE_EMULATOR_HOST is set
 // (local dev / Playwright E2E / CI via `firebase emulators:exec`), it wires a
 // Firestore-backed dalgo DB — the firestore client auto-detects the emulator
@@ -42,7 +44,7 @@ func newStore(ctx context.Context) (gameboard.EventStore, func(), error) {
 	}
 	log.Printf("gameboardd store=firestore-emulator (FIRESTORE_EMULATOR_HOST=%s)", os.Getenv("FIRESTORE_EMULATOR_HOST"))
 	projectID := emulatorProjectID()
-	client, err := firestore.NewClient(ctx, projectID)
+	client, err := firestoreNewClient(ctx, projectID)
 	if err != nil {
 		return nil, func() {}, err
 	}
@@ -121,20 +123,27 @@ func newServer(ctx context.Context, staticDir string) (*http.ServeMux, func(), e
 	return mux, cleanup, nil
 }
 
+var (
+	newServerFunc  = newServer
+	listenAndServe = http.ListenAndServe
+	logFatalf      = log.Fatalf
+)
+
 func main() {
 	addr := os.Getenv("GAMEBOARD_ADDR")
 	if addr == "" {
 		addr = ":8080"
 	}
 
-	mux, cleanup, err := newServer(context.Background(), os.Getenv("GAMEBOARD_STATIC_DIR"))
+	mux, cleanup, err := newServerFunc(context.Background(), os.Getenv("GAMEBOARD_STATIC_DIR"))
 	if err != nil {
-		log.Fatalf("gameboardd: failed to init store: %v", err)
+		logFatalf("gameboardd: failed to init store: %v", err)
+		return
 	}
 	defer cleanup()
 
 	log.Printf("gameboardd listening on %s", addr)
-	if err := http.ListenAndServe(addr, mux); err != nil {
-		log.Fatalf("gameboardd failed: %v", err)
+	if err := listenAndServe(addr, mux); err != nil {
+		logFatalf("gameboardd failed: %v", err)
 	}
 }

@@ -91,7 +91,7 @@ jobs:
       # runs the full Go CI above but must not stamp a version.
       disable-version-bumping: ${{ needs.changes.outputs.backend != 'true' }}
       # Measured after deepening this extraction at 87.0%; only raise this.
-      min_test_coverage_percent: 85
+      min_test_coverage_percent: 100
 
   frontend:
     name: frontend build + unit + umbrella browser E2E
