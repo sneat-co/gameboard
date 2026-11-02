@@ -2,7 +2,7 @@ module github.com/sneat-co/gameboard/backend
 
 go 1.26.0
 
-toolchain go1.27.0
+toolchain go1.27.3
 
 require (
 	cloud.google.com/go/firestore v1.25.0
@@ -14,6 +14,7 @@ require (
 	github.com/sneat-co/sneat-go-core v0.66.7
 	github.com/strongo/logus v0.4.1
 	github.com/strongo/strongoapp v0.31.50
+	google.golang.org/api v0.293.0
 )
 
 require (
@@ -52,7 +53,6 @@ require (
 	golang.org/x/sys v0.47.0 // indirect
 	golang.org/x/text v0.41.0 // indirect
 	golang.org/x/time v0.15.0 // indirect
-	google.golang.org/api v0.293.0 // indirect
 	google.golang.org/genproto v0.0.0-20260319201613-d00831a3d3e7 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20260630182238-925bb5da69e7 // indirect
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20260807164820-c8921c73eeea // indirect
