@@ -6,14 +6,14 @@ toolchain go1.27.3
 
 require (
 	cloud.google.com/go/firestore v1.29.1
-	github.com/dal-go/dalgo v0.95.4
+	github.com/dal-go/dalgo v0.96.2
 	github.com/dal-go/dalgo2firestore v0.10.42
 	github.com/dal-go/record v0.1.5
-	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.3
-	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.1
-	github.com/sneat-co/sneat-go-core v0.66.7
-	github.com/strongo/logus v0.4.1
-	github.com/strongo/strongoapp v0.31.50
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.27.8
+	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
+	github.com/sneat-co/sneat-go-core v0.77.1
+	github.com/strongo/logus v0.4.8
+	github.com/strongo/strongoapp v0.31.72
 	google.golang.org/api v0.310.0
 )
 
@@ -26,7 +26,7 @@ require (
 	github.com/RoaringBitmap/roaring/v2 v2.30.0 // indirect
 	github.com/bits-and-blooms/bitset v1.24.6 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
-	github.com/crediterra/money v0.3.5 // indirect
+	github.com/crediterra/money v0.4.2 // indirect
 	github.com/felixge/httpsnoop v1.1.0 // indirect
 	github.com/go-logr/logr v1.4.4 // indirect
 	github.com/go-logr/stdr v1.2.2 // indirect
@@ -35,10 +35,10 @@ require (
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/strongo/analytics v0.2.5 // indirect
+	github.com/strongo/analytics v0.2.12 // indirect
 	github.com/strongo/decimal v0.1.2 // indirect
 	github.com/strongo/random v0.0.3 // indirect
-	github.com/strongo/slice v0.3.5 // indirect
+	github.com/strongo/slice v0.3.14 // indirect
 	github.com/strongo/validation v0.0.17 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/contrib/instrumentation/google.golang.org/grpc/otelgrpc v0.67.0 // indirect
@@ -59,4 +59,5 @@ require (
 	google.golang.org/genproto/googleapis/rpc v0.0.0-20261019180522-ce908d29299b // indirect
 	google.golang.org/grpc v1.85.0 // indirect
 	google.golang.org/protobuf v1.36.12 // indirect
+	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
