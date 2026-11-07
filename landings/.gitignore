@@ -6,6 +6,9 @@ dist/
 # dependencies
 node_modules/
 
+# local wrangler dev state
+.wrangler/
+
 # logs
 npm-debug.log*
 yarn-debug.log*

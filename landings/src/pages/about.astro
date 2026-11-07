@@ -1,12 +1,10 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CTASection from "../components/CTASection.astro";
+import { PAGE_META } from "../site-meta";
 ---
 
-<BaseLayout
-  title="About — GameBoard.live"
-  description="GameBoard.live is building the simplest way to run a live sports scoreboard from your phone."
->
+<BaseLayout title={PAGE_META.about.title} description={PAGE_META.about.description}>
   <section class="section">
     <div class="container prose">
       <p class="eyebrow">About</p>
@@ -30,8 +28,8 @@ import CTASection from "../components/CTASection.astro";
       </ul>
 
       <p>
-        We're in early access and building in the open. If that sounds like your
-        kind of team, we'd love to have you.
+        We're in early access. If that sounds like your kind of team, we'd love
+        to have you.
       </p>
     </div>
   </section>

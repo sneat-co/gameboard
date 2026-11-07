@@ -1,9 +1,10 @@
 // Post-deploy smoke test for the single gameboard.live origin. Asserts both
 // halves of the routing model render: the static Astro LANDING at reserved
-// public paths and the root-mounted Angular APP shell for application deep
-// links, plus the legacy `/app/*` -> stripped-path 301 redirect. A broken deploy
-// (blank page, 404, wrong half served, dead deploy, lost /app links) fails here
-// before users see it. See landings/public/_redirects (mirrors rsvp.express / requoter).
+// public paths and the root-mounted Angular APP shell for known application
+// routes, plus the legacy `/app/*` -> stripped-path 301 redirect. Unknown URLs
+// and missing assets must be real 404s (not the app shell). A broken deploy
+// (blank page, soft 404, wrong half served, dead deploy, lost /app links) fails
+// here before users see it. See landings/public/_redirects.
 //
 // Usage: node scripts/post-deploy-smoke.mjs [baseUrl]
 //   baseUrl defaults to https://gameboard.live
@@ -12,8 +13,8 @@ const base = (process.argv[2] || 'https://gameboard.live').replace(/\/$/, '');
 
 async function get(path, redirect = 'follow') {
   const res = await fetch(base + path, { redirect });
-  const body = res.status < 400 ? await res.text() : '';
-  return { url: res.url, status: res.status, body, res };
+  const buf = Buffer.from(await res.arrayBuffer());
+  return { url: res.url, status: res.status, body: buf.toString('utf8'), buf, res };
 }
 
 // The app's root selector (apps/gameboard-app/src/index.html) is the definitive
@@ -32,12 +33,60 @@ async function runChecks() {
   check(home.status === 200, `GET / → ${home.status}, want 200`);
   check(isLanding(home.body), 'GET / should render the landing (GameBoard.live home)');
 
-  // --- Root-mounted app (application deep links) ---
+  // --- Root-mounted app (known routes only) ---
   for (const path of ['/login', '/my', '/game-invites/rsvp/smoke-deeplink']) {
     const r = await get(path);
     check(r.status === 200, `GET ${path} → ${r.status}, want 200 (app shell)`);
     check(isAppShell(r.body), `GET ${path} should serve the <gameboard-root> app shell`);
+    check(
+      /name="robots"[^>]*content="noindex"|content="noindex"[^>]*name="robots"/.test(r.body),
+      `GET ${path} should send a noindex robots meta`,
+    );
   }
+
+  const organize = await get('/game-invites/new');
+  check(organize.status === 200, `GET /game-invites/new → ${organize.status}, want 200`);
+  check(isAppShell(organize.body), 'GET /game-invites/new should serve the app shell');
+  check(
+    !/content="noindex"/.test(organize.body),
+    'GET /game-invites/new should stay indexable (no noindex meta)',
+  );
+
+  const scoreboard = await get('/g/smoke-game');
+  check(scoreboard.status === 200, `GET /g/smoke-game → ${scoreboard.status}, want 200`);
+  check(isAppShell(scoreboard.body), 'GET /g/smoke-game should serve the app shell');
+  check(!/content="noindex"/.test(scoreboard.body), 'GET /g/smoke-game should stay indexable');
+
+  // --- Real 404s (not the Angular shell) ---
+  for (const path of ['/this-page-is-not-real', '/this-asset-is-not-real.png']) {
+    const missing = await get(path);
+    check(missing.status === 404, `GET ${path} → ${missing.status}, want 404`);
+    check(!isAppShell(missing.body), `GET ${path} should not serve the app shell`);
+  }
+
+  const llms = await get('/llms.txt');
+  check(llms.status === 200, `GET /llms.txt → ${llms.status}, want 200`);
+  check(
+    llms.body.includes('Phone-controlled sports scoreboards'),
+    'GET /llms.txt should be the plain-text product file',
+  );
+  check(!isAppShell(llms.body), 'GET /llms.txt should not be the app shell');
+
+  const og = await get('/og.png');
+  check(og.status === 200, `GET /og.png → ${og.status}, want 200`);
+  check(
+    og.buf.length >= 8 && og.buf[0] === 0x89 && og.buf[1] === 0x50,
+    'GET /og.png should be a PNG',
+  );
+
+  const sitemap = await get('/sitemap.xml', 'manual');
+  check(sitemap.status === 301, `GET /sitemap.xml → ${sitemap.status}, want 301`);
+  const sitemapLoc = sitemap.res.headers.get('location') || '';
+  const sitemapPath = sitemapLoc ? new URL(sitemapLoc, base).pathname : '';
+  check(
+    sitemapPath === '/sitemap-index.xml',
+    `GET /sitemap.xml 301 should target /sitemap-index.xml, got "${sitemapLoc}"`,
+  );
 
   // --- Legacy /app prefix ---
   // Final state: this worker 301-redirects /app/login -> /login (see

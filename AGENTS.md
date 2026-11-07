@@ -13,10 +13,11 @@ Monorepo for **GameBoard.live**. Three stacks, one repo:
 site and the `frontend/` Angular app on the whole `gameboard.live` zone**
 (root-mount pattern, like `requoter`/`rsvp-express`). The Worker is **assets-only** (no script):
 `landings/public/_redirects` rewrites `/` to the landing (`dist/landing.html`),
-any path with a file is served as that file, and every other path gets the
-root-mounted app shell (`dist/index.html`) via the SPA fallback. Legacy `/app/*`
-301s and the app-shell COOP/Referrer-Policy headers (`public/_headers`) live in
-`landings/public/`.
+any path with a file is served as that file, and known app routes are 200
+proxies to `dist/app-shell.html` or the noindex `dist/app-private.html`.
+Every other path is a real 404 (`dist/404.html`,
+`assets.not_found_handling = "404-page"`). Legacy `/app/*` 301s and the
+COOP/Referrer-Policy headers (`public/_headers`) live in `landings/public/`.
 
 Deployed by **`.github/workflows/deploy-landings.yml`** ("Deploy landing + app")
 on push to `main` (paths `landings/**`, `frontend/apps/gameboard-app/**`,
