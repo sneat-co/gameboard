@@ -464,9 +464,10 @@ export class OrganizeGamePageComponent {
   /** Navigate to /login (returning to /game-invites/new afterwards). Mirrors
    * new-game-page's goToLogin. */
   private goToLogin(reason: string): void {
+    const returnTo = '/game-invites/new';
     void this.router.navigate(['/login'], {
-      fragment: '/game-invites/new',
-      queryParams: { reason },
+      fragment: returnTo,
+      queryParams: { reason, returnTo },
     });
   }
 

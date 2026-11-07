@@ -451,9 +451,14 @@ export class NewGamePageComponent {
    * the login page: `reason` is the heading, `reasonDetail` an optional
    * sub-heading. */
   private goToLogin(reason: string, reasonDetail?: string): void {
+    const returnTo = '/new-game';
     void this.router.navigate(['/login'], {
-      fragment: '/new-game',
-      queryParams: { reason, ...(reasonDetail ? { reasonDetail } : {}) },
+      fragment: returnTo,
+      queryParams: {
+        reason,
+        ...(reasonDetail ? { reasonDetail } : {}),
+        returnTo,
+      },
     });
   }
 
