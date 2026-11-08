@@ -1,4 +1,6 @@
-# App shell headers. COOP `same-origin-allow-popups` lets Firebase
+# App shell headers. A 200 proxy in `_redirects` still receives these (the
+# landing home is itself a proxy to `/landing` and is served with them).
+# COOP `same-origin-allow-popups` lets Firebase
 # `signInWithPopup` postMessage its result back to the opener (MUST NOT be
 # `same-origin`); Referrer-Policy matches the old gameboard-app worker. The old
 # Worker set these on the app shell only (deep-link responses); with assets-only

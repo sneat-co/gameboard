@@ -3,11 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <title>gameboard-app</title>
-    <!-- Root-mounted on gameboard.live: the single `gameboard-live` worker
-         serves this SPA shell for application deep links (see
-         landings/public/_redirects). Legacy `/app/*` links 301-redirect to the
-         prefix-stripped path. -->
+    <!-- Root-mounted on gameboard.live. Known app routes 200-proxy to this
+         shell (app-shell.html, or app-private.html with a noindex meta).
+         Unknown URLs are a real 404. Legacy `/app/*` links 301 to the
+         prefix-stripped path. See landings/public/_redirects. -->
     <base href="/" />
+    <script>
+      // Direct hits on the shell filenames are not app routes. Proxied app
+      // URLs keep their own pathname, so this does not noindex /new-game or
+      // a public scoreboard. Private routes get the meta from app-private.html
+      // and from robots-policy.ts after navigation.
+      (function () {
+        var path = (location.pathname || "/").replace(/\/+$/, "") || "/";
+        if (path !== "/app-shell" && path !== "/app-private") return;
+        if (document.querySelector('meta[name="robots"]')) return;
+        var meta = document.createElement("meta");
+        meta.name = "robots";
+        meta.content = "noindex";
+        document.head.appendChild(meta);
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
   </head>

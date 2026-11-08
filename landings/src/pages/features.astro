@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import FeatureCard from "../components/FeatureCard.astro";
 import CTASection from "../components/CTASection.astro";
+import { PAGE_META } from "../site-meta";
 
 const features = [
   { icon: "📊", title: "Live scoreboard", description: "A clear, real-time score that updates the instant you tap. No refresh, no lag." },
@@ -15,10 +16,7 @@ const features = [
 ];
 ---
 
-<BaseLayout
-  title="Features — GameBoard.live"
-  description="Live scoreboard, big screen mode, mobile spectator view and a game clock — everything you need to run game day."
->
+<BaseLayout title={PAGE_META.features.title} description={PAGE_META.features.description}>
   <section class="section">
     <div class="container text-center section-head">
       <p class="eyebrow">Features</p>

@@ -1,0 +1,264 @@
+// Asserts the Astro marketing build (before assemble-app.mjs). Run after
+// `pnpm run build:landing`. Checks titles, descriptions, self-canonicals,
+// llms.txt, robots.txt, the sitemap alias, JSON-LD on the home page, and that
+// the social image is a real 1200×630 PNG.
+import { readFileSync, existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const dist = join(root, 'dist');
+const site = 'https://gameboard.live';
+
+const failures = [];
+const fail = (message) => failures.push(message);
+
+function read(path) {
+  if (!existsSync(path)) {
+    fail(`missing ${path}`);
+    return '';
+  }
+  return readFileSync(path, 'utf8');
+}
+
+function decode(value) {
+  return value
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
+function attr(tag, name) {
+  const quoted = tag.match(new RegExp(`\\s${name}\\s*=\\s*("([^"]*)"|'([^']*)')`, 'i'));
+  if (quoted) return decode(quoted[2] ?? quoted[3] ?? '');
+  const bare = tag.match(new RegExp(`\\s${name}\\s*=\\s*([^\\s>]+)`, 'i'));
+  return bare ? decode(bare[1]) : null;
+}
+
+function tags(html, name) {
+  return html.match(new RegExp(`<${name}\\b[^>]*>`, 'gi')) ?? [];
+}
+
+function metaContent(html, key, value) {
+  const found = [];
+  for (const tag of tags(html, 'meta')) {
+    if (attr(tag, key) === value) found.push(attr(tag, 'content'));
+  }
+  return found;
+}
+
+function pngSize(buf) {
+  const sig = '89504e470d0a1a0a';
+  if (buf.subarray(0, 8).toString('hex') !== sig) return null;
+  if (buf.subarray(12, 16).toString('ascii') !== 'IHDR') return null;
+  return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+}
+
+const pages = [
+  { file: 'index.html', path: '/', indexable: true, jsonLd: true },
+  { file: 'features.html', path: '/features', indexable: true },
+  { file: 'about.html', path: '/about', indexable: true },
+  { file: 'pricing.html', path: '/pricing', indexable: true },
+  { file: 'contact.html', path: '/contact', indexable: true },
+  { file: '404.html', path: '/404', indexable: false },
+];
+
+if (!existsSync(dist)) {
+  fail(`no ${dist} — run pnpm run build:landing first`);
+} else if (existsSync(join(dist, 'index.html')) && readFileSync(join(dist, 'index.html'), 'utf8').includes('<gameboard-root>')) {
+  fail('dist/index.html is the app shell. Run SEO checks on the Astro build, before assemble-app.mjs.');
+}
+
+const titles = new Map();
+const descriptions = new Map();
+
+for (const page of pages) {
+  const html = read(join(dist, page.file));
+  if (!html) continue;
+  const label = page.path;
+
+  const title = (html.match(/<title>([^<]*)<\/title>/i) ?? [])[1]?.trim() ?? '';
+  if (!title) fail(`${label} is missing a title`);
+  else if (titles.has(title)) fail(`${label} title duplicates ${titles.get(title)}: ${title}`);
+  else titles.set(title, label);
+
+  const description = metaContent(html, 'name', 'description');
+  if (description.length !== 1) fail(`${label} has ${description.length} meta descriptions`);
+  const text = description[0] ?? '';
+  const length = [...text].length;
+  if (length < 120 || length > 160) {
+    fail(`${label} description is ${length} chars (need 120–160): ${text}`);
+  }
+  if (text && descriptions.has(text)) {
+    fail(`${label} description duplicates ${descriptions.get(text)}`);
+  } else if (text) descriptions.set(text, label);
+
+  const canonicals = tags(html, 'link')
+    .filter((tag) => attr(tag, 'rel') === 'canonical')
+    .map((tag) => attr(tag, 'href'));
+  // Home matches sitemap trailingSlash: "never" (`https://gameboard.live`).
+  const expected = page.path === '/' ? site : new URL(page.path, site).href;
+  if (canonicals.length !== 1) fail(`${label} has ${canonicals.length} canonicals`);
+  else if (canonicals[0] !== expected) {
+    fail(`${label} canonical ${canonicals[0]} should be ${expected}`);
+  }
+
+  const image = metaContent(html, 'property', 'og:image');
+  if (image.length !== 1 || image[0] !== `${site}/og.png`) {
+    fail(`${label} og:image should be ${site}/og.png, got ${image.join(', ') || 'none'}`);
+  }
+  const imageAlt = metaContent(html, 'property', 'og:image:alt');
+  if (imageAlt.length !== 1 || !imageAlt[0]) fail(`${label} is missing og:image:alt`);
+
+  const robots = metaContent(html, 'name', 'robots');
+  if (page.indexable) {
+    if (robots.some((value) => /noindex/i.test(value ?? ''))) {
+      fail(`${label} is indexable but sends noindex`);
+    }
+  } else if (!robots.some((value) => /noindex/i.test(value ?? ''))) {
+    fail(`${label} should send noindex`);
+  }
+
+  const ld = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .map((match) => match[1]);
+  if (page.jsonLd) {
+    if (ld.length !== 1) fail(`${label} should have one JSON-LD script, found ${ld.length}`);
+    else {
+      let data;
+      try {
+        data = JSON.parse(ld[0]);
+      } catch (error) {
+        fail(`${label} JSON-LD is not valid JSON: ${error.message}`);
+      }
+      const types = (data?.['@graph'] ?? []).map((node) => node['@type']);
+      for (const type of ['Organization', 'WebSite', 'SoftwareApplication']) {
+        if (!types.includes(type)) fail(`${label} JSON-LD is missing ${type}`);
+      }
+      const org = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Organization');
+      if (org?.email !== 'hello@gameboard.live') fail(`${label} Organization email is missing`);
+      if (org?.url !== `${site}/`) fail(`${label} Organization url is missing`);
+    }
+  } else if (ld.length) {
+    fail(`${label} should not include JSON-LD`);
+  }
+}
+
+const ogPath = join(dist, 'og.png');
+if (!existsSync(ogPath)) fail('dist/og.png is missing');
+else {
+  const size = pngSize(readFileSync(ogPath));
+  if (!size) fail('dist/og.png is not a PNG');
+  else if (size.width !== 1200 || size.height !== 630) {
+    fail(`dist/og.png is ${size.width}x${size.height}, need 1200x630`);
+  }
+}
+
+const llms = read(join(dist, 'llms.txt'));
+if (llms) {
+  if (llms.includes('<gameboard-root>') || /<html/i.test(llms)) {
+    fail('llms.txt looks like HTML, not plain text');
+  }
+  const required = [
+    'Phone-controlled sports scoreboards',
+    `${site}/`,
+    `${site}/features`,
+    `${site}/pricing`,
+    `${site}/about`,
+    `${site}/contact`,
+    `${site}/new-game`,
+    `${site}/g/{gameID}`,
+    `${site}/chess`,
+    'hello@gameboard.live',
+    'placeholder',
+    'TBC',
+    '$0',
+  ];
+  for (const snippet of required) {
+    if (!llms.includes(snippet)) fail(`llms.txt is missing ${JSON.stringify(snippet)}`);
+  }
+  const banned = [
+    /open[\s-]?source/i,
+    /github\.com/i,
+    /\b\d{2,}%/,
+    /\b(million|thousand|customers)\b/i,
+  ];
+  for (const pattern of banned) {
+    if (pattern.test(llms)) fail(`llms.txt matches banned pattern ${pattern}`);
+  }
+}
+
+const robots = read(join(dist, 'robots.txt'));
+if (robots) {
+  const groups = [];
+  const sitemaps = [];
+  let current = null;
+  for (const raw of robots.split('\n')) {
+    const line = raw.split('#')[0].trim();
+    if (!line) continue;
+    const sep = line.indexOf(':');
+    if (sep < 0) {
+      fail(`robots.txt has a line without a colon: ${line}`);
+      continue;
+    }
+    const key = line.slice(0, sep).trim().toLowerCase();
+    const value = line.slice(sep + 1).trim();
+    if (key === 'user-agent') {
+      if (!current || current.rules.length) {
+        current = { agents: [], rules: [] };
+        groups.push(current);
+      }
+      current.agents.push(value.toLowerCase());
+    } else if (key === 'sitemap') sitemaps.push(value);
+    else if (!current) fail(`robots.txt rule before any user-agent: ${line}`);
+    else current.rules.push({ key, value });
+  }
+  if (!groups.some((group) => group.agents.includes('*'))) fail('robots.txt has no User-agent: *');
+  for (const agent of ['gptbot', 'claudebot', 'google-extended', 'ccbot', 'bytespider', 'amazonbot', 'anthropic-ai']) {
+    if (!groups.some((group) => group.agents.includes(agent))) {
+      fail(`robots.txt does not name ${agent}`);
+    }
+  }
+  for (const group of groups) {
+    const allows = group.rules.filter((rule) => rule.key === 'allow' && rule.value === '/');
+    const disallows = group.rules.filter((rule) => rule.key === 'disallow');
+    if (!allows.length) fail(`robots.txt group ${group.agents.join(', ')} does not Allow: /`);
+    if (disallows.length) fail(`robots.txt group ${group.agents.join(', ')} has Disallow`);
+  }
+  if (sitemaps.length !== 1 || sitemaps[0] !== `${site}/sitemap-index.xml`) {
+    fail(`robots.txt sitemap should be ${site}/sitemap-index.xml, got ${sitemaps.join(', ') || 'none'}`);
+  }
+}
+
+const sitemapIndex = read(join(dist, 'sitemap-index.xml'));
+if (sitemapIndex && !sitemapIndex.includes(`${site}/sitemap-0.xml`)) {
+  fail('sitemap-index.xml does not point at sitemap-0.xml');
+}
+const sitemap = read(join(dist, 'sitemap-0.xml'));
+if (sitemap) {
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  const expected = pages
+    .filter((page) => page.indexable)
+    .map((page) => (page.path === '/' ? site : new URL(page.path, site).href));
+  for (const url of expected) {
+    if (!locs.includes(url)) fail(`sitemap is missing ${url}`);
+  }
+  for (const url of locs) {
+    if (url.includes('/404')) fail(`sitemap includes ${url}`);
+    if (!expected.includes(url)) fail(`sitemap has an unexpected URL ${url}`);
+  }
+}
+
+const redirectFile = read(join(dist, '_redirects'));
+if (redirectFile && !/^\/sitemap\.xml\s+\/sitemap-index\.xml\s+301$/m.test(redirectFile)) {
+  fail('dist/_redirects does not 301 /sitemap.xml to /sitemap-index.xml');
+}
+if (!existsSync(join(dist, '404.html'))) fail('dist/404.html is missing');
+
+if (failures.length) {
+  console.error(`SEO check failed (${failures.length}):`);
+  for (const message of failures) console.error(`  ✗ ${message}`);
+  process.exit(1);
+}
+console.log('SEO check OK: titles, descriptions, canonicals, JSON-LD, llms.txt, robots.txt, sitemap, og.png.');

@@ -8,7 +8,20 @@ export default defineConfig({
   site: "https://gameboard.live",
   output: "static",
   outDir: "./dist",
-  integrations: [sitemap()],
+  // `features.html` is served at `/features` (200). `/features/` 307s there,
+  // which matches the self-canonical URLs in BaseLayout.
+  trailingSlash: "never",
+  build: {
+    format: "file",
+  },
+  integrations: [
+    sitemap({
+      filter: (page) => {
+        const path = new URL(page).pathname;
+        return path !== "/404" && path !== "/404/";
+      },
+    }),
+  ],
   vite: {
     server: { fs: { allow: [".."] } },
   },

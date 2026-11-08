@@ -1,0 +1,44 @@
+# GameBoard.live
+
+> Phone-controlled sports scoreboards for basketball clubs, schools and community games.
+
+GameBoard.live is a website and web app at https://gameboard.live/. One person runs the scoreboard from a phone, shows it on a TV or projector, and shares a link spectators open on their own phones. It is for basketball clubs, schools and community games.
+
+The product source is a private repository.
+
+## What the app does
+
+These behaviors are implemented in the product:
+
+- Create a game with team names and colours: https://gameboard.live/new-game
+  Saving the game to an account requires sign-in.
+- Public live scoreboard: https://gameboard.live/g/{gameID}
+  The big-screen layout is that same page with ?display=big.
+- Organizer console (sign-in required): https://gameboard.live/g/{gameID}/console
+  The console records score, period, game clock (start and stop), team fouls, timeouts and possession.
+- Game settings for schedule and venue (sign-in required): https://gameboard.live/g/{gameID}/settings
+- Public post-game recap: https://gameboard.live/g/{gameID}/recap
+  The recap shows the final score and a box score of points and assists. A minor without publish consent is shown by jersey number only.
+- Organize a basketball game: https://gameboard.live/game-invites/new
+  Parents respond on an invite link: https://gameboard.live/game-invites/rsvp/{token}
+  The roster console requires sign-in.
+- Chess, in the same app: https://gameboard.live/chess
+  Pass-and-play, play against the computer, and an over-the-board clock. Saved chess games stay in the browser.
+
+Season stats, brackets and full tournament tools are labelled Future on the marketing site. They are not working features.
+
+## Pages
+
+- [Home](https://gameboard.live/): product overview
+- [Features](https://gameboard.live/features): live scoreboard, big screen, spectator view, game clock, team names and colours
+- [Pricing](https://gameboard.live/pricing): the page lists a Free tier at $0. Club and Tournament prices are marked TBC. This file does not add prices beyond that page.
+- [About](https://gameboard.live/about): why the product exists
+- [Contact](https://gameboard.live/contact): email hello@gameboard.live
+
+## Forms
+
+The early-access form on the home page and the contact form do not submit anywhere. They are placeholders. Nothing is stored or emailed from those forms.
+
+## Accounts and indexing
+
+Sign-in (/login), the profile and games list (/my, /my/games), the organizer console, game settings, invite links, rosters and space pages are for the people using them. robots.txt does not block those URLs. The responses send noindex so they are not search results.

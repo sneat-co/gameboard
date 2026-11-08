@@ -130,3 +130,26 @@ jobs:
         run: npm i -g firebase-tools
       - name: Umbrella GameBoard E2E (UI → API → Auth/Firestore emulators → fold)
         run: firebase emulators:exec --only auth,firestore --project demo-gameboard 'cd frontend && pnpm exec nx e2e gameboard-app-e2e'
+
+  landings:
+    name: landing build + SEO
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pnpm
+        run: npm i -g pnpm
+      - name: Install landing deps
+        working-directory: landings
+        run: pnpm install --frozen-lockfile
+      - name: Routing and shell checks
+        working-directory: landings
+        run: pnpm test
+      - name: Build landing
+        working-directory: landings
+        run: pnpm run build:landing
+      - name: SEO assertions
+        working-directory: landings
+        run: pnpm seo

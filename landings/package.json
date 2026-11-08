@@ -11,6 +11,8 @@
     "build:app": "cd ../frontend && npx nx build gameboard-app --base-href=/",
     "preview": "astro preview",
     "astro": "astro",
+    "test": "node --test scripts/check-routing.test.mjs scripts/assemble-app.test.mjs",
+    "seo": "node scripts/seo-check.mjs",
     "smoke": "node scripts/post-deploy-smoke.mjs"
   },
   "dependencies": {

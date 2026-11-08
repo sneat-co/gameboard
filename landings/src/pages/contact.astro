@@ -1,11 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { PAGE_META } from "../site-meta";
 ---
 
-<BaseLayout
-  title="Contact — GameBoard.live"
-  description="Get in touch with the GameBoard.live team about early access, clubs and tournaments."
->
+<BaseLayout title={PAGE_META.contact.title} description={PAGE_META.contact.description}>
   <section class="section">
     <div class="container contact-grid">
       <div>

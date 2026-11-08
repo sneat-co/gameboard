@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink } from '@angular/router';
 import { IonApp } from '@ionic/angular/ion-app';
@@ -12,6 +12,7 @@ import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { BaseAppComponent } from '@sneat/app';
 import { AuthMenuItemComponent } from '@sneat/auth-ui';
 import { filter, map } from 'rxjs';
+import { applyRobotsMeta, robotsContentForPath } from './robots-policy';
 
 // Extends BaseAppComponent for the shared app lifecycle (redirect sign-in
 // completion, title strategy, analytics, current-space clearing). Hosts a side
@@ -91,4 +92,24 @@ export class App extends BaseAppComponent {
   protected readonly showRouteMenu = computed(() =>
     this.currentUrl().startsWith('/space/'),
   );
+
+  private readonly destroyRef = inject(DestroyRef);
+
+  constructor() {
+    super();
+    // location.pathname is the real request URL immediately. router.url can
+    // still be `/` before the first NavigationEnd, which would strip a
+    // server-rendered noindex meta on /login and other private shells.
+    const sub = this.appRouter.events
+      .pipe(
+        filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      )
+      .subscribe((event) => {
+        applyRobotsMeta(robotsContentForPath(event.urlAfterRedirects));
+      });
+    if (typeof location !== 'undefined') {
+      applyRobotsMeta(robotsContentForPath(location.pathname));
+    }
+    this.destroyRef.onDestroy(() => sub.unsubscribe());
+  }
 }
