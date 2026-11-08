@@ -216,9 +216,13 @@ export class GameInvitesListPageComponent {
   }
 
   protected signIn(): void {
+    const returnTo = '/game-invites';
     void this.router.navigate(['/login'], {
-      fragment: '/game-invites',
-      queryParams: { reason: 'Sign in to see your organized games.' },
+      fragment: returnTo,
+      queryParams: {
+        reason: 'Sign in to see your organized games.',
+        returnTo,
+      },
     });
   }
 

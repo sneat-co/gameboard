@@ -321,8 +321,11 @@ export class RsvpPageComponent {
       );
     });
 
-    // Exactly one automatic resume after the login return. Clear the flag
-    // before calling submit() so a retry/re-render cannot duplicate the RSVP.
+    // Exactly one automatic resume after the login return. Keep the
+    // `returnTo` query param and hash in sync with the auth-core 0.27 contract
+    // so a fresh sign-in can resume this specific RSVP page even when the login
+    // page reads either path. Clear the flag before calling submit() so a
+    // retry/re-render cannot duplicate the RSVP.
     effect(() => {
       if (
         this.doc() &&
@@ -370,9 +373,13 @@ export class RsvpPageComponent {
         note: this.note(),
       });
       this.resumeAfterSignIn.set(true);
+      const returnTo = `/game-invites/rsvp/${this.token()}`;
       void this.router.navigate(['/login'], {
-        fragment: `/game-invites/rsvp/${this.token()}`,
-        queryParams: { reason: 'Sign in to send this RSVP.' },
+        fragment: returnTo,
+        queryParams: {
+          reason: 'Sign in to send this RSVP.',
+          returnTo,
+        },
       });
       return;
     }
