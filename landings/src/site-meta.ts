@@ -2,10 +2,10 @@
 
 export const SITE = 'https://gameboard.live';
 
-export const HOME_TITLE = 'GameBoard.live — Live scoreboards for every game';
+export const HOME_TITLE = 'Online basketball scoreboard — GameBoard.live';
 
 export const HOME_DESCRIPTION =
-  'Run a live sports scoreboard from your phone, show it on a gym screen, and share the score with spectators at clubs, schools and community games.';
+  'An online basketball scoreboard you run from your phone, show on a gym screen, and share with spectators at clubs, schools and community games.';
 
 export const OG_IMAGE = '/og.png';
 
@@ -14,29 +14,29 @@ export const OG_IMAGE_ALT =
 
 export const PAGE_META = {
   features: {
-    title: 'Features — GameBoard.live',
+    title: 'Phone-controlled scoreboard features — GameBoard.live',
     description:
-      'Live score, game clock, team names and colours, a big-screen display, and a spectator link for basketball clubs, schools and community games.',
+      'A phone-controlled scoreboard: live score, game clock, team names and colours, a big-screen display, and a spectator link for basketball clubs and schools.',
   },
   about: {
-    title: 'About — GameBoard.live',
+    title: 'Basketball scoreboard for clubs — GameBoard.live',
     description:
-      'GameBoard.live is a phone-controlled scoreboard for clubs, schools and community games. Keep score courtside and share it on any screen.',
+      'GameBoard.live is a basketball scoreboard for clubs, schools and community games. Keep score from a phone and share it on any screen you already have.',
   },
   pricing: {
-    title: 'Pricing — GameBoard.live',
+    title: 'School basketball scoreboard pricing — GameBoard.live',
     description:
-      'GameBoard.live pricing for clubs, schools and tournaments. The Free tier is listed at $0, and Club and Tournament prices are marked TBC.',
+      'Compare plans for a basketball scoreboard for schools, clubs and tournaments. Free is listed at $0. Club and Tournament prices stay marked TBC.',
   },
   contact: {
-    title: 'Contact — GameBoard.live',
+    title: 'Contact the basketball scoreboard team — GameBoard.live',
     description:
-      'Contact GameBoard.live about phone-controlled scoreboards for basketball clubs, schools and community games, or email hello@gameboard.live.',
+      'Ask GameBoard.live about a phone-controlled scoreboard for a basketball club, school or community game, or email hello@gameboard.live for a reply.',
   },
   notFound: {
-    title: 'Page not found — GameBoard.live',
+    title: 'Basketball scoreboard page not found — GameBoard.live',
     description:
-      'This address is not a GameBoard.live page. Visit the home page for phone-controlled scoreboards for clubs, schools and community games.',
+      'This address is not a GameBoard.live page. Visit the home page for the online basketball scoreboard built for clubs, schools and community games.',
   },
 } as const;
 
@@ -80,7 +80,7 @@ export const homeJsonLd = {
       url: `${SITE}/`,
       image: `${SITE}/og.png`,
       description:
-        'Phone-controlled sports scoreboards for basketball clubs, schools and community games. Run the score from a phone, show it on a big screen, and share a live link.',
+        'An online basketball scoreboard for clubs, schools and community games. Run the score from a phone, show it on a big screen, and share a live link.',
       featureList,
       publisher: { '@id': `${SITE}/#organization` },
     },
