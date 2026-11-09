@@ -52,6 +52,12 @@
 /my/games/                      /my/games             301
 /my                             /app-private          200
 /my/                            /my                   301
+/sso                            /app-private          200
+/sso/                           /sso                  301
+/sso/callback                   /app-private          200
+/sso/callback/                  /sso/callback         301
+/sso/setup                      /app-private          200
+/sso/setup/                     /sso/setup            301
 /login                          /app-private          200
 /login/                         /login                301
 /sign-in-from-email-link        /app-private          200
@@ -61,6 +67,10 @@
 
 # --- App routes, dynamic ------------------------------------------------------
 /app/*                                                  /:splat                                                   301
+/spaces/:spaceID/settings/sso                            /app-private                                              200
+/spaces/:spaceID/settings/sso/                           /spaces/:spaceID/settings/sso                             301
+/space/:spaceType/:spaceID/settings/sso                 /app-private                                              200
+/space/:spaceType/:spaceID/settings/sso/                /space/:spaceType/:spaceID/settings/sso                   301
 /g/:gameID/recap                                        /app-shell                                                200
 /g/:gameID/recap/                                       /g/:gameID/recap                                          301
 /g/:gameID/console                                      /app-private                                              200

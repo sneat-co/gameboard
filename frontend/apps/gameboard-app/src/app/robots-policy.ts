@@ -20,6 +20,16 @@ const PUBLIC_PATTERNS: readonly RegExp[] = [
   /^\/chess\/play\/[^/]+$/,
 ];
 
+const AUTH_PATHS: readonly string[] = [
+  '/sso',
+  '/sso/callback',
+  '/sso/setup',
+  '/spaces/:spaceID/settings/sso',
+  '/space/:spaceType/:spaceID/settings/sso',
+  '/login',
+  '/sign-in-from-email-link',
+];
+
 export function normalizeAppPath(url: string): string {
   const withoutHash = url.split('#')[0] ?? '';
   const path = withoutHash.split('?')[0] || '/';
@@ -30,7 +40,17 @@ export function normalizeAppPath(url: string): string {
 /** `noindex` for private and unknown app URLs; null when the URL may be indexed. */
 export function robotsContentForPath(url: string): 'noindex' | null {
   const path = normalizeAppPath(url);
-  return PUBLIC_PATTERNS.some((pattern) => pattern.test(path)) ? null : 'noindex';
+  if (PUBLIC_PATTERNS.some((pattern) => pattern.test(path))) return null;
+
+  return AUTH_PATHS.some((authPath) => {
+    if (authPath.includes(':')) {
+      const pattern = new RegExp(`^${authPath.replace(/:[A-Za-z0-9_]+/g, '[^/]+')}$`);
+      return pattern.test(path);
+    }
+    return path === authPath || path === `${authPath}/`;
+  })
+    ? 'noindex'
+    : 'noindex';
 }
 
 export function applyRobotsMeta(content: 'noindex' | null): void {
