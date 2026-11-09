@@ -1,7 +1,8 @@
 // Asserts the Astro marketing build (before assemble-app.mjs). Run after
-// `pnpm run build:landing`. Checks titles, descriptions, self-canonicals,
-// llms.txt, robots.txt, the sitemap alias, JSON-LD on the home page, and that
-// the social image is a real 1200×630 PNG.
+// `pnpm run build:landing`. Checks unique titles (max 60 chars, home includes
+// "basketball scoreboard"), unique descriptions, matching og/twitter titles,
+// self-canonicals, llms.txt, robots.txt, the sitemap alias, JSON-LD on the
+// home page, and that the social image is a real 1200×630 PNG.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,12 +58,49 @@ function pngSize(buf) {
 }
 
 const pages = [
-  { file: 'index.html', path: '/', indexable: true, jsonLd: true },
-  { file: 'features.html', path: '/features', indexable: true },
-  { file: 'about.html', path: '/about', indexable: true },
-  { file: 'pricing.html', path: '/pricing', indexable: true },
-  { file: 'contact.html', path: '/contact', indexable: true },
-  { file: '404.html', path: '/404', indexable: false },
+  {
+    file: 'index.html',
+    path: '/',
+    indexable: true,
+    jsonLd: true,
+    titleIncludes: 'online basketball scoreboard',
+    descriptionIncludes: 'online basketball scoreboard',
+  },
+  {
+    file: 'features.html',
+    path: '/features',
+    indexable: true,
+    titleIncludes: 'phone-controlled scoreboard',
+    descriptionIncludes: 'phone-controlled scoreboard',
+  },
+  {
+    file: 'about.html',
+    path: '/about',
+    indexable: true,
+    titleIncludes: 'basketball scoreboard for clubs',
+    descriptionIncludes: 'basketball scoreboard for clubs',
+  },
+  {
+    file: 'pricing.html',
+    path: '/pricing',
+    indexable: true,
+    titleIncludes: 'basketball scoreboard',
+    descriptionIncludes: 'basketball scoreboard for schools',
+  },
+  {
+    file: 'contact.html',
+    path: '/contact',
+    indexable: true,
+    titleIncludes: 'basketball scoreboard',
+    descriptionIncludes: 'phone-controlled scoreboard',
+  },
+  {
+    file: '404.html',
+    path: '/404',
+    indexable: false,
+    titleIncludes: 'basketball scoreboard',
+    descriptionIncludes: 'online basketball scoreboard',
+  },
 ];
 
 if (!existsSync(dist)) {
@@ -83,6 +121,16 @@ for (const page of pages) {
   if (!title) fail(`${label} is missing a title`);
   else if (titles.has(title)) fail(`${label} title duplicates ${titles.get(title)}: ${title}`);
   else titles.set(title, label);
+  const titleLength = [...title].length;
+  if (title && titleLength > 60) {
+    fail(`${label} title is ${titleLength} chars (max 60): ${title}`);
+  }
+  if (page.titleIncludes && !title.toLowerCase().includes(page.titleIncludes)) {
+    fail(`${label} title should include ${JSON.stringify(page.titleIncludes)}: ${title}`);
+  }
+  if (page.path === '/' && !title.toLowerCase().includes('basketball scoreboard')) {
+    fail(`${label} title should include "basketball scoreboard": ${title}`);
+  }
 
   const description = metaContent(html, 'name', 'description');
   if (description.length !== 1) fail(`${label} has ${description.length} meta descriptions`);
@@ -94,6 +142,18 @@ for (const page of pages) {
   if (text && descriptions.has(text)) {
     fail(`${label} description duplicates ${descriptions.get(text)}`);
   } else if (text) descriptions.set(text, label);
+  if (page.descriptionIncludes && !text.toLowerCase().includes(page.descriptionIncludes)) {
+    fail(`${label} description should include ${JSON.stringify(page.descriptionIncludes)}`);
+  }
+
+  const ogTitle = metaContent(html, 'property', 'og:title');
+  if (ogTitle.length !== 1 || ogTitle[0] !== title) {
+    fail(`${label} og:title should match the title, got ${ogTitle.join(', ') || 'none'}`);
+  }
+  const twitterTitle = metaContent(html, 'name', 'twitter:title');
+  if (twitterTitle.length !== 1 || twitterTitle[0] !== title) {
+    fail(`${label} twitter:title should match the title, got ${twitterTitle.join(', ') || 'none'}`);
+  }
 
   const canonicals = tags(html, 'link')
     .filter((tag) => attr(tag, 'rel') === 'canonical')

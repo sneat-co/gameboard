@@ -26,6 +26,13 @@ const {
   jsonLd,
 } = Astro.props;
 
+const titleLength = [...title].length;
+if (titleLength > 60) {
+  throw new Error(
+    `title for ${Astro.url.pathname} is ${titleLength} characters; need 60 or fewer`,
+  );
+}
+
 const descriptionLength = [...description].length;
 if (descriptionLength < 120 || descriptionLength > 160) {
   throw new Error(
