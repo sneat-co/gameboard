@@ -6,8 +6,11 @@
  * other non-public app URLs: they carry `<meta name="robots" content="noindex">`.
  * robots.txt still allows those URLs.
  *
- * Auth paths are `@sneat/auth-ui` `authRoutes` (0.27.2): `login`,
- * `sign-in-from-email-link`. `frontend` CI re-reads the installed package.
+ * Auth paths are `@sneat/auth-ui` `authRoutes` (current package version):
+ * `login`, `sign-in-from-email-link`, and the SSO routes (`/sso`,
+ * `/sso/callback`, `/sso/setup`, `/spaces/:spaceID/settings/sso`,
+ * `/space/:spaceType/:spaceID/settings/sso`). `frontend` CI re-reads the
+ * installed package.
  */
 
 export const PUBLIC_SHELL = '/app-shell';
@@ -37,6 +40,12 @@ export const appShellRoutes = [
 
   { pattern: '/my/games', shell: 'private' },
   { pattern: '/my', shell: 'private' },
+
+  { pattern: '/sso', shell: 'private' },
+  { pattern: '/sso/callback', shell: 'private' },
+  { pattern: '/sso/setup', shell: 'private' },
+  { pattern: '/spaces/:spaceID/settings/sso', shell: 'private' },
+  { pattern: '/space/:spaceType/:spaceID/settings/sso', shell: 'private' },
 
   { pattern: '/login', shell: 'private' },
   { pattern: '/sign-in-from-email-link', shell: 'private' },
