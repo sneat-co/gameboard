@@ -6,8 +6,8 @@ ecosystem. It holds the **backend** (Go, dalgo→Firestore), the non-buildable
 **frozen contract** published by the public [`sneat-co/ext-gameboard`](https://github.com/sneat-co/ext-gameboard)
 repo.
 
-> The marketing/landing site lives separately in `sneat-co/gameboard-live` (Astro + Cloudflare) —
-> this repo is the app + extension, not the site.
+> The Astro marketing site lives in `landings/` and is deployed with the Angular app
+> on a single Cloudflare Worker.
 
 ## Layout (target)
 

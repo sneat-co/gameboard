@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const url = 'https://gameboard.live/about/tech-stack';
+const title = 'Basketball scoreboard tech stack — GameBoard.live';
+const description = 'See how GameBoard.live builds its phone-controlled basketball scoreboard with Astro, Angular, Go, DALgo, Firestore and the SpecScore specification format.';
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'AboutPage', name: title, description, url },
+    { '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://gameboard.live/' },
+      { '@type': 'ListItem', position: 2, name: 'About', item: 'https://gameboard.live/about' },
+      { '@type': 'ListItem', position: 3, name: 'Tech stack', item: url },
+    ] },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container prose" style="max-width: 680px;">
+      <nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/about">About</a> / Tech stack</nav>
+      <h1>How GameBoard.live is built</h1>
+      <p>A tech stack is the languages, libraries, and services used to build a website and product. GameBoard.live turns a phone into a basketball scoreboard controller and a shared screen into the live board.</p>
+      <h2>This website</h2>
+      <p>The public pages use Astro. They are bundled with the Angular app and served from one Cloudflare Worker, so a club can learn about the scoreboard at the same address where it runs a game.</p>
+      <h2>The product</h2>
+      <p>The scoring interface is an Angular and Ionic app. Its Go backend stores game data through DALgo's Firestore adapter. That connection lets the phone controller, big-screen display and spectator link work with the same game record.</p>
+      <h2>Our tools used here</h2>
+      <p><a href="https://dalgo.io/">DALgo</a> is the data access layer in the Go backend. The repository uses <a href="https://specscore.md/">SpecScore</a> for product specifications, keeping the behavior of a game open to review alongside implementation.</p>
+      <h2>Related projects</h2>
+      <p>GameBoard.live is part of the <a href="https://sneat.co/about/tech-stack/">Sneat Co. ecosystem</a>. <a href="https://togethered.app/en/about/tech-stack/">ToGethered</a> helps people arrange the recurring games that need a board.</p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  h1 { font-size: clamp(2rem, 6vw, 3rem); }
+  h2 { margin-top: var(--space-4); }
+</style>

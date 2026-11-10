@@ -58,7 +58,7 @@ test('real-stack: targeted RSVP stays private, resumes once after auth, and hand
   // removing Ann's token from the aggregate only. Its old opaque mapping stays
   // intact, exactly like an already-held parent URL during the cutover.
   const firestoreHost =
-    process.env['FIRESTORE_EMULATOR_HOST'] || '127.0.0.1:8377';
+    process.env['FIRESTORE_EMULATOR_HOST'] || '127.0.0.1:8080';
   const firestoreURL = `http://${firestoreHost}/v1/projects/demo-gameboard/databases/(default)/documents/ext/gameboard/gameInvites/${invite.gameId}`;
   const storedResponse = await request.get(firestoreURL);
   expect(storedResponse.status(), await storedResponse.text()).toBe(200);
@@ -117,6 +117,14 @@ test('real-stack: targeted RSVP stays private, resumes once after auth, and hand
     `parent-${Date.now()}@example.test`,
     process.env['FIREBASE_AUTH_EMULATOR_HOST'] || '127.0.0.1:9099',
   );
+  // The login page now waits for a matching Sneat user record before it
+  // returns to the RSVP. Give this Auth-emulator identity its record in the
+  // Firestore emulator, as a real completed account would have.
+  const userRecord = await request.patch(
+    `http://${firestoreHost}/v1/projects/demo-sneat-app/databases/(default)/documents/users/${parent.uid}`,
+    { data: { fields: { title: { stringValue: "Ann's mom" } } } },
+  );
+  expect(userRecord.status(), await userRecord.text()).toBe(200);
 
   // Distinct Auth-emulator identities prove the server—not the event source—
   // controls scoring: parent is forbidden, creating coach is allowed.
@@ -183,12 +191,12 @@ test('real-stack: targeted RSVP stays private, resumes once after auth, and hand
   expect(saved).toContain(ann.playerId);
   expect(saved).toContain('School pickup first');
 
-  // Seed an actual Auth-emulator account, then take the established return.
-  // Reloading the real `/login#<return-path>` page exercises the established
-  // auth callback/fragment return, rather than manually navigating the RSVP
-  // route after localStorage injection.
-  await injectFirebaseAuth(page, parent);
-  await page.reload();
+  // Sign in through the real form so the login page sees a fresh sign-in and
+  // follows its return path after the user record is ready. Injecting an
+  // already-authenticated session here would correctly keep the user on login.
+  await page.getByRole('textbox', { name: 'Email' }).fill(parent.email);
+  await page.getByRole('textbox', { name: 'Password' }).fill('test1234');
+  await page.getByRole('button', { name: 'Sign in with password' }).click();
   await expect(page.getByTestId('confirmation')).toBeVisible({
     timeout: 20_000,
   });
