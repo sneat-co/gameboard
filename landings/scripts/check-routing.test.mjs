@@ -90,6 +90,7 @@ test('unknown URLs are not rewritten to a shell', () => {
     '/this-is-not-a-page',
     '/llms.txt',
     '/features',
+    '/about/tech-stack',
     '/og.png',
     '/g/sample/unknown',
     '/chess/unknown',

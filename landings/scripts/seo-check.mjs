@@ -81,6 +81,14 @@ const pages = [
     descriptionIncludes: 'basketball scoreboard for clubs',
   },
   {
+    file: 'about/tech-stack.html',
+    path: '/about/tech-stack',
+    indexable: true,
+    jsonLd: true,
+    titleIncludes: 'basketball scoreboard tech stack',
+    descriptionIncludes: 'basketball scoreboard',
+  },
+  {
     file: 'pricing.html',
     path: '/pricing',
     indexable: true,
@@ -193,12 +201,14 @@ for (const page of pages) {
         fail(`${label} JSON-LD is not valid JSON: ${error.message}`);
       }
       const types = (data?.['@graph'] ?? []).map((node) => node['@type']);
-      for (const type of ['Organization', 'WebSite', 'SoftwareApplication']) {
+      for (const type of page.path === '/' ? ['Organization', 'WebSite', 'SoftwareApplication'] : ['AboutPage', 'BreadcrumbList']) {
         if (!types.includes(type)) fail(`${label} JSON-LD is missing ${type}`);
       }
-      const org = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Organization');
-      if (org?.email !== 'hello@gameboard.live') fail(`${label} Organization email is missing`);
-      if (org?.url !== `${site}/`) fail(`${label} Organization url is missing`);
+      if (page.path === '/') {
+        const org = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Organization');
+        if (org?.email !== 'hello@gameboard.live') fail(`${label} Organization email is missing`);
+        if (org?.url !== `${site}/`) fail(`${label} Organization url is missing`);
+      }
     }
   } else if (ld.length) {
     fail(`${label} should not include JSON-LD`);
