@@ -1,0 +1,54 @@
+---
+import GuideLayout from "../layouts/GuideLayout.astro";
+import { PAGE_META } from "../site-meta";
+---
+
+<GuideLayout
+  title={PAGE_META.guides.title}
+  description={PAGE_META.guides.description}
+  heading="Basketball scoreboard guides"
+  breadcrumbs={[{ name: "Guides" }]}
+  kind="hub"
+>
+  <p>
+    A live scoreboard is a score display that updates for everyone watching the
+    moment the scorekeeper records a point. <a href="/">GameBoard.live</a> is an
+    online basketball scoreboard: one person keeps score from a phone, a TV or
+    projector shows the board, and spectators follow the same score on their own
+    phones. The <a href="/features">features page</a> lists what the scoreboard
+    does today.
+  </p>
+
+  <h2>How a game runs on GameBoard.live</h2>
+  <ol>
+    <li>
+      <a href="/new-game">Create a game</a> with team names and colours. Saving
+      the game to an account requires sign-in.
+    </li>
+    <li>
+      Keep score from the organizer console on your phone. It records the score,
+      period, game clock (start and stop), team fouls, timeouts and possession.
+    </li>
+    <li>
+      Open the game's scoreboard on the gym TV or projector. The big-screen
+      layout is the same page as the public scoreboard, sized to be read from the
+      stands.
+    </li>
+    <li>
+      Share the game link so parents and spectators can follow the live score
+      from their own phones.
+    </li>
+    <li>
+      After the final whistle, the public recap shows the final score and a box
+      score of points and assists.
+    </li>
+  </ol>
+
+  <h2>Who these guides are for</h2>
+  <p>
+    Scorekeepers, coaches and organisers at <a href="/about">basketball clubs</a>,
+    schools and community games who want a scoreboard without buying dedicated
+    hardware. Plans are on the <a href="/pricing">pricing page</a>, and questions
+    go to <a href="/contact">the GameBoard.live team</a>.
+  </p>
+</GuideLayout>

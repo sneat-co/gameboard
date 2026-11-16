@@ -1,9 +1,10 @@
 // Asserts the Astro marketing build (before assemble-app.mjs). Run after
 // `pnpm run build:landing`. Checks unique titles (max 60 chars, home includes
 // "basketball scoreboard"), unique descriptions, matching og/twitter titles,
-// self-canonicals, llms.txt, robots.txt, the sitemap alias, JSON-LD on the
+// self-canonicals, one <h1> per page, every built page listed, /guides in
+// the sitemap, llms.txt, robots.txt, the sitemap alias, JSON-LD on the
 // home page, and that the social image is a real 1200×630 PNG.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -62,7 +63,7 @@ const pages = [
     file: 'index.html',
     path: '/',
     indexable: true,
-    jsonLd: true,
+    jsonLd: ['Organization', 'WebSite', 'SoftwareApplication'],
     titleIncludes: 'online basketball scoreboard',
     descriptionIncludes: 'online basketball scoreboard',
   },
@@ -84,7 +85,7 @@ const pages = [
     file: 'about/tech-stack.html',
     path: '/about/tech-stack',
     indexable: true,
-    jsonLd: true,
+    jsonLd: ['AboutPage', 'BreadcrumbList'],
     titleIncludes: 'basketball scoreboard tech stack',
     descriptionIncludes: 'basketball scoreboard',
   },
@@ -103,6 +104,14 @@ const pages = [
     descriptionIncludes: 'phone-controlled scoreboard',
   },
   {
+    file: 'guides.html',
+    path: '/guides',
+    indexable: true,
+    jsonLd: ['CollectionPage', 'BreadcrumbList'],
+    titleIncludes: 'basketball scoreboard',
+    descriptionIncludes: 'basketball scoreboard',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,
@@ -115,6 +124,21 @@ if (!existsSync(dist)) {
   fail(`no ${dist} — run pnpm run build:landing first`);
 } else if (existsSync(join(dist, 'index.html')) && readFileSync(join(dist, 'index.html'), 'utf8').includes('<gameboard-root>')) {
   fail('dist/index.html is the app shell. Run SEO checks on the Astro build, before assemble-app.mjs.');
+}
+
+// Every page in the Astro build must be listed above, so a new guide cannot
+// ship without its title, description, canonical, h1 and sitemap checks.
+function htmlFiles(dir, prefix = '') {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const rel = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) return entry.name === '_astro' ? [] : htmlFiles(join(dir, entry.name), rel);
+    return entry.name.endsWith('.html') ? [rel] : [];
+  });
+}
+const listed = new Set(pages.map((page) => page.file));
+for (const file of htmlFiles(dist)) {
+  if (!listed.has(file)) fail(`dist/${file} is not listed in scripts/seo-check.mjs pages`);
 }
 
 const titles = new Map();
@@ -189,6 +213,9 @@ for (const page of pages) {
     fail(`${label} should send noindex`);
   }
 
+  const h1s = html.match(/<h1\b/gi) ?? [];
+  if (h1s.length !== 1) fail(`${label} should have exactly one <h1>, found ${h1s.length}`);
+
   const ld = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1]);
   if (page.jsonLd) {
@@ -201,7 +228,7 @@ for (const page of pages) {
         fail(`${label} JSON-LD is not valid JSON: ${error.message}`);
       }
       const types = (data?.['@graph'] ?? []).map((node) => node['@type']);
-      for (const type of page.path === '/' ? ['Organization', 'WebSite', 'SoftwareApplication'] : ['AboutPage', 'BreadcrumbList']) {
+      for (const type of page.jsonLd) {
         if (!types.includes(type)) fail(`${label} JSON-LD is missing ${type}`);
       }
       if (page.path === '/') {
@@ -237,6 +264,7 @@ if (llms) {
     `${site}/pricing`,
     `${site}/about`,
     `${site}/contact`,
+    `${site}/guides`,
     `${site}/new-game`,
     `${site}/g/{gameID}`,
     `${site}/chess`,
@@ -319,6 +347,8 @@ if (sitemap) {
     if (!expected.includes(url)) fail(`sitemap has an unexpected URL ${url}`);
   }
 }
+
+if (sitemap && !sitemap.includes(`<loc>${site}/guides</loc>`)) fail('sitemap is missing /guides');
 
 const redirectFile = read(join(dist, '_redirects'));
 if (redirectFile && !/^\/sitemap\.xml\s+\/sitemap-index\.xml\s+301$/m.test(redirectFile)) {

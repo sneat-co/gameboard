@@ -32,10 +32,12 @@ static site and deployed to GitHub Pages on the custom domain
 │   │   ├── FeatureCard.astro
 │   │   └── CTASection.astro
 │   ├── layouts/
-│   │   └── BaseLayout.astro # SEO, OpenGraph, Twitter meta + header/footer
+│   │   ├── BaseLayout.astro # SEO, OpenGraph, Twitter meta + header/footer
+│   │   └── GuideLayout.astro # /guides hub + guide articles: breadcrumbs, BreadcrumbList + CollectionPage/Article JSON-LD
 │   ├── pages/              # One file per route
 │   │   ├── index.astro     # Landing page
 │   │   ├── features.astro
+│   │   ├── guides.astro    # /guides hub (add articles under pages/guides/ and list them in scripts/seo-check.mjs)
 │   │   ├── pricing.astro
 │   │   ├── about.astro
 │   │   └── contact.astro

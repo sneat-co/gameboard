@@ -33,6 +33,11 @@ export const PAGE_META = {
     description:
       'Ask GameBoard.live about a phone-controlled scoreboard for a basketball club, school or community game, or email hello@gameboard.live for a reply.',
   },
+  guides: {
+    title: 'Basketball scoreboard guides — GameBoard.live',
+    description:
+      'Guides to running a basketball scoreboard with GameBoard.live: keep score from a phone, show the live board on a gym screen, and share it with spectators.',
+  },
   notFound: {
     title: 'Basketball scoreboard page not found — GameBoard.live',
     description:
