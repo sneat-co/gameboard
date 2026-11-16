@@ -11,7 +11,7 @@ require (
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/sneat-ext-contracts/calendarius v0.28.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
-	github.com/sneat-co/sneat-go-core v0.79.1
+	github.com/sneat-co/sneat-go-core v0.79.2
 	github.com/strongo/logus v0.4.8
 	github.com/strongo/strongoapp v0.31.72
 	google.golang.org/api v0.310.0
