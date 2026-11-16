@@ -1,0 +1,131 @@
+---
+/**
+ * Layout for the /guides hub and guide articles.
+ *
+ * Renders visible breadcrumbs (Home › Guides › Article) and one JSON-LD
+ * script with a BreadcrumbList plus either a CollectionPage (the hub) or an
+ * Article (a guide). Only pass facts that are true: `datePublished` and
+ * `dateModified` are the dates the page itself was published and changed.
+ * Canonical, OG and Twitter tags come from BaseLayout and reuse /og.png.
+ */
+import BaseLayout from "./BaseLayout.astro";
+import { SITE } from "../site-meta";
+
+export interface Crumb {
+  name: string;
+  /** Site path, e.g. "/guides". Omit on the current page. */
+  href?: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  /** Visible <h1> and the JSON-LD name / headline. */
+  heading: string;
+  /** Trail after Home; the last entry is the current page. */
+  breadcrumbs: Crumb[];
+  kind: "hub" | "article";
+  /** ISO date (YYYY-MM-DD). Required for articles. */
+  datePublished?: string;
+  /** ISO date (YYYY-MM-DD). Defaults to datePublished. */
+  dateModified?: string;
+}
+
+const { title, description, heading, breadcrumbs, kind, datePublished, dateModified } = Astro.props;
+
+if (kind === "article" && !datePublished) {
+  throw new Error(`${Astro.url.pathname}: a guide article needs datePublished`);
+}
+
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
+const url = new URL(path, SITE).href;
+const trail: Crumb[] = [{ name: "Home", href: "/" }, ...breadcrumbs];
+
+const breadcrumbList = {
+  "@type": "BreadcrumbList",
+  itemListElement: trail.map((crumb, i) => ({
+    "@type": "ListItem",
+    position: i + 1,
+    name: crumb.name,
+    item: i === trail.length - 1 ? url : crumb.href === "/" ? `${SITE}/` : new URL(crumb.href ?? path, SITE).href,
+  })),
+};
+
+const page =
+  kind === "hub"
+    ? {
+        "@type": "CollectionPage",
+        "@id": `${url}#webpage`,
+        name: heading,
+        description,
+        url,
+        isPartOf: { "@id": `${SITE}/#website` },
+        publisher: { "@id": `${SITE}/#organization` },
+      }
+    : {
+        "@type": "Article",
+        "@id": `${url}#article`,
+        headline: heading,
+        description,
+        url,
+        mainEntityOfPage: url,
+        image: `${SITE}/og.png`,
+        datePublished,
+        dateModified: dateModified ?? datePublished,
+        author: { "@id": `${SITE}/#organization` },
+        publisher: { "@id": `${SITE}/#organization` },
+        isPartOf: { "@id": `${SITE}/guides#webpage` },
+      };
+
+const jsonLd = { "@context": "https://schema.org", "@graph": [page, breadcrumbList] };
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd} ogType={kind === "article" ? "article" : "website"}>
+  <section class="section">
+    <div class="container prose guide">
+      <nav aria-label="Breadcrumb" class="breadcrumbs">
+        <ol>
+          {
+            trail.map((crumb, i) =>
+              i === trail.length - 1 ? (
+                <li aria-current="page">{crumb.name}</li>
+              ) : (
+                <li>
+                  <a href={crumb.href}>{crumb.name}</a>
+                </li>
+              ),
+            )
+          }
+        </ol>
+      </nav>
+      <h1>{heading}</h1>
+      <slot />
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .guide {
+    max-width: 680px;
+  }
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+  .breadcrumbs li + li::before {
+    content: "›";
+    margin-right: 0.4rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  .guide :global(h2) {
+    margin-top: var(--space-4);
+  }
+</style>
