@@ -1,0 +1,98 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+import { PAGE_META } from "../../site-meta";
+---
+
+<GuideLayout
+  title={PAGE_META.phoneControlledScoreboard.title}
+  description={PAGE_META.phoneControlledScoreboard.description}
+  heading="How to control a basketball scoreboard from your phone"
+  breadcrumbs={[{ name: "Guides", href: "/guides" }, { name: "Phone-controlled scoreboard" }]}
+  kind="article"
+  datePublished="2026-11-17"
+>
+  <p>
+    A phone-controlled scoreboard is a basketball scoreboard that one person
+    updates by tapping buttons on a phone. The <strong>scoreboard controller</strong> is
+    the page on that phone where the scorekeeper records points, fouls and the
+    clock. The <strong>venue display</strong> is the same scoreboard shown on a
+    television (TV), projector or laptop in the gym. The <strong>spectator link</strong>
+    is the web address parents and fans open to follow the score on their own
+    phones. On <a href="/">GameBoard.live</a> all three show the same live board;
+    the <a href="/features">features page</a> lists what it does and the
+    <a href="/pricing">pricing page</a> lists the plans.
+  </p>
+
+  <h2>1. Set up the game</h2>
+  <p>
+    Start from <a href="/game-invites/new">Organize a team game</a>. Choose
+    basketball, enter your team, the opponent, date, time and place, and add
+    players with their jersey numbers. You can fill in the form before signing in;
+    creating the game requires a GameBoard.live account. Share the invite link
+    with parents so they can answer on the RSVP page. The
+    <a href="/basketball-scoreboard">basketball scoreboard setup page</a> covers
+    what a club or school needs on game day.
+  </p>
+
+  <h2>2. Open the scoreboard controller on your phone</h2>
+  <p>
+    Sign in on the phone you will keep score with, open the game's roster page and
+    tap <em>Open live scoring console</em>. The console shows the live scoreboard
+    at the top, exactly as spectators see it, with two groups of buttons below:
+  </p>
+  <ul>
+    <li><strong>Timekeeper</strong>: Go live, the period, start and stop the game clock, possession, timeouts, and Final.</li>
+    <li><strong>Scorekeeper</strong>: free throws, two- and three-point baskets, team fouls and substitutions.</li>
+  </ul>
+  <p>
+    Tap <em>Go live</em> before tip-off. Each tap is saved on the GameBoard.live
+    server, and the board on the phone updates straight after.
+  </p>
+
+  <h2>3. Show the board on a gym TV, projector or laptop</h2>
+  <p>
+    The console's address ends in <code>/console</code>, for example
+    <code>gameboard.live/g/your-game-id/console</code>. On the computer or smart TV
+    browser connected to the gym screen, open the same address without
+    <code>/console</code> and add <code>?display=big</code>:
+    <code>gameboard.live/g/your-game-id?display=big</code>. That is the big-screen
+    layout: a dark version of the scoreboard sized to be read from the stands. The venue display does not need
+    to be signed in.
+  </p>
+
+  <h2>4. Share the spectator link</h2>
+  <p>
+    The spectator link is the game's address without anything after the game
+    ID: <code>gameboard.live/g/your-game-id</code>. Text it to parents or post it
+    in the team chat. Anyone with the link can open it without an account, and the
+    page refreshes every two seconds, so the score follows the scorekeeper's taps.
+  </p>
+
+  <h2>5. If the phone or the Wi-Fi drops</h2>
+  <p>
+    The score lives on the GameBoard.live server, not on the scorekeeper's phone,
+    so a dropped connection does not lose the game. While a screen is offline it
+    keeps showing the last score it received, and it catches up on its next
+    refresh once the connection is back. That applies to the venue display and the
+    spectator link, whether they are on Wi-Fi (the gym's wireless network) or mobile data.
+  </p>
+  <ul>
+    <li>
+      A tap made while the scorekeeper's phone is offline is not saved. After
+      reconnecting, compare the board with the game and tap again for any missing
+      points or fouls.
+    </li>
+    <li>
+      If the phone dies, sign in with the same account on another phone and open
+      the console again from the roster page. The game continues from the saved score.
+    </li>
+  </ul>
+
+  <h2>6. After the final whistle</h2>
+  <p>
+    Tap <em>Final</em> to end the game. The public recap at
+    <code>gameboard.live/g/your-game-id/recap</code> shows the final score and a
+    box score of points and assists. A minor without publishing consent appears
+    by jersey number only.
+  </p>
+</GuideLayout>
