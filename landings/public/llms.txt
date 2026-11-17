@@ -15,10 +15,10 @@ These behaviors are implemented in the product:
 - Public live scoreboard: https://gameboard.live/g/{gameID}
   The big-screen layout is that same page with ?display=big.
 - Organizer console (sign-in required): https://gameboard.live/g/{gameID}/console
-  The console records score, period, game clock (start and stop), team fouls, timeouts and possession.
+  The console records the score and key game events, and marks the game live and final.
 - Game settings for schedule and venue (sign-in required): https://gameboard.live/g/{gameID}/settings
 - Public post-game recap: https://gameboard.live/g/{gameID}/recap
-  The recap shows the final score and a box score of points and assists. A minor without publish consent is shown by jersey number only.
+  The recap shows the final score.
 - Organize a basketball game: https://gameboard.live/game-invites/new
   Parents respond on an invite link: https://gameboard.live/game-invites/rsvp/{token}
   The roster console requires sign-in.
@@ -30,7 +30,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 ## Pages
 
 - [Home](https://gameboard.live/): product overview
-- [Features](https://gameboard.live/features): live scoreboard, big screen, spectator view, game clock, team names and colours
+- [Features](https://gameboard.live/features): live scoreboard, big screen and spectator view
 - [Pricing](https://gameboard.live/pricing): the page lists a Free tier at $0. Club and Tournament prices are marked TBC. This file does not add prices beyond that page.
 - [About](https://gameboard.live/about): why the product exists
 - [Guides](https://gameboard.live/guides): basketball scoreboard guides and how a game runs on GameBoard.live

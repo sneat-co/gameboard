@@ -48,8 +48,8 @@ export const PAGE_META = {
 const featureList = [
   'Live scoreboard controlled from a phone',
   'Big-screen display for a TV or projector',
-  'Game clock, period, team fouls and timeouts',
-  'Team names and colours',
+  'Score and key game events recorded from a phone',
+  'Team names when creating a game',
   'Shareable spectator link',
   'Public post-game recap',
   'Organizer console (sign-in required)',
