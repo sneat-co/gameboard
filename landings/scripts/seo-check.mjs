@@ -104,6 +104,13 @@ const pages = [
     descriptionIncludes: 'phone-controlled scoreboard',
   },
   {
+    file: 'basketball-scoreboard.html',
+    path: '/basketball-scoreboard',
+    indexable: true,
+    titleIncludes: 'online basketball scoreboard',
+    descriptionIncludes: 'online basketball scoreboard',
+  },
+  {
     file: 'guides.html',
     path: '/guides',
     indexable: true,
@@ -265,6 +272,7 @@ if (llms) {
     `${site}/about`,
     `${site}/contact`,
     `${site}/guides`,
+    `${site}/basketball-scoreboard`,
     `${site}/new-game`,
     `${site}/g/{gameID}`,
     `${site}/chess`,
