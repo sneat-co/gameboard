@@ -15,10 +15,10 @@ These behaviors are implemented in the product:
 - Public live scoreboard: https://gameboard.live/g/{gameID}
   The big-screen layout is that same page with ?display=big.
 - Organizer console (sign-in required): https://gameboard.live/g/{gameID}/console
-  The console records score, period, game clock (start and stop), team fouls, timeouts and possession.
+  The console has fixed buttons: Go live, Period 1, Start clock, Stop clock, Possession away, Timeout home, Final, Home FT, Home +2, Home +3, Away +2, Away foul, Sub home, and one sample button that credits a home basket to a demo player. There are no buttons for later periods, away timeouts, home fouls or home possession, and the clock cannot be set to a chosen time.
 - Game settings for schedule and venue (sign-in required): https://gameboard.live/g/{gameID}/settings
 - Public post-game recap: https://gameboard.live/g/{gameID}/recap
-  The recap shows the final score and a box score of points and assists. A minor without publish consent is shown by jersey number only.
+  The recap shows the final score and the game status. Points and assists are not credited to your own roster's players, so there is no per-player box score for a real game.
 - Organize a basketball game: https://gameboard.live/game-invites/new
   Parents respond on an invite link: https://gameboard.live/game-invites/rsvp/{token}
   The roster console requires sign-in.
