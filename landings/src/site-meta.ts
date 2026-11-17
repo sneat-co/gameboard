@@ -49,7 +49,7 @@ const featureList = [
   'Live scoreboard controlled from a phone',
   'Big-screen display for a TV or projector',
   'Score and key game events recorded from a phone',
-  'Team names and colours when creating a game',
+  'Team names when creating a game',
   'Shareable spectator link',
   'Public post-game recap',
   'Organizer console (sign-in required)',
