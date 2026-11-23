@@ -112,6 +112,14 @@ const pages = [
     descriptionIncludes: 'basketball scoreboard',
   },
   {
+    file: 'guides/how-to-keep-score-basketball.html',
+    path: '/guides/how-to-keep-score-basketball',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'how to keep score in basketball',
+    descriptionIncludes: 'how to keep score in basketball',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,

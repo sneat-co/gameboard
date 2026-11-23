@@ -81,6 +81,11 @@ const features = [
       <div class="grid grid-4">
         {useCases.map((u) => <FeatureCard icon={u.icon} title={u.title} description={u.text} />)}
       </div>
+      <p class="inbound">
+        Volunteer scorekeepers can follow
+        <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>
+        before tip-off.
+      </p>
     </div>
   </section>
 
@@ -186,6 +191,12 @@ const features = [
   }
   .step h3 {
     font-size: 1.1rem;
+  }
+
+  .inbound {
+    max-width: 48ch;
+    margin: var(--space-3) auto 0;
+    text-align: center;
   }
 
   .form-wrap {

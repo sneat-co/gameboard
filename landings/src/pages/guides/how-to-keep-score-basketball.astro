@@ -1,0 +1,243 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "How to keep score in basketball — GameBoard.live";
+const description =
+  "How to keep score in basketball as a volunteer: record free throws and field goals, check the score at breaks, and use the GameBoard.live console.";
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/downloads";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="How to keep score in basketball: a volunteer scorekeeper walkthrough"
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "How to keep score in basketball" },
+  ]}
+  kind="article"
+  datePublished="2026-11-23"
+>
+  <p>
+    A scorekeeper, called the official scorer at a FIBA (International Basketball
+    Federation) game, is the table official who records the points and keeps the
+    official score sheet. A score sheet — FIBA writes this as <em>scoresheet</em> —
+    is the official written record of the score and of the events the scorer must
+    enter. A field goal is a basket scored from open play, worth 2 or 3 points
+    depending on where the shot was released. A free throw is an unopposed shot
+    from the free-throw line, worth 1 point if it goes in. A
+    <a href="/">live scoreboard</a> is a score display that updates for everyone
+    watching the moment the scorekeeper records a point. This walkthrough follows
+    the official scoring rules, then shows how the same steps map to the
+    GameBoard.live <a href="/features">organizer console</a>. Other
+    <a href="/guides">basketball scoreboard guides</a> are collected on the guides
+    hub.
+  </p>
+
+  <h2>Which rules this guide follows</h2>
+  <p>
+    Scoring and scorer's-table duties below follow the
+    <a href={fibaRules} target="_blank" rel="noopener noreferrer"
+      >FIBA Official Basketball Rules 2026</a
+    >
+    (valid as of 1 October 2026), as published in FIBA's
+    <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">downloads</a>
+    library. Basketball Ireland and most European leagues play under FIBA rules.
+    Local leagues may use a different score sheet or house rules, so check what
+    your competition asks the scorer to do.
+  </p>
+
+  <h2>Before tip-off</h2>
+  <p>
+    Arrive early enough to set up a paper score sheet. Under
+    <a href={fibaRules} target="_blank" rel="noopener noreferrer">Article 49</a>,
+    the scorer is provided with a scoresheet and keeps a running record of the
+    game on it. Appendix B of the same rulebook asks the scorer to enter the two
+    team names at the top of the sheet before the game starts.
+  </p>
+  <p>
+    Keep that paper sheet as your backup, even when you also run a
+    <a href="/">live scoreboard</a>. If the scoreboard and the scoresheet
+    disagree and the difference is not resolved, Article 49.2 says the
+    scoresheet takes precedence and the scoreboard is corrected to match it.
+  </p>
+  <p>
+    On GameBoard.live, <a href="/new-game">create a game</a> with the two team
+    names. Saving the game to an account requires sign-in. That gives you a public
+    scoreboard link you can open on the gym screen and share with spectators
+    before the ball goes up.
+  </p>
+
+  <h2>Recording points</h2>
+  <p>
+    Article 16 of the Official Basketball Rules states when a goal is made and
+    what it is worth:
+  </p>
+  <ul>
+    <li>A goal released from a free throw counts 1 point.</li>
+    <li>A goal released from the 2-point goal area counts 2 points.</li>
+    <li>A goal released from the 3-point goal area counts 3 points.</li>
+  </ul>
+  <p>
+    Article 49.1 also asks the scorer to keep a running summary of points scored
+    by entering the field goals and free throws that are made. Appendix B.10
+    describes that running total on the official scoresheet: after each successful
+    shot, update the team's new total, then note who scored.
+  </p>
+  <p>
+    Here is a short sequence you can practise on a paper sheet. The score starts
+    at 0–0.
+  </p>
+  <table>
+    <caption>A short scoring sequence, including one correction</caption>
+    <thead>
+      <tr>
+        <th scope="col">What happens</th>
+        <th scope="col">Home</th>
+        <th scope="col">Away</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Opening tip-off; no points yet</td>
+        <td>0</td>
+        <td>0</td>
+      </tr>
+      <tr>
+        <td>Home makes a 2-point field goal</td>
+        <td>2</td>
+        <td>0</td>
+      </tr>
+      <tr>
+        <td>Away makes a 3-point field goal</td>
+        <td>2</td>
+        <td>3</td>
+      </tr>
+      <tr>
+        <td>Home makes a free throw</td>
+        <td>3</td>
+        <td>3</td>
+      </tr>
+      <tr>
+        <td>
+          A home 2-point field goal is entered for the away team by mistake
+        </td>
+        <td>3</td>
+        <td>5</td>
+      </tr>
+      <tr>
+        <td>The entry is corrected; the 2 points move to the home team</td>
+        <td>5</td>
+        <td>3</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    When you notice a mistaken entry, wait for a dead ball, tell the crew chief,
+    and correct the scoresheet. Article 49.3 says the scorer consults the crew
+    chief and corrects errors on the scoresheet when the error is identified
+    within the limits in
+    <a href={fibaRules} target="_blank" rel="noopener noreferrer">Article 45</a>
+    (Correctable errors). Article 45 lists scorekeeping errors that fail to record
+    or erroneously record points, and says the points shall be awarded or
+    cancelled and the scoresheet shall be corrected.
+  </p>
+  <p>
+    The official scorer also records fouls and time-outs on the scoresheet
+    (Article 49.1). Your league's sheet will show where those marks go.
+  </p>
+
+  <h2>Checking the score at breaks</h2>
+  <p>
+    At the end of each quarter or overtime, Appendix B.11.4 asks the scorer to
+    mark the latest running total for each team on the scoresheet. Whenever
+    possible, Appendix B.11.6 says the scorer should check that running score
+    against the visual scoreboard. If the two differ and the scoresheet is
+    correct, the scoreboard is brought into line. If there is any doubt, or if a
+    team objects, the scorer informs the crew chief when the ball is dead and the
+    game clock is stopped. Appendix B.12.1 then has the scorer enter the score of
+    that quarter in the summary at the bottom of the sheet.
+  </p>
+
+  <h2>Confirming the final score</h2>
+  <p>
+    At the end of the game, Appendix B.12 says the scorer enters the final score
+    and the name of the winning team. All table officials sign the scoresheet
+    next to their names. The crew chief examines the scoresheet (Article 47.8),
+    then is the last to approve and sign it (Article 47.9 and Appendix B.12.6).
+    That signature ends the referees' administration of the game.
+  </p>
+
+  <h2>How the same steps map to the GameBoard.live console</h2>
+  <p>
+    The same scorekeeping steps run on the GameBoard.live organizer console, so
+    the public board stays in step with the official sheet.
+  </p>
+  <ol>
+    <li>
+      <a href="/new-game">Create a game</a> with the two team names. Saving the
+      game to an account requires sign-in.
+    </li>
+    <li>
+      Open the organizer console (sign-in required). It records the score and
+      key game events, and marks the game live and final. Record each free throw
+      and field goal as it happens, just as you would on the paper sheet.
+    </li>
+    <li>
+      Open the game's <a href="/features">public live scoreboard</a> on the gym
+      television (TV) or projector. The big-screen layout is that same page
+      with <code>?display=big</code>, sized to be read from the stands.
+    </li>
+    <li>
+      Share the game link so spectators can follow the live score from their own
+      phones.
+    </li>
+    <li>
+      After the final whistle, mark the game final in the console. The public
+      recap shows the final score, which you can check against the signed
+      scoresheet.
+    </li>
+  </ol>
+  <p>
+    More on running a game this way is on the
+    <a href="/guides">guides hub</a>. Plans are on the
+    <a href="/pricing">pricing page</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 0.95rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  th:nth-child(2),
+  th:nth-child(3),
+  td:nth-child(2),
+  td:nth-child(3) {
+    text-align: right;
+    width: 4.5rem;
+    white-space: nowrap;
+  }
+  thead th {
+    background: var(--color-bg-elevated);
+  }
+  code {
+    font-size: 0.9em;
+  }
+</style>
