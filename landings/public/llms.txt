@@ -34,6 +34,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 - [Pricing](https://gameboard.live/pricing): the page lists a Free tier at $0. Club and Tournament prices are marked TBC. This file does not add prices beyond that page.
 - [About](https://gameboard.live/about): why the product exists
 - [Guides](https://gameboard.live/guides): basketball scoreboard guides and how a game runs on GameBoard.live
+- [How to keep score in basketball](https://gameboard.live/guides/how-to-keep-score-basketball): a volunteer scorekeeper walkthrough of recording free throws and field goals, checking the score at breaks, and using the GameBoard.live console
 - [Tech stack](https://gameboard.live/about/tech-stack): how the website and scoreboard are built
 - [Contact](https://gameboard.live/contact): email hello@gameboard.live
 
