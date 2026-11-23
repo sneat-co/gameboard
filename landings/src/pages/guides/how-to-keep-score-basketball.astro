@@ -21,7 +21,7 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
   datePublished="2026-11-23"
 >
   <p>
-    A scorekeeper, called the official scorer at a FIBA (International Basketball
+    A scorekeeper, called the scorer at a FIBA (International Basketball
     Federation) game, is the table official who records the points and keeps the
     official score sheet. A score sheet — FIBA writes this as <em>scoresheet</em> —
     is the official written record of the score and of the events the scorer must
@@ -30,7 +30,7 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
     from the free-throw line, worth 1 point if it goes in. A
     <a href="/">live scoreboard</a> is a score display that updates for everyone
     watching the moment the scorekeeper records a point. This walkthrough follows
-    the official scoring rules, then shows how the same steps map to the
+    the official scoring rules, then shows how to use the
     GameBoard.live <a href="/features">organizer console</a>. Other
     <a href="/guides">basketball scoreboard guides</a> are collected on the guides
     hub.
@@ -82,7 +82,7 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
   </ul>
   <p>
     Article 49.1 also asks the scorer to keep a running summary of points scored
-    by entering the field goals and free throws that are made. Appendix B.10
+    by entering the goals and the free throws that are made. Appendix B.10
     describes that running total on the official scoresheet: after each successful
     shot, update the team's new total, then note who scored.
   </p>
@@ -140,12 +140,13 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
     chief and corrects errors on the scoresheet when the error is identified
     within the limits in
     <a href={fibaRules} target="_blank" rel="noopener noreferrer">Article 45</a>
-    (Correctable errors). Article 45 lists scorekeeping errors that fail to record
-    or erroneously record points, and says the points shall be awarded or
-    cancelled and the scoresheet shall be corrected.
+    (Correctable errors). Article 45.4.7 covers scorekeeping errors that fail to
+    record or erroneously record points: the scoresheet shall be corrected.
+    Article 45.4.5 covers erroneously awarding or cancelling a point: the points
+    shall be awarded or cancelled, and the scoresheet shall be corrected.
   </p>
   <p>
-    The official scorer also records fouls and time-outs on the scoresheet
+    The scorer also records fouls and time-outs on the scoresheet
     (Article 49.1). Your league's sheet will show where those marks go.
   </p>
 
@@ -170,10 +171,10 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
     That signature ends the referees' administration of the game.
   </p>
 
-  <h2>How the same steps map to the GameBoard.live console</h2>
+  <h2>How this maps to the GameBoard.live console</h2>
   <p>
-    The same scorekeeping steps run on the GameBoard.live organizer console, so
-    the public board stays in step with the official sheet.
+    The GameBoard.live organizer console records the score, so the public board
+    stays in step with the official sheet.
   </p>
   <ol>
     <li>
@@ -182,8 +183,7 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
     </li>
     <li>
       Open the organizer console (sign-in required). It records the score and
-      key game events, and marks the game live and final. Record each free throw
-      and field goal as it happens, just as you would on the paper sheet.
+      key game events, and marks the game live and final.
     </li>
     <li>
       Open the game's <a href="/features">public live scoreboard</a> on the gym
