@@ -15,6 +15,7 @@ import { IonHeader } from '@ionic/angular/ion-header';
 import { IonTitle } from '@ionic/angular/ion-title';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { GameService } from '../../game.service';
+import { PageMetaService } from '../../page-meta';
 import { GameState, publicPlayerLabel } from '../game-state';
 import {
   DEMO_ROSTER,
@@ -111,6 +112,7 @@ import {
 export class RecapPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly gameService = inject(GameService);
+  private readonly pageMeta = inject(PageMetaService);
 
   /** Game id from the `:gameID` route param. */
   private readonly gameID = toSignal(
@@ -127,7 +129,10 @@ export class RecapPageComponent {
     // Single load whenever the route gameID resolves or changes.
     effect(() => {
       const id = this.gameID();
-      if (id) void this.load(id);
+      if (id) {
+        void this.load(id);
+        void this.loadGameMeta(id);
+      }
     });
 
     // Lightweight poll at 2 s interval — handles the edge case where the
@@ -139,6 +144,21 @@ export class RecapPageComponent {
     }, 2000);
 
     destroyRef.onDestroy(() => clearInterval(timer));
+  }
+
+  /** Load team names once so the document title can say "Lions vs Hawks". */
+  private async loadGameMeta(gameID: string): Promise<void> {
+    try {
+      const game = await this.gameService.getGame(gameID);
+      this.pageMeta.setGameNames(
+        gameID,
+        'recap',
+        game.home?.name ?? '',
+        game.away?.name ?? '',
+      );
+    } catch {
+      // Keep the generic "Basketball game recap" fallback.
+    }
   }
 
   private async load(gameID: string): Promise<void> {

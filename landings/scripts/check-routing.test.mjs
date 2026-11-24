@@ -6,6 +6,7 @@ import {
   redirectToLogin,
   shellFor,
 } from '../routing-table.mjs';
+import { staticPublicRouteMeta } from './app-route-meta.mjs';
 
 const redirectsText = readFileSync(new URL('../public/_redirects', import.meta.url), 'utf8');
 const wrangler = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
@@ -119,13 +120,18 @@ test('landing, sitemap alias, and legacy /app prefix', () => {
   assert.equal(match(rules, '/app/login').code, 301);
 });
 
+function shellDest(route) {
+  const fixed = staticPublicRouteMeta.find((entry) => entry.path === route.pattern);
+  return fixed ? fixed.shell : shellFor[route.shell];
+}
+
 test('every shell route is proxied, and a trailing slash 301s back to it', () => {
   for (const route of appShellRoutes) {
     const path = samplePath(route.pattern);
     const hit = match(rules, path);
     assert.ok(hit, `no redirect for ${path}`);
     assert.equal(hit.source, route.pattern, `${path} matched ${hit.source}`);
-    assert.equal(hit.dest, shellFor[route.shell]);
+    assert.equal(hit.dest, shellDest(route));
     assert.equal(hit.code, 200);
 
     const slash = match(rules, `${path}/`);
@@ -137,8 +143,9 @@ test('every shell route is proxied, and a trailing slash 301s back to it', () =>
 
 test('literal app segments win over the parameterized rules', () => {
   assert.equal(match(rules, '/game-invites/new').source, '/game-invites/new');
-  assert.equal(match(rules, '/game-invites/new').dest, '/app-shell');
+  assert.equal(match(rules, '/game-invites/new').dest, '/app-shell-game-invites-new');
   assert.equal(match(rules, '/chess/games').source, '/chess/games');
+  assert.equal(match(rules, '/chess/games').dest, '/app-shell-chess-games');
   assert.equal(match(rules, '/my/games').source, '/my/games');
   assert.equal(match(rules, '/game-invites/rsvp/sample').source, '/game-invites/rsvp/:token');
   assert.equal(match(rules, '/g/sample/recap').dest, '/app-shell');
@@ -205,4 +212,16 @@ test('client noindex policy matches the public shell routes', () => {
     assert.equal(isPublic(path), false, `${path} should be noindex`);
   }
   assert.equal(isPublic('/this-is-not-a-page'), false);
+});
+
+test('fixed public routes rewrite to a unique per-route shell, not the shared /app-shell', () => {
+  assert.ok(staticPublicRouteMeta.length >= 4);
+  for (const route of staticPublicRouteMeta) {
+    const hit = match(rules, route.path);
+    assert.ok(hit, `no redirect for ${route.path}`);
+    assert.equal(hit.code, 200);
+    assert.equal(hit.dest, route.shell);
+    assert.notEqual(route.shell, '/app-shell');
+    assert.equal(match(rules, route.shell), null, `${route.shell} should be a real file, not a rewrite`);
+  }
 });

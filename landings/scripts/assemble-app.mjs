@@ -13,28 +13,93 @@
 // Run AFTER `astro build` (writes dist/) and the app build (writes browser/).
 // gameboard's Nx workspace lives under `frontend/` (not the repo root), so the
 // app build lands in ../frontend/dist/apps/gameboard-app/browser.
-import { access, cp, readFile, rename, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { realpathSync } from 'node:fs';
-import { sep } from 'node:path';
+import { dirname, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import {
+  DEFAULT_DESCRIPTION,
+  DEFAULT_TITLE,
+  canonicalForPath,
+  staticPublicRouteMeta,
+} from './app-route-meta.mjs';
 
 const BROWSER = '../frontend/dist/apps/gameboard-app/browser';
 const DIST = './dist';
 
 const ROBOTS_META = '<meta name="robots" content="noindex" />';
 
-/** Copy of the built app index, with noindex injected for the private shell. */
-export function shellHtml(indexHtml, { noindex }) {
-  if (/<meta\s+[^>]*name=["']robots["']/i.test(indexHtml)) {
+function escapeAttr(value) {
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;');
+}
+
+/** Replace or insert the document title. */
+export function withTitle(html, title) {
+  if (/<title\b[^>]*>[\s\S]*?<\/title>/i.test(html)) {
+    return html.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, `<title>${escapeAttr(title)}</title>`);
+  }
+  if (!html.includes('<head>')) {
+    throw new Error('app index.html has no <head>');
+  }
+  return html.replace('<head>', `<head>\n    <title>${escapeAttr(title)}</title>`);
+}
+
+/** Replace or insert a named meta tag (description, robots, ...). */
+export function upsertNamedMeta(html, name, content) {
+  const tag = `<meta name="${escapeAttr(name)}" content="${escapeAttr(content)}" />`;
+  const re = new RegExp(`<meta\\s+[^>]*name=["']${name}["'][^>]*>`, 'i');
+  if (re.test(html)) return html.replace(re, tag);
+  if (/<\/title>/i.test(html)) return html.replace(/<\/title>/i, `</title>\n    ${tag}`);
+  if (!html.includes('<head>')) {
+    throw new Error('app index.html has no <head>');
+  }
+  return html.replace('<head>', `<head>\n    ${tag}`);
+}
+
+/** Replace or insert a self-referencing canonical. */
+export function upsertCanonical(html, href) {
+  const tag = `<link rel="canonical" href="${escapeAttr(href)}" />`;
+  const re = /<link\s+[^>]*rel=["']canonical["'][^>]*>/i;
+  if (re.test(html)) return html.replace(re, tag);
+  if (/<\/title>/i.test(html)) return html.replace(/<\/title>/i, `</title>\n    ${tag}`);
+  if (!html.includes('<head>')) {
+    throw new Error('app index.html has no <head>');
+  }
+  return html.replace('<head>', `<head>\n    ${tag}`);
+}
+
+/**
+ * Copy of the built app index, with noindex injected for the private shell
+ * and optional per-route title, description and canonical for public shells.
+ */
+export function shellHtml(indexHtml, { noindex, title, description, canonical } = {}) {
+  if (noindex && /<meta\s+[^>]*name=["']robots["']/i.test(indexHtml)) {
     throw new Error(
       'app index.html already has a robots meta; refuse to double it',
     );
   }
-  if (!noindex) return indexHtml;
   if (!indexHtml.includes('<head>')) {
     throw new Error('app index.html has no <head>');
   }
-  return indexHtml.replace('<head>', `<head>\n    ${ROBOTS_META}`);
+  let html = indexHtml;
+  if (title) html = withTitle(html, title);
+  if (description) html = upsertNamedMeta(html, 'description', description);
+  if (canonical) html = upsertCanonical(html, canonical);
+  if (!noindex) return html;
+  return html.replace('<head>', `<head>\n    ${ROBOTS_META}`);
+}
+
+/** Public shell for a fixed indexable route (unique title, description, canonical). */
+export function publicRouteShellHtml(indexHtml, route) {
+  return shellHtml(indexHtml, {
+    noindex: false,
+    title: route.title,
+    description: route.description,
+    canonical: canonicalForPath(route.path),
+  });
 }
 
 async function main() {
@@ -84,15 +149,30 @@ async function main() {
     force: true,
     filter: (src) => !src.endsWith(`${sep}index.html`),
   });
-  await writeFile(`${DIST}/app-shell.html`, shellHtml(appIndex, { noindex: false }));
-  await writeFile(
-    `${DIST}/app-private.html`,
-    shellHtml(appIndex, { noindex: true }),
-  );
+  const publicShell = shellHtml(appIndex, {
+    noindex: false,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  });
+  const privateShell = shellHtml(appIndex, {
+    noindex: true,
+    title: DEFAULT_TITLE,
+    description: DEFAULT_DESCRIPTION,
+  });
+  await writeFile(`${DIST}/app-shell.html`, publicShell);
+  await writeFile(`${DIST}/app-private.html`, privateShell);
+
+  for (const route of staticPublicRouteMeta) {
+    const file = `${DIST}${route.shell}.html`;
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, publicRouteShellHtml(appIndex, route));
+  }
 
   console.log(
     'Assembled Angular app into landing dist (public shell: dist/app-shell.html, ' +
-      'private noindex shell: dist/app-private.html, landing home: dist/landing.html).',
+      'private noindex shell: dist/app-private.html, ' +
+      `per-route public shells: ${staticPublicRouteMeta.map((r) => r.shell).join(', ')}, ` +
+      'landing home: dist/landing.html).',
   );
 }
 

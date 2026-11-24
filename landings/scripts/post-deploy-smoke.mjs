@@ -51,6 +51,20 @@ async function runChecks() {
     !/content="noindex"/.test(organize.body),
     'GET /game-invites/new should stay indexable (no noindex meta)',
   );
+  check(
+    /<title>Organize a basketball game — GameBoard\.live<\/title>/.test(organize.body),
+    'GET /game-invites/new should use a unique title, not gameboard-app',
+  );
+  check(
+    /name="description"[^>]*basketball game invite|basketball game invite[^>]*name="description"/.test(
+      organize.body,
+    ),
+    'GET /game-invites/new should have a meta description',
+  );
+  check(
+    /rel="canonical" href="https:\/\/gameboard\.live\/game-invites\/new"/.test(organize.body),
+    'GET /game-invites/new should have a self-referencing canonical',
+  );
 
   const scoreboard = await get('/g/smoke-game');
   check(scoreboard.status === 200, `GET /g/smoke-game → ${scoreboard.status}, want 200`);
