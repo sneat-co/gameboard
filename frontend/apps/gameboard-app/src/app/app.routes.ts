@@ -24,7 +24,12 @@ export const appRoutes: Route[] = [
       import('./game/scoreboard/scoreboard-page.component').then(
         (m) => m.ScoreboardPageComponent,
       ),
-    data: { title: 'Scoreboard' },
+    title: 'Live basketball scoreboard',
+    data: {
+      title: 'Scoreboard',
+      description:
+        'Follow this live basketball scoreboard on GameBoard.live. The score updates for everyone watching.',
+    },
   },
   {
     // Public post-game recap — `g/:gameID/recap`.
@@ -37,7 +42,12 @@ export const appRoutes: Route[] = [
       import('./game/recap/recap-page.component').then(
         (m) => m.RecapPageComponent,
       ),
-    data: { title: 'Recap' },
+    title: 'Basketball game recap',
+    data: {
+      title: 'Recap',
+      description:
+        'See the final score of this basketball game recap on GameBoard.live.',
+    },
   },
   {
     // Operator console (timekeeper + scorekeeper) — `g/:gameID/console`.
@@ -50,6 +60,7 @@ export const appRoutes: Route[] = [
         (m) => m.ConsolePageComponent,
       ),
     canActivate: [sneatAuthGuard],
+    title: 'Game console',
     data: { title: 'Console' },
   },
   {
@@ -63,6 +74,7 @@ export const appRoutes: Route[] = [
         (m) => m.GameSettingsPageComponent,
       ),
     canActivate: [sneatAuthGuard],
+    title: 'Game settings',
     data: { title: 'Game settings' },
   },
   {
@@ -77,7 +89,12 @@ export const appRoutes: Route[] = [
       import('./new-game/new-game-page.component').then(
         (m) => m.NewGamePageComponent,
       ),
-    data: { title: 'New game' },
+    title: 'New basketball scoreboard',
+    data: {
+      title: 'New game',
+      description:
+        'Start a live scoreboard: create a new basketball scoreboard with team names and colours, then get a public link spectators can follow.',
+    },
   },
   {
     // Organize a basketball game — `/game-invites/new` — the on-ramp to the
@@ -91,7 +108,12 @@ export const appRoutes: Route[] = [
       import('./game-invites/organize-game-page.component').then(
         (m) => m.OrganizeGamePageComponent,
       ),
-    data: { title: 'Organize a game' },
+    title: 'Organize a basketball game',
+    data: {
+      title: 'Organize a game',
+      description:
+        'Organize a basketball game and send a basketball game invite so parents can RSVP and help fill the roster.',
+    },
   },
   {
     // The anon-first parent-proxy RSVP page — `/game-invites/rsvp/:token`.
@@ -104,6 +126,7 @@ export const appRoutes: Route[] = [
       import('./game-invites/rsvp-page.component').then(
         (m) => m.RsvpPageComponent,
       ),
+    title: 'Game invite',
     data: { title: 'Game invite' },
   },
   {
@@ -115,6 +138,7 @@ export const appRoutes: Route[] = [
         (m) => m.GameInvitesListPageComponent,
       ),
     canActivate: [sneatAuthGuard],
+    title: 'My rosters',
     data: { title: 'My rosters' },
   },
   {
@@ -127,6 +151,7 @@ export const appRoutes: Route[] = [
         (m) => m.RosterPageComponent,
       ),
     canActivate: [sneatAuthGuard],
+    title: 'Roster',
     data: { title: 'Roster' },
   },
   {
@@ -139,7 +164,12 @@ export const appRoutes: Route[] = [
       import('./chess/chess-hub-page.component').then(
         (m) => m.ChessHubPageComponent,
       ),
-    data: { title: 'Chess' },
+    title: 'Chess',
+    data: {
+      title: 'Chess',
+      description:
+        'Play chess in GameBoard.live: pass-and-play, play against the computer, or use an over-the-board clock. Games stay in this browser.',
+    },
   },
   {
     // Saved chess games list — `/chess/games`. Declared before the `:gameId`
@@ -149,7 +179,12 @@ export const appRoutes: Route[] = [
       import('./chess/chess-games-list-page.component').then(
         (m) => m.ChessGamesListPageComponent,
       ),
-    data: { title: 'Chess games' },
+    title: 'Chess games',
+    data: {
+      title: 'Chess games',
+      description:
+        'Open a chess game saved in this browser, or start a new pass-and-play, computer, or over-the-board game.',
+    },
   },
   {
     // The live/recap play surface for one chess game — `/chess/play/:gameId`.
@@ -158,7 +193,12 @@ export const appRoutes: Route[] = [
       import('./chess/chess-play-page.component').then(
         (m) => m.ChessPlayPageComponent,
       ),
-    data: { title: 'Chess' },
+    title: 'Chess game',
+    data: {
+      title: 'Chess',
+      description:
+        'Play or review a chess game in GameBoard.live. Games stay in this browser.',
+    },
   },
   {
     // Space-scoped routes host the template pages, mirroring sneat-app's
@@ -188,6 +228,7 @@ export const appRoutes: Route[] = [
         (m) => m.MyGamesPageComponent,
       ),
     canActivate: [sneatAuthGuard],
+    title: 'My games',
     data: { title: 'My games' },
   },
   {
@@ -199,6 +240,7 @@ export const appRoutes: Route[] = [
         (m) => m.MyProfilePageComponent,
       ),
     canActivate: [sneatAuthGuard],
+    title: 'My profile',
     data: { title: 'My profile' },
   },
 ];

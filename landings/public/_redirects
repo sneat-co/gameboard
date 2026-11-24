@@ -38,15 +38,17 @@
 /app/           /                                     301
 
 # --- App routes, static (before any dynamic rule) ----------------------------
-/new-game                       /app-shell            200
+# Fixed public routes 200-rewrite to a per-route public shell (unique title,
+# description and canonical). Dynamic public routes still use /app-shell.
+/new-game                       /app-shell-new-game   200
 /new-game/                      /new-game             301
-/game-invites/new               /app-shell            200
+/game-invites/new               /app-shell-game-invites-new  200
 /game-invites/new/              /game-invites/new     301
 /game-invites                   /app-private          200
 /game-invites/                  /game-invites         301
-/chess/games                    /app-shell            200
+/chess/games                    /app-shell-chess-games 200
 /chess/games/                   /chess/games          301
-/chess                          /app-shell            200
+/chess                          /app-shell-chess      200
 /chess/                         /chess                301
 /my/games                       /app-private          200
 /my/games/                      /my/games             301

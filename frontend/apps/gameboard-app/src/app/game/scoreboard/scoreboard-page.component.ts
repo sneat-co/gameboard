@@ -15,6 +15,7 @@ import { IonHeader } from '@ionic/angular/ion-header';
 import { IonTitle } from '@ionic/angular/ion-title';
 import { IonToolbar } from '@ionic/angular/ion-toolbar';
 import { GameService } from '../../game.service';
+import { PageMetaService } from '../../page-meta';
 import { GameState } from '../game-state';
 import {
   emptyState,
@@ -75,6 +76,7 @@ export {
 export class ScoreboardPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly gameService = inject(GameService);
+  private readonly pageMeta = inject(PageMetaService);
 
   /** Game id from `:gameID` route param. */
   private readonly gameID = toSignal(
@@ -104,7 +106,10 @@ export class ScoreboardPageComponent {
     // Initial fetch whenever the route gameID resolves or changes.
     effect(() => {
       const id = this.gameID();
-      if (id) void this.refresh(id);
+      if (id) {
+        void this.refresh(id);
+        void this.loadGameMeta(id);
+      }
     });
 
     // Poll every 2 s for live score updates (decision 8).
@@ -132,6 +137,21 @@ export class ScoreboardPageComponent {
       this.followStatus.set('following');
     } catch {
       this.followStatus.set('account required');
+    }
+  }
+
+  /** Load team names once so the document title can say "Lions vs Hawks". */
+  private async loadGameMeta(gameID: string): Promise<void> {
+    try {
+      const game = await this.gameService.getGame(gameID);
+      this.pageMeta.setGameNames(
+        gameID,
+        'live',
+        game.home?.name ?? '',
+        game.away?.name ?? '',
+      );
+    } catch {
+      // Keep the generic "Live basketball scoreboard" fallback.
     }
   }
 

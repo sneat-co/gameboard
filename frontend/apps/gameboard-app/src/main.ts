@@ -1,6 +1,6 @@
 // Main entry point for template.app
 import { bootstrapApplication } from '@angular/platform-browser';
-import { provideRouter } from '@angular/router';
+import { provideRouter, TitleStrategy } from '@angular/router';
 import {
   getStandardSneatProviders,
   isLocalhost,
@@ -14,6 +14,7 @@ import { provideGameboard } from '@sneat/extension-gameboard';
 import { provideContactus } from '@sneat/extension-contactus';
 import { App } from './app/app';
 import { appRoutes } from './app/app.routes';
+import { GameboardTitleStrategy } from './app/page-meta-strategy';
 import { gameboardAppEnvironmentConfig } from './environments/environment';
 import { registerIonicons } from './register-ionicons';
 
@@ -37,6 +38,7 @@ bootstrapApplication(App, {
       appTitle: 'GameBoard.live',
     }),
     provideRouter([...appRoutes, ...authRoutes]),
+    { provide: TitleStrategy, useClass: GameboardTitleStrategy },
     provideRolesByType(undefined),
   ],
 }).catch((err) => console.error(err));
