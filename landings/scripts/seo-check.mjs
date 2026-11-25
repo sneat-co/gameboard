@@ -120,6 +120,22 @@ const pages = [
     descriptionIncludes: 'how to keep score in basketball',
   },
   {
+    file: 'resources.html',
+    path: '/resources',
+    indexable: true,
+    jsonLd: ['CollectionPage', 'BreadcrumbList'],
+    titleIncludes: 'basketball scorekeeper',
+    descriptionIncludes: 'basketball scorekeeper',
+  },
+  {
+    file: 'resources/scorekeeper-checklist.html',
+    path: '/resources/scorekeeper-checklist',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'basketball scorekeeper checklist',
+    descriptionIncludes: 'basketball scorekeeper checklist',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,

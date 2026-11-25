@@ -1,0 +1,321 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "Basketball scorekeeper checklist — GameBoard.live";
+const description =
+  "A printable basketball scorekeeper checklist for game day: before tip-off, during the game and after the final whistle, with a paper score sheet as backup.";
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/downloads";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="Basketball scorekeeper checklist: printable game-day list"
+  breadcrumbs={[
+    { name: "Resources", href: "/resources" },
+    { name: "Scorekeeper checklist" },
+  ]}
+  kind="article"
+  datePublished="2026-11-25"
+  collectionPath="/resources"
+>
+  <p>
+    A scorekeeper, called the scorer at a FIBA (International Basketball
+    Federation) game, is the table official who records the points and keeps the
+    official score sheet. The scorer's table is the courtside desk where the
+    scorer and the other table officials sit. A score sheet —
+    FIBA writes this as <em>scoresheet</em> — is the official written record of
+    the score and of the events the scorer must enter. A
+    <a href="/">live scoreboard</a> is a score display that updates for everyone
+    watching the moment the scorekeeper records a point. This basketball
+    scorer's table checklist is for volunteer scorers who also run a
+    GameBoard.live board. Use it with the
+    <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>
+    walkthrough. The <a href="/features">features page</a> lists what the
+    scoreboard does today.
+  </p>
+
+  <p class="howto">
+    <strong>How to use this checklist.</strong> Print the page (A4 or US Letter)
+    or keep it open on your phone. Tick each box as you go. Take a paper score
+    sheet and pens as well: if the scoreboard and the scoresheet disagree and
+    the difference is not resolved, Article 49.2 of the
+    <a href={fibaRules} target="_blank" rel="noopener noreferrer"
+      >FIBA Official Basketball Rules 2026</a
+    >
+    says the scoresheet takes precedence.
+  </p>
+  <p class="print-hide">
+    <button type="button" class="print-btn" onclick="window.print()">
+      Print this checklist
+    </button>
+  </p>
+
+  <p>
+    Scoring and scorer's-table duties below follow the Official Basketball Rules
+    2026 (valid as of 1 October 2026), as published in FIBA's
+    <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">downloads</a>
+    library. FIBA is the default here; Basketball Ireland and most European
+    leagues play under FIBA rules. Local leagues may differ, so confirm the rule
+    set before tip-off.
+  </p>
+
+  <form class="checklist" aria-labelledby="checklist-heading">
+    <h2 id="checklist-heading">Game-day checklist</h2>
+
+    <fieldset>
+      <legend>Before tip-off</legend>
+      <ul>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Check that the venue television (TV) or projector has power and a
+              working cable.</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span>Charge the phone you will use to keep score, and pack a charger.</span>
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Check Wi-Fi or mobile data so the public
+              <a href="/">live scoreboard</a> can update.</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              ><a href="/new-game">Create a game</a> and enter the two team
+              names and colours. Saving the game to an account requires
+              sign-in.</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span>Set out a paper score sheet and at least two pens as a backup.</span>
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Confirm the rule set and the period length with the referee.
+              Article 8 of the Official Basketball Rules sets FIBA playing time;
+              local leagues may use different periods.</span
+            >
+          </label>
+        </li>
+      </ul>
+    </fieldset>
+
+    <fieldset>
+      <legend>During the game</legend>
+      <ul>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Record each score on the paper score sheet as it happens. Under
+              Article 16, a free throw counts 1 point, a field goal from the
+              2-point area counts 2, and a field goal from the 3-point area
+              counts 3.</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Enter the score on the GameBoard.live organizer console (sign-in
+              required) so the public board stays in step. The console records
+              the score and key game events, and marks the game live and
+              final.</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >At each break, check the running score against the scoreboard and,
+              if needed, with the referee. Appendix B.11.6 asks the scorer to
+              check the running score with the visual scoreboard whenever
+              possible; if in doubt, tell the crew chief when the ball is
+              dead.</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >If you record a basket for the wrong team, wait for a dead ball,
+              tell the crew chief, and correct the scoresheet. Article 49.3 says
+              the scorer consults the crew chief and corrects errors within the
+              limits in Article 45.</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Record fouls and time-outs on the paper score sheet as your league
+              requires. Article 49.1 lists these among the scorer's duties.</span
+            >
+          </label>
+        </li>
+      </ul>
+    </fieldset>
+
+    <fieldset>
+      <legend>After the final whistle</legend>
+      <ul>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Confirm the final score with the referee and both coaches. At the
+              end of the game, Appendix B.12 has the scorer enter the final score
+              and the winning team; table officials sign, and the crew chief
+              signs last (Article 47.8–47.9).</span
+            >
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span>Mark the game final in the organizer console.</span>
+          </label>
+        </li>
+        <li>
+          <label>
+            <input type="checkbox" />
+            <span
+              >Share the game link so spectators can open the public recap,
+              which shows the final score.</span
+            >
+          </label>
+        </li>
+      </ul>
+    </fieldset>
+  </form>
+
+  <p class="related">
+    For the full walkthrough of recording points and checking the score, see
+    <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>.
+    More scoreboard guides are on the <a href="/guides">guides hub</a>. This
+    checklist is listed on the <a href="/resources">resources</a> hub.
+  </p>
+</GuideLayout>
+
+<style>
+  .howto {
+    margin-top: var(--space-2);
+  }
+  .print-btn {
+    display: inline-block;
+    margin-left: 0.25rem;
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .print-btn:hover,
+  .print-btn:focus-visible {
+    border-color: var(--color-accent);
+  }
+  .checklist {
+    margin: var(--space-3) 0;
+  }
+  .checklist h2 {
+    margin-bottom: var(--space-2);
+  }
+  fieldset {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: var(--space-2) var(--space-3);
+    margin: 0 0 var(--space-2);
+  }
+  legend {
+    font-weight: 700;
+    padding: 0 0.4rem;
+  }
+  .checklist ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.55rem;
+  }
+  .checklist label {
+    display: flex;
+    gap: 0.6rem;
+    align-items: flex-start;
+    cursor: pointer;
+  }
+  .checklist input[type="checkbox"] {
+    flex: 0 0 1.15rem;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-top: 0.2rem;
+    accent-color: var(--color-accent);
+  }
+  .related {
+    margin-top: var(--space-3);
+  }
+
+  @page {
+    margin: 12mm;
+  }
+
+  @media print {
+    .print-hide {
+      display: none !important;
+    }
+    .checklist {
+      margin: 0.6rem 0;
+    }
+    fieldset {
+      break-inside: avoid;
+      margin-bottom: 0.45rem;
+      padding: 0.4rem 0.6rem;
+    }
+    .checklist ul {
+      gap: 0.28rem;
+    }
+    .checklist input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 0.85rem;
+      height: 0.85rem;
+      margin-top: 0.15rem;
+      border: 1px solid #000;
+      border-radius: 2px;
+      background: #fff;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .related {
+      margin-top: 0.6rem;
+    }
+  }
+</style>

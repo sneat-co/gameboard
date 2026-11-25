@@ -1,0 +1,31 @@
+---
+import GuideLayout from "../layouts/GuideLayout.astro";
+import { PAGE_META } from "../site-meta";
+---
+
+<GuideLayout
+  title={PAGE_META.resources.title}
+  description={PAGE_META.resources.description}
+  heading="Basketball scorekeeper resources"
+  breadcrumbs={[{ name: "Resources" }]}
+  kind="hub"
+>
+  <p>
+    A scorekeeper, called the scorer at a FIBA (International Basketball
+    Federation) game, is the table official who records the points. These pages
+    are printable and practical lists for volunteer scorers at clubs, schools and
+    community games who also run a <a href="/">GameBoard.live</a> live
+    scoreboard. The <a href="/guides">guides hub</a> walks through how a game
+    runs, and the <a href="/features">features page</a> lists what the scoreboard
+    does today.
+  </p>
+
+  <h2>Resources</h2>
+  <ul>
+    <li>
+      <a href="/resources/scorekeeper-checklist">Basketball scorekeeper checklist</a>
+      is a printable game-day list for the scorer's table: before tip-off, during
+      the game, and after the final whistle.
+    </li>
+  </ul>
+</GuideLayout>
