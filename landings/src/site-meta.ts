@@ -38,6 +38,11 @@ export const PAGE_META = {
     description:
       'Guides to running a basketball scoreboard with GameBoard.live: keep score from a phone, show the live board on a gym screen, and share it with spectators.',
   },
+  resources: {
+    title: 'Basketball scorekeeper resources — GameBoard.live',
+    description:
+      "Printable resources for basketball scorekeepers, including a game-day checklist for the scorer's table to use with a GameBoard.live scoreboard.",
+  },
   notFound: {
     title: 'Basketball scoreboard page not found — GameBoard.live',
     description:

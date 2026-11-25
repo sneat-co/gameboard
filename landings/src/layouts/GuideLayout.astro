@@ -1,10 +1,10 @@
 ---
 /**
- * Layout for the /guides hub and guide articles.
+ * Layout for the /guides and /resources hubs and their articles.
  *
- * Renders visible breadcrumbs (Home › Guides › Article) and one JSON-LD
+ * Renders visible breadcrumbs (Home › Section › Article) and one JSON-LD
  * script with a BreadcrumbList plus either a CollectionPage (the hub) or an
- * Article (a guide). Only pass facts that are true: `datePublished` and
+ * Article. Only pass facts that are true: `datePublished` and
  * `dateModified` are the dates the page itself was published and changed.
  * Canonical, OG and Twitter tags come from BaseLayout and reuse /og.png.
  */
@@ -29,12 +29,26 @@ interface Props {
   datePublished?: string;
   /** ISO date (YYYY-MM-DD). Defaults to datePublished. */
   dateModified?: string;
+  /**
+   * Collection this article belongs to (used in JSON-LD isPartOf).
+   * Defaults to /guides. Hubs ignore this and belong to the website.
+   */
+  collectionPath?: string;
 }
 
-const { title, description, heading, breadcrumbs, kind, datePublished, dateModified } = Astro.props;
+const {
+  title,
+  description,
+  heading,
+  breadcrumbs,
+  kind,
+  datePublished,
+  dateModified,
+  collectionPath = "/guides",
+} = Astro.props;
 
 if (kind === "article" && !datePublished) {
-  throw new Error(`${Astro.url.pathname}: a guide article needs datePublished`);
+  throw new Error(`${Astro.url.pathname}: an article needs datePublished`);
 }
 
 const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "");
@@ -74,7 +88,7 @@ const page =
         dateModified: dateModified ?? datePublished,
         author: { "@id": `${SITE}/#organization` },
         publisher: { "@id": `${SITE}/#organization` },
-        isPartOf: { "@id": `${SITE}/guides#webpage` },
+        isPartOf: { "@id": `${SITE}${collectionPath}#webpage` },
       };
 
 const jsonLd = { "@context": "https://schema.org", "@graph": [page, breadcrumbList] };
