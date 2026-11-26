@@ -136,6 +136,14 @@ const pages = [
     descriptionIncludes: 'basketball scorekeeper checklist',
   },
   {
+    file: 'for/schools.html',
+    path: '/for/schools',
+    indexable: true,
+    jsonLd: ['WebPage', 'BreadcrumbList'],
+    titleIncludes: 'school basketball scoreboard',
+    descriptionIncludes: 'school basketball scoreboard',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,
