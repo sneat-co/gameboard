@@ -1,0 +1,202 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { PAGE_META, SITE } from "../../site-meta";
+
+const path = "/for/schools";
+const url = `${SITE}${path}`;
+const { title, description } = PAGE_META.schools;
+const heading = "Basketball scoreboards for schools and PE lessons";
+const fibaDownloads =
+  "https://about.fiba.basketball/en/services/resource-hub/downloads";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      name: heading,
+      description,
+      url,
+      isPartOf: { "@id": `${SITE}/#website` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${SITE}/`,
+        },
+        { "@type": "ListItem", position: 2, name: "Schools", item: url },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container prose page">
+      <nav aria-label="Breadcrumb" class="breadcrumbs">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-current="page">Schools</li>
+        </ol>
+      </nav>
+      <h1>{heading}</h1>
+
+      <p>
+        A school basketball scoreboard is a live score display a PE (physical
+        education) teacher, school sports coordinator or student scorekeeper can
+        run during a lesson or a school game. A live scoreboard is a score that
+        updates for everyone watching the moment a point is recorded. The
+        organizer console is the signed-in phone or tablet used to record the
+        score and key game events and to mark the game live or final. The
+        big-screen view is the same public live scoreboard opened with
+        <code>?display=big</code>, so it can be read from across a gym.
+        <a href="/">GameBoard.live</a> is that phone-controlled scoreboard; the
+        <a href="/features">features page</a> lists what it does today. Student
+        scorekeepers can follow
+        <a href="/guides/how-to-keep-score-basketball"
+          >how to keep score in basketball</a
+        >
+        and use the printable
+        <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a>.
+      </p>
+
+      <h2>Who it's for</h2>
+      <p>
+        PE teachers can put an online scoreboard for PE lessons on a classroom
+        television (TV), projector or laptop already in the room. School sports
+        coordinators can use a scoreboard for a school gym or an intramural game
+        with the same setup. Student scorekeepers can record the score from a
+        phone, with a paper score sheet as a backup.
+      </p>
+
+      <h2>A setup for a school gym or PE lesson</h2>
+      <p>
+        One phone or tablet is the organizer console. An existing classroom TV,
+        projector or laptop shows the live scoreboard in the big-screen view.
+        Spectators, other staff and parents follow the same game on the public
+        spectator link. The setup uses screens the school already has, without
+        dedicated scoreboard hardware.
+      </p>
+
+      <h2>How to run a school basketball game</h2>
+      <ol>
+        <li>
+          <a href="/new-game">Create a game</a> and enter the team names and
+          colours. Sign in to save the game to an account.
+        </li>
+        <li>
+          Open the public live scoreboard on the classroom TV, projector or
+          laptop, and add <code>?display=big</code> for the big-screen view.
+        </li>
+        <li>
+          Run the score from the organizer console. The console records the
+          score and key game events, and marks the game live.
+        </li>
+        <li>
+          Share the spectator link so others can follow the live scoreboard on
+          their own phones.
+        </li>
+        <li>
+          After the final whistle, mark the game final in the console and share
+          the recap, which shows the final score.
+        </li>
+      </ol>
+
+      <h2>Tips for PE lessons and intramural games</h2>
+      <p>
+        Let a student keep score at the signed-in organizer console while a
+        second student keeps a paper score sheet, as the
+        <a href="/guides/how-to-keep-score-basketball">how to keep score</a> guide
+        and the
+        <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a>
+        describe. For a quick re-match, create a new game, enter the next pair
+        of team names, and open the big-screen view on the same display. School
+        and PE games follow your school's own rules; local leagues and school
+        rules may differ. Some US schools follow
+        <a href="https://www.nfhs.org/" target="_blank" rel="noopener noreferrer"
+          >NFHS</a
+        >
+        (National Federation of State High School Associations) rules.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      <h3>What do we need for a PE scoreboard in a school gym?</h3>
+      <p>
+        A phone or tablet for the organizer console, and a TV, projector or
+        laptop already in the room to show the live scoreboard. The display is a
+        screen the school already has.
+      </p>
+      <h3>Can students keep score?</h3>
+      <p>
+        Yes. A student scorekeeper can use the signed-in organizer console to
+        record the score, and keep a paper score sheet as a backup. The
+        <a href="/guides/how-to-keep-score-basketball"
+          >how to keep score in basketball</a
+        >
+        guide and the
+        <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a> walk
+        through those steps.
+      </p>
+      <h3>How do spectators follow a school basketball game scoreboard?</h3>
+      <p>
+        Share the spectator link to the public live scoreboard. Anyone with the
+        link can follow the score on their own phone, and after the game they
+        can open the recap, which shows the final score.
+      </p>
+      <h3>What does a school basketball scoreboard cost?</h3>
+      <p>
+        Plans are listed on the <a href="/pricing">pricing page</a>.
+      </p>
+      <h3>Which basketball rules does the scoreboard follow?</h3>
+      <p>
+        The organizer console records the score and key game events. Your
+        school, PE department or league still applies its own rules, which may
+        follow
+        <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA</a>
+        (International Basketball Federation) or another body. Local leagues and
+        school rules may differ.
+      </p>
+
+      <p>
+        To start a game, <a href="/new-game">create a game</a>. Questions can go
+        to <a href="/contact">the GameBoard.live team</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 680px;
+  }
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+  .breadcrumbs li + li::before {
+    content: "›";
+    margin-right: 0.4rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  .page :global(h2) {
+    margin-top: var(--space-4);
+  }
+  .page :global(h3) {
+    margin-top: var(--space-3);
+    font-size: 1.15rem;
+  }
+</style>

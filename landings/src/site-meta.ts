@@ -43,6 +43,11 @@ export const PAGE_META = {
     description:
       "Printable resources for basketball scorekeepers, including a game-day checklist for the scorer's table to use with a GameBoard.live scoreboard.",
   },
+  schools: {
+    title: 'School basketball scoreboard for PE lessons — GameBoard.live',
+    description:
+      'A school basketball scoreboard for PE lessons and school games: keep score from a phone, show it on a classroom TV or projector, and share a spectator link.',
+  },
   notFound: {
     title: 'Basketball scoreboard page not found — GameBoard.live',
     description:
