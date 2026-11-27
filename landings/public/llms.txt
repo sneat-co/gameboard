@@ -35,6 +35,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 - [About](https://gameboard.live/about): why the product exists
 - [Guides](https://gameboard.live/guides): basketball scoreboard guides and how a game runs on GameBoard.live
 - [How to keep score in basketball](https://gameboard.live/guides/how-to-keep-score-basketball): a volunteer scorekeeper walkthrough of recording free throws and field goals, checking the score at breaks, and using the GameBoard.live console
+- [Game clock vs shot clock in basketball](https://gameboard.live/guides/game-clock-vs-shot-clock): official game clock and shot clock rules, who runs each clock, and how FIBA, NBA, NCAA and NFHS lengths differ
 - [Resources](https://gameboard.live/resources): printable resources for volunteer basketball scorekeepers
 - [Basketball scorekeeper checklist](https://gameboard.live/resources/scorekeeper-checklist): a printable game-day checklist for the scorer's table
 - [Basketball scoreboards for schools](https://gameboard.live/for/schools): a school basketball scoreboard and PE scoreboard for lessons and school games
