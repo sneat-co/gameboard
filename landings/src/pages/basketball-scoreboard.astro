@@ -1,0 +1,94 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { PAGE_META } from "../site-meta";
+
+const FIBA_RULES = "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10a.pdf";
+---
+
+<BaseLayout title={PAGE_META.basketballScoreboard.title} description={PAGE_META.basketballScoreboard.description}>
+  <section class="section">
+    <div class="container prose">
+      <p class="eyebrow">Basketball scoreboard</p>
+      <h1>Set up an online basketball scoreboard for your gym</h1>
+      <p>
+        An online basketball scoreboard is a scoreboard that runs in a web
+        browser: one person updates it from a phone, and every screen that opens
+        the game's page shows the same live score. <a href="/">GameBoard.live</a>
+        works this way, with no dedicated scoreboard hardware. This page covers how a club, school or community
+        game gets one running. The full list of what the board does is on the <a href="/features">features page</a>.
+      </p>
+
+      <h2>What the scoreboard shows</h2>
+      <p>
+        The scoreboard shows the home and away score, the game status, the
+        period, the game clock and whether it is running, team fouls, timeouts
+        used, and which team has possession. The same board appears in three
+        places:
+      </p>
+      <ul>
+        <li><strong>The organizer console</strong> on the scorekeeper's phone, with the controls underneath.</li>
+        <li><strong>The big-screen layout</strong> on a gym TV or projector: a dark, full-screen version of the board.</li>
+        <li><strong>The spectator page</strong>, which parents and fans open on their own phones without signing in.</li>
+      </ul>
+
+      <h2>What you need on game day</h2>
+      <ul>
+        <li>A phone with a web browser for the person keeping score, signed in to their GameBoard.live account.</li>
+        <li>A TV, projector or laptop with a web browser and an internet connection, if you want the score on a gym screen.</li>
+        <li>The game's link for spectators.</li>
+      </ul>
+
+      <h2>Setting up a game for your club or school</h2>
+      <ol>
+        <li>
+          <a href="/game-invites/new">Organize a team game</a>: choose basketball, enter your team, the
+          opponent, date, time, place and how many players you need, and add players
+          with their jersey numbers. You can fill in the form before signing in; creating the game
+          requires an account.
+        </li>
+        <li>
+          Share the invite link with parents. They answer on the RSVP page, and
+          the roster page shows who is coming.
+        </li>
+        <li>
+          On game day, open the roster page on your phone and tap <em>Open live
+          scoring console</em>. The console records points (free throws, twos and
+          threes), the period, the game clock, team fouls, timeouts and possession,
+          and has a <em>Final</em> button for the end of the game.
+        </li>
+        <li>
+          Open the game's scoreboard on the gym screen and send the same link to
+          spectators. Both pages refresh every few seconds as the scorekeeper taps.
+        </li>
+        <li>
+          After the game, the public recap page shows the final score.
+        </li>
+      </ol>
+      <p>
+        The <a href="/guides">guides</a> walk through each step in more detail.
+      </p>
+
+      <h2>Tips for volunteers at the scorer's table</h2>
+      <ul>
+        <li>
+          Decide who keeps score before tip-off. The console combines the
+          timekeeper and scorekeeper buttons on one screen.
+        </li>
+        <li>
+          Check period length, timeouts and foul limits with your league before the game. The
+          duties of the scorer and timer in FIBA competitions are in Articles 48 and 49 of the <a href={FIBA_RULES}>FIBA Official Basketball Rules 2024</a>;
+          school and community leagues may use their own rules.
+        </li>
+        <li>
+          Open the big-screen page a few minutes early so the TV or projector is
+          ready when the clock starts.
+        </li>
+      </ul>
+
+      <p>
+        Plans are on the <a href="/pricing">pricing page</a>, and questions go to <a href="/contact">the GameBoard.live team</a>.
+      </p>
+    </div>
+  </section>
+
+</BaseLayout>
