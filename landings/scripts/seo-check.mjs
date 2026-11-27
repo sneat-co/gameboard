@@ -120,6 +120,14 @@ const pages = [
     descriptionIncludes: 'how to keep score in basketball',
   },
   {
+    file: 'guides/game-clock-vs-shot-clock.html',
+    path: '/guides/game-clock-vs-shot-clock',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'game clock vs shot clock',
+    descriptionIncludes: 'game clock vs shot clock',
+  },
+  {
     file: 'resources.html',
     path: '/resources',
     indexable: true,
