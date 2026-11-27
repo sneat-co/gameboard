@@ -104,6 +104,13 @@ const pages = [
     descriptionIncludes: 'phone-controlled scoreboard',
   },
   {
+    file: 'basketball-scoreboard.html',
+    path: '/basketball-scoreboard',
+    indexable: true,
+    titleIncludes: 'online basketball scoreboard',
+    descriptionIncludes: 'online basketball scoreboard',
+  },
+  {
     file: 'guides.html',
     path: '/guides',
     indexable: true,
@@ -150,6 +157,14 @@ const pages = [
     jsonLd: ['WebPage', 'BreadcrumbList'],
     titleIncludes: 'school basketball scoreboard',
     descriptionIncludes: 'school basketball scoreboard',
+  },
+  {
+    file: 'guides/phone-controlled-scoreboard.html',
+    path: '/guides/phone-controlled-scoreboard',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'scoreboard from your phone',
+    descriptionIncludes: 'phone controlled basketball scoreboard',
   },
   {
     file: '404.html',
@@ -305,6 +320,8 @@ if (llms) {
     `${site}/about`,
     `${site}/contact`,
     `${site}/guides`,
+    `${site}/basketball-scoreboard`,
+    `${site}/guides/phone-controlled-scoreboard`,
     `${site}/new-game`,
     `${site}/g/{gameID}`,
     `${site}/chess`,

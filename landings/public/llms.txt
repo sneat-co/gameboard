@@ -30,6 +30,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 ## Pages
 
 - [Home](https://gameboard.live/): product overview
+- [Basketball scoreboard](https://gameboard.live/basketball-scoreboard): setting up the online basketball scoreboard for a club, school or community game
 - [Features](https://gameboard.live/features): live scoreboard, big screen and spectator view
 - [Pricing](https://gameboard.live/pricing): the page lists a Free tier at $0. Club and Tournament prices are marked TBC. This file does not add prices beyond that page.
 - [About](https://gameboard.live/about): why the product exists
@@ -39,6 +40,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 - [Resources](https://gameboard.live/resources): printable resources for volunteer basketball scorekeepers
 - [Basketball scorekeeper checklist](https://gameboard.live/resources/scorekeeper-checklist): a printable game-day checklist for the scorer's table
 - [Basketball scoreboards for schools](https://gameboard.live/for/schools): a school basketball scoreboard and PE scoreboard for lessons and school games
+- [How to control a basketball scoreboard from your phone](https://gameboard.live/guides/phone-controlled-scoreboard): set up a game, open the console, show the big-screen board, share the spectator link, and what to do if the phone or Wi-Fi drops
 - [Tech stack](https://gameboard.live/about/tech-stack): how the website and scoreboard are built
 - [Contact](https://gameboard.live/contact): email hello@gameboard.live
 
