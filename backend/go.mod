@@ -6,12 +6,12 @@ toolchain go1.27.4
 
 require (
 	cloud.google.com/go/firestore v1.29.2
-	github.com/dal-go/dalgo v0.104.0
+	github.com/dal-go/dalgo v0.104.1
 	github.com/dal-go/dalgo2firestore v0.10.42
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/sneat-ext-contracts/calendarius v0.28.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
-	github.com/sneat-co/sneat-go-core v0.85.2
+	github.com/sneat-co/sneat-go-core v0.86.0
 	github.com/strongo/logus v0.4.9
 	github.com/strongo/strongoapp v0.31.74
 	google.golang.org/api v0.310.0
@@ -33,6 +33,7 @@ require (
 	github.com/google/s2a-go v0.1.11 // indirect
 	github.com/googleapis/enterprise-certificate-proxy v0.3.24 // indirect
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
+	github.com/kr/text v0.2.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/strongo/analytics v0.2.13 // indirect

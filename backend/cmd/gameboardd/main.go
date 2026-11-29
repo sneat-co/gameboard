@@ -17,8 +17,8 @@ import (
 	"strings"
 
 	"cloud.google.com/go/firestore"
-	"github.com/dal-go/dalgo/adapters/dalgo2memory"
 	"github.com/dal-go/dalgo2firestore"
+	"github.com/sneat-co/sneat-go-core/sneatmemdb"
 
 	"github.com/sneat-co/gameboard/backend/gameboard"
 )
@@ -40,7 +40,7 @@ var firestoreNewClient = firestore.NewClient
 func newStore(ctx context.Context) (gameboard.EventStore, func(), error) {
 	if os.Getenv("FIRESTORE_EMULATOR_HOST") == "" {
 		log.Printf("gameboardd store=memory (in-process)")
-		return gameboard.NewDalgoStore(dalgo2memory.New(dalgo2memory.FirestoreProfile())), func() {}, nil
+		return gameboard.NewDalgoStore(sneatmemdb.New()), func() {}, nil
 	}
 	log.Printf("gameboardd store=firestore-emulator (FIRESTORE_EMULATOR_HOST=%s)", os.Getenv("FIRESTORE_EMULATOR_HOST"))
 	projectID := emulatorProjectID()
