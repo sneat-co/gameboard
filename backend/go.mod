@@ -7,7 +7,7 @@ toolchain go1.27.4
 require (
 	cloud.google.com/go/firestore v1.29.2
 	github.com/dal-go/dalgo v0.104.1
-	github.com/dal-go/dalgo2firestore v0.10.42
+	github.com/dal-go/dalgo2firestore v0.11.4
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
