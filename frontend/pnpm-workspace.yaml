@@ -2,15 +2,15 @@ overrides:
   esbuild: ^0.28.2
   vite: ^7.3.7
   launch-editor: ^2.14.2
-  '@angular/router': 22.2.1
-  '@angular/platform-server': 22.2.1
-  '@angular/platform-browser-dynamic': 22.2.1
-  '@angular/platform-browser': 22.2.1
-  '@angular/forms': 22.2.1
-  '@angular/core': 22.2.1
-  '@angular/compiler': 22.2.1
-  '@angular/common': 22.2.1
-  '@angular/animations': 22.2.1
+  '@angular/router': 22.3.0
+  '@angular/platform-server': 22.3.0
+  '@angular/platform-browser-dynamic': 22.3.0
+  '@angular/platform-browser': 22.3.0
+  '@angular/forms': 22.3.0
+  '@angular/core': 22.3.0
+  '@angular/compiler': 22.3.0
+  '@angular/common': 22.3.0
+  '@angular/animations': 22.3.0
   '@sneat/api-firebase-auth': ^0.27.0
   '@sneat/api-public': ^0.27.0
   '@sneat/api': ^0.27.0
@@ -27,7 +27,7 @@ overrides:
   '@sneat/data': ^0.27.0
   '@sneat/datagrid': ^0.27.0
   '@sneat/dto': ^0.27.0
-  '@sneat/extension-calendarius-contract': ^0.28.0
+  '@sneat/extension-calendarius-contract': ^0.29.0
   '@sneat/extension-calendarius-internal': ^0.27.0
   '@sneat/extension-calendarius-shared': ^0.27.0
   '@sneat/grid': ^0.27.0
