@@ -392,7 +392,11 @@ if (sitemapIndex && !sitemapIndex.includes(`${site}/sitemap-0.xml`)) {
 }
 const sitemap = read(join(dist, 'sitemap-0.xml'));
 if (sitemap) {
-  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  // The site root is the same URL with or without its trailing slash (its
+  // path is always "/"); @astrojs/sitemap writes it with one since astro 7.4.13.
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) =>
+    match[1] === `${site}/` ? site : match[1],
+  );
   const expected = pages
     .filter((page) => page.indexable)
     .map((page) => (page.path === '/' ? site : new URL(page.path, site).href));
