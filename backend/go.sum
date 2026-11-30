@@ -23,8 +23,8 @@ github.com/crediterra/money v0.4.2 h1:jywtH44L+BwPV3Yy+VxAmvk18eayaUXfVxvz1dnk5w
 github.com/crediterra/money v0.4.2/go.mod h1:v1LjiUrGIVmK0L070iz4ghVDhqVGiyd9vNX0XJOLGak=
 github.com/dal-go/dalgo v0.104.1 h1:NwBUBcLvMyIAKKZUo+FhrQYPZDOm2cTQ6QokkZSLSBs=
 github.com/dal-go/dalgo v0.104.1/go.mod h1:KmMQvq9i/7sz2bCH859CbQqgx2XalOi7n1oWMhWMYlc=
-github.com/dal-go/dalgo2firestore v0.10.42 h1:0Pp3H0I2duBhW9XW5K2D0s6QZPI+hP1GVt6m0GNnM2U=
-github.com/dal-go/dalgo2firestore v0.10.42/go.mod h1:XyEzAldlIY/GvnyTZUXunsxAEgpgorZTwbMcadqFRZU=
+github.com/dal-go/dalgo2firestore v0.11.4 h1:tAPIBI3boWEZ+8epyiKLCjOw2RqNZyXs7dFiesNbbwY=
+github.com/dal-go/dalgo2firestore v0.11.4/go.mod h1:94BvvHdA4UAt7b0oh/VSNDCpH0mlhvkh94grGuYTP6s=
 github.com/dal-go/record v0.1.5 h1:lkPxiJA7S2oE5tA0WUayezd+lmaiEekrEcGz/HRhzLg=
 github.com/dal-go/record v0.1.5/go.mod h1:PuoOCH74/Vf+pIVWSdrMg7OdUmlSlPgj68yJ+gM42To=
 github.com/envoyproxy/go-control-plane v0.14.0 h1:hbG2kr4RuFj222B6+7T83thSPqLjwBIfQawTkC++2HA=
