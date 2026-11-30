@@ -1,0 +1,331 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "Share live basketball score link — GameBoard.live";
+const description =
+  "Share live basketball score with parents and spectators: create the game, open the organizer console, send the spectator link, and test it before tip-off.";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="How to share a live basketball score with parents and spectators"
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "Share live scores" },
+  ]}
+  kind="article"
+  datePublished="2026-11-30"
+>
+  <p>
+    A live scoreboard is a score display that updates for everyone watching the
+    moment the scorekeeper records a point. A spectator link is the public web
+    address of that game, which anyone can open without signing in. The organizer
+    console is the signed-in page where one person records the score and key game
+    events and marks the game live or final. A recap is the public page that shows
+    the final score after the game ends. On <a href="/">GameBoard.live</a> that
+    board is the one you run from a phone: the <a href="/features">features page</a>
+    lists what it does, the <a href="/basketball-scoreboard">basketball scoreboard
+    page</a> covers a gym setup, and the
+    <a href="/guides/phone-controlled-scoreboard">phone-controlled scoreboard guide</a>
+    walks through the console.
+  </p>
+
+  <h2>Who wants the live score</h2>
+  <p>
+    The same spectator link serves everyone who cannot stand at the scorer's
+    table:
+  </p>
+  <ul>
+    <li>
+      Parents who are at work, in the car, or watching a sibling on another court.
+    </li>
+    <li>
+      Players who are sitting out, on the bench or in the hallway, and still want
+      the score.
+    </li>
+    <li>
+      Relatives who live too far away to travel and are following from home.
+    </li>
+    <li>
+      Club members who are not at this fixture and read the club's usual update.
+    </li>
+  </ul>
+  <p>
+    Each of them opens one address in a phone browser. They do not install an
+    app, and they do not need a GameBoard.live account to read the score.
+  </p>
+
+  <h2>1. Create the game</h2>
+  <p>
+    Start from <a href="/new-game">New game</a>. Enter the two team names and
+    colours. You can fill in the form before signing in. Saving the game requires
+    a GameBoard.live account. After it is saved, the app opens game settings. The
+    address looks like <code>gameboard.live/g/your-game-id/settings</code>. The
+    game id (identifier) is the long string of letters and numbers in that
+    address.
+  </p>
+  <p>
+    Use team names here: the club, the age group, or the school side, such as
+    "Under-12 Lions" and "Under-12 Hawks". Those names are what the public page title
+    shows. A child's full name does not belong in either team name.
+  </p>
+  <p>
+    If you also want a roster and parent replies, start from
+    <a href="/game-invites/new">Organize a team game</a> instead. Choose
+    basketball, enter your team, the opponent, the date, time and place, and add
+    players. Creating that game requires an account too. On the signed-in roster
+    page, tap <em>Open live scoring console</em>. That opens the organizer
+    console for the linked live game.
+  </p>
+
+  <h2>2. Open the organizer console</h2>
+  <p>
+    Sign in on the phone you will keep score with. The console address is the
+    game address with <code>/console</code> on the end:
+    <code>gameboard.live/g/your-game-id/console</code>. From game settings, change
+    <code>/settings</code> to <code>/console</code>. From a roster, the
+    <em>Open live scoring console</em> button goes straight there.
+  </p>
+  <p>
+    The top of the console is the same board spectators see. Under it are two
+    groups of buttons:
+  </p>
+  <ul>
+    <li>
+      <strong>Timekeeper</strong>: Go live, the period, start and stop the clock,
+      possession, a timeout, and Final.
+    </li>
+    <li>
+      <strong>Scorekeeper</strong>: points, fouls, and a substitution.
+    </li>
+  </ul>
+  <p>
+    Tap <em>Go live</em> when the game is about to start. Each tap is saved on
+    the GameBoard.live server. The account that created the game is the one whose
+    taps are saved. The console itself asks you to sign in before it opens.
+  </p>
+
+  <h2>3. Copy the spectator link and send it</h2>
+  <p>
+    The spectator link is the game address with nothing after the game id:
+    <code>gameboard.live/g/your-game-id</code>. Take the console address and
+    delete <code>/console</code>, or open that shorter address and copy it from
+    the browser's address bar. The scoreboard has no share button, so copying
+    the address is the step that produces the live basketball score link.
+  </p>
+  <p>Send that address where this group already looks:</p>
+  <ul>
+    <li>Paste it in the team group chat, with the tip-off time and the venue.</li>
+    <li>Paste it in the club newsletter or the weekly email to members.</li>
+    <li>
+      Print the full address and tape the note by the door. The game id is long,
+      so print it rather than writing it out by hand.
+    </li>
+  </ul>
+  <p>
+    A short line with the link is enough: "Under-12 home game, Saturday 10:00,
+    live score: " and then the address. Name the teams, the time and the place.
+    Leave children's full names out of that message.
+  </p>
+  <p>
+    <em>Copy invite</em> on the roster is a different address. It copies a reply
+    link for one player, shaped like
+    <code>gameboard.live/game-invites/rsvp/…</code>. RSVP (répondez s'il vous
+    plaît) here means a parent's reply about whether that player is coming. Send
+    each of those links only to that player's parent. Send the
+    <code>/g/your-game-id</code> address when someone should see the score.
+  </p>
+  <p>
+    The signed-in roster also has <em>Follow this game in Telegram</em>. That
+    button opens Telegram and the GameBoardLiveBot chat for this game. People
+    who only want the score in a browser use the spectator link. They do not need
+    Telegram, and they do not need an account.
+  </p>
+
+  <h2>4. What spectators see</h2>
+  <p>
+    Anyone with the spectator link gets the public live scoreboard. The page
+    shows the home and away scores, the status, the period, the game clock and
+    whether it is running, team fouls, timeouts used, and which side has
+    possession. The browser tab title uses the two team names once the game has
+    loaded, for example "Lions vs Hawks — live score".
+  </p>
+  <p>
+    The page asks the server for the latest score about every two seconds, so a
+    new point shows up on its own. Spectators stay on that page. There is nothing
+    to install.
+  </p>
+  <p>
+    The public page also has a <em>Follow home team</em> button. Following asks
+    for a signed-in account. An anonymous visitor who taps it sees "account
+    required". Following does not change the score, and reading the score does
+    not require it.
+  </p>
+  <p>
+    The gym television (TV) or projector uses the same public page with
+    <code>?display=big</code> on the end, which is the dark full-screen layout.
+    Parents on their phones use the address without that ending. Both open
+    without a sign-in.
+  </p>
+  <p>
+    After you tap <em>Final</em>, the recap is at
+    <code>gameboard.live/g/your-game-id/recap</code>. It shows the final score.
+    Anyone with the spectator link can open it by adding <code>/recap</code>.
+  </p>
+
+  <h2>5. Viewer and controller</h2>
+  <p>
+    A viewer is anyone who opens the spectator link. They can read the score,
+    the clock and the status. The public page has no point buttons, no
+    <em>Go live</em> and no <em>Final</em>.
+  </p>
+  <p>
+    The controller is the signed-in organizer on the console: the account that
+    created the game. That account records the score and marks the game live or
+    final. If a different account is signed in, the server does not save their
+    score changes. Passing the spectator link to parents, players on the bench
+    or relatives does not give them the console.
+  </p>
+
+  <h2>6. Test the link on a second phone before tip-off</h2>
+  <p>Do this while the court is still empty:</p>
+  <ol>
+    <li>
+      On the organizer phone, open the console and confirm the address ends in
+      <code>/console</code>.
+    </li>
+    <li>
+      On a second phone that is not signed in to the organizer account, open the
+      spectator link. Confirm the address has the game id and nothing after it.
+    </li>
+    <li>
+      On the second phone, confirm you see the scores and the status, and that
+      the point buttons are absent.
+    </li>
+    <li>
+      On the organizer phone, tap <em>Go live</em>. Within a couple of seconds
+      the second phone should show the status as live. That is the check that
+      the link, the connection and the refresh are working.
+    </li>
+  </ol>
+  <p>
+    If the second phone stays on the old status, compare the two addresses
+    character by character, then try the second phone on mobile data in case the
+    gym wireless network is the problem. Fix it before families arrive.
+  </p>
+
+  <h2>7. Privacy tips for youth games</h2>
+  <p>
+    The spectator link is readable by anyone who has it, with no account. Treat
+    it like a note you hand to this team, and keep children's names out of
+    anything that note will show.
+  </p>
+  <ul>
+    <li>
+      Name the sides with team names, age groups or school names. The public page
+      title repeats those two names.
+    </li>
+    <li>
+      Write the chat message, the newsletter line and the door note the same way:
+      teams, time and place, then the link. Leave children's full names out.
+    </li>
+    <li>
+      Share the spectator link with the team group, the families who were told
+      about the game, or the club list that already goes to members.
+    </li>
+    <li>
+      Player names and parent names on the roster stay on the signed-in roster
+      page. Send each <em>Copy invite</em> link only to that player's parent.
+    </li>
+    <li>
+      The substitution button on the console is separate from that roster. It
+      puts sample labels on the public on-court line, so leave it unused at a
+      youth game. Recording the score alone does not list children on the public
+      board.
+    </li>
+  </ul>
+
+  <h2>8. When the venue Wi-Fi is weak</h2>
+  <p>
+    Wi-Fi (the gym's wireless network) often drops when the stands fill up. Keep
+    a paper score sheet at the table anyway. The printable
+    <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a>
+    is the game-day list for that backup, including marking the game final and
+    sharing the recap.
+  </p>
+  <ul>
+    <li>
+      The score that has already been saved lives on the GameBoard.live server.
+      A tap made while the organizer's phone is offline is not saved. When the
+      phone reconnects, compare the board with the paper sheet and tap again for
+      any missing points.
+    </li>
+    <li>
+      Spectators can open the link on mobile data if the gym Wi-Fi is poor. A
+      phone that misses a refresh keeps the last score it received, then catches
+      up on the next one. The page tries again about every two seconds.
+    </li>
+    <li>
+      The
+      <a href="/guides/phone-controlled-scoreboard">phone-controlled scoreboard guide</a>
+      covers the same drop for the organizer phone and the gym screen.
+    </li>
+  </ul>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Do parents need an account to see the score?</h3>
+  <p>
+    They do not. The spectator link opens in a browser with no sign-in. The
+    <em>Follow home team</em> button asks for an account. Reading the score does
+    not.
+  </p>
+  <h3>Can someone with the link change the score?</h3>
+  <p>
+    The spectator link shows the score. Score changes are saved from the
+    organizer console, and only for the account that created the game. Parents,
+    players and relatives with the link stay viewers.
+  </p>
+  <h3>Which link do I send for the score?</h3>
+  <p>
+    Send <code>gameboard.live/g/your-game-id</code>. <em>Copy invite</em> on the
+    roster copies a reply link for one player at
+    <code>gameboard.live/game-invites/rsvp/…</code>. That page is where a parent
+    says whether that player is coming.
+  </p>
+  <h3>How does the score stay up to date?</h3>
+  <p>
+    The spectator page asks the server for the latest score about every two
+    seconds. Spectators leave the page open. There is no app to install and no
+    refresh button they have to press.
+  </p>
+  <h3>Where is the score after the final whistle?</h3>
+  <p>
+    Tap <em>Final</em> on the console. The recap at
+    <code>gameboard.live/g/your-game-id/recap</code> shows the final score, and
+    the same people who had the spectator link can open it.
+  </p>
+  <h3>What if the gym wireless network drops during the game?</h3>
+  <p>
+    Keep scoring on the paper sheet from the
+    <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a>. The
+    saved score remains on the server. Catch the board up when the organizer
+    phone reconnects, and tell spectators they can switch to mobile data.
+  </p>
+
+  <p>
+    More basketball scoreboard guides are on the <a href="/guides">guides hub</a>.
+    Volunteer scorekeepers can follow
+    <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>,
+    and a school or PE (physical education) game can start from the
+    <a href="/for/schools">school basketball scoreboard</a> page. Questions go to
+    <a href="/contact">the GameBoard.live team</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  h3 {
+    margin-top: var(--space-3);
+    font-size: 1.15rem;
+  }
+</style>
