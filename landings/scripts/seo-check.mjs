@@ -167,6 +167,14 @@ const pages = [
     descriptionIncludes: 'phone controlled basketball scoreboard',
   },
   {
+    file: 'guides/share-live-scores.html',
+    path: '/guides/share-live-scores',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'live basketball score link',
+    descriptionIncludes: 'share live basketball score',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,
@@ -322,6 +330,7 @@ if (llms) {
     `${site}/guides`,
     `${site}/basketball-scoreboard`,
     `${site}/guides/phone-controlled-scoreboard`,
+    `${site}/guides/share-live-scores`,
     `${site}/new-game`,
     `${site}/g/{gameID}`,
     `${site}/chess`,
