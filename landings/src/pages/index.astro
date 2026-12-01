@@ -15,7 +15,13 @@ const useCases = [
   { icon: "🏀", title: "Basketball clubs", text: "Run league and friendly games with a proper scoreboard." },
   { icon: "🏫", title: "School tournaments", text: "Keep every court in sync across a busy event day." },
   { icon: "🤝", title: "Community leagues", text: "Give volunteers a tool that just works on any phone." },
-  { icon: "🏋️", title: "Training games", text: "Score scrimmages and drills without extra hardware." },
+  {
+    icon: "🏋️",
+    title: "Training games",
+    text: "Score scrimmages and drills without extra hardware.",
+    href: "/guides/scoreboard-without-hardware",
+    linkLabel: "Run a scoreboard website without dedicated hardware.",
+  },
 ];
 
 const features = [
@@ -79,13 +85,18 @@ const features = [
         <h2>Built for the way teams actually play</h2>
       </div>
       <div class="grid grid-4">
-        {useCases.map((u) => <FeatureCard icon={u.icon} title={u.title} description={u.text} />)}
+        {useCases.map((u) => (
+          <FeatureCard
+            icon={u.icon}
+            title={u.title}
+            description={u.text}
+            href={u.href}
+            linkLabel={u.linkLabel}
+          />
+        ))}
       </div>
       <p class="inbound">
-        Volunteer scorekeepers can follow
-        <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>
-        before tip-off. PE teachers and school coordinators can start at the
-        <a href="/for/schools">school basketball scoreboard</a> page.
+        Volunteer scorekeepers can follow <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a> before tip-off. PE teachers and school coordinators can start at the <a href="/for/schools">school basketball scoreboard</a> page.
       </p>
     </div>
   </section>
