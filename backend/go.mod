@@ -1,6 +1,6 @@
 module github.com/sneat-co/gameboard/backend
 
-go 1.26.0
+go 1.27.0
 
 toolchain go1.27.4
 
@@ -11,7 +11,7 @@ require (
 	github.com/dal-go/record v0.1.5
 	github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
-	github.com/sneat-co/sneat-go-core v0.87.2
+	github.com/sneat-co/sneat-go-core v0.87.3
 	github.com/strongo/logus v0.4.9
 	github.com/strongo/strongoapp v0.31.75
 	google.golang.org/api v0.317.0
