@@ -4,8 +4,10 @@ interface Props {
   title: string;
   description: string;
   badge?: string;
+  href?: string;
+  linkLabel?: string;
 }
-const { icon = "🏆", title, description, badge } = Astro.props;
+const { icon = "🏆", title, description, badge, href, linkLabel } = Astro.props;
 ---
 
 <article class="card">
@@ -14,7 +16,17 @@ const { icon = "🏆", title, description, badge } = Astro.props;
     {title}
     {badge && <span class="badge">{badge}</span>}
   </h3>
-  <p>{description}</p>
+  <p>
+    {description}
+    {
+      href && linkLabel && (
+        <>
+          {" "}
+          <a href={href}>{linkLabel}</a>
+        </>
+      )
+    }
+  </p>
 </article>
 
 <style>

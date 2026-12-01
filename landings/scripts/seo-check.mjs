@@ -175,6 +175,14 @@ const pages = [
     descriptionIncludes: 'share live basketball score',
   },
   {
+    file: 'guides/scoreboard-without-hardware.html',
+    path: '/guides/scoreboard-without-hardware',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'scoreboard website',
+    descriptionIncludes: 'scoreboard website',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,

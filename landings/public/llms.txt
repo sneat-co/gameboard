@@ -35,6 +35,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 - [Pricing](https://gameboard.live/pricing): the page lists a Free tier at $0. Club and Tournament prices are marked TBC. This file does not add prices beyond that page.
 - [About](https://gameboard.live/about): why the product exists
 - [Guides](https://gameboard.live/guides): basketball scoreboard guides and how a game runs on GameBoard.live
+- [Scoreboard website without dedicated hardware](https://gameboard.live/guides/scoreboard-without-hardware): how a club, school or community game runs a live scoreboard in a browser on a phone and any screen, and when a league still needs an official game clock or shot clock display
 - [How to keep score in basketball](https://gameboard.live/guides/how-to-keep-score-basketball): a volunteer scorekeeper walkthrough of recording free throws and field goals, checking the score at breaks, and using the GameBoard.live console
 - [Game clock vs shot clock in basketball](https://gameboard.live/guides/game-clock-vs-shot-clock): official game clock and shot clock rules, who runs each clock, and how FIBA, NBA, NCAA and NFHS lengths differ
 - [Resources](https://gameboard.live/resources): printable resources for volunteer basketball scorekeepers

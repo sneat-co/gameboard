@@ -1,0 +1,248 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "Scoreboard website without hardware — GameBoard.live";
+const description =
+  "A scoreboard website for club, school and community games: run a live basketball scoreboard without dedicated hardware on one phone and any browser screen.";
+const fibaEquipment =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf";
+const fibaDownloads =
+  "https://about.fiba.basketball/en/services/resource-hub/downloads";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="Scoreboard website: run a basketball scoreboard without hardware"
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "Scoreboard without hardware" },
+  ]}
+  kind="article"
+  datePublished="2026-12-01"
+>
+  <p>
+    A <a href="/">scoreboard website</a>, also called an online scoreboard, is a
+    live score that runs in a web browser so everyone watching sees the same
+    score. Dedicated scoreboard hardware is a fixed display and controller built
+    to show the score, such as a wall-mounted board in a gym. The scoreboard
+    controller is the page on a phone where one person records the score and key
+    game events. Big screen mode is that same public scoreboard opened with <code>?display=big</code>, a dark full-screen layout shown on a television
+    (TV), or on a laptop connected by a High-Definition Multimedia Interface
+    (HDMI) cable to a TV or projector. The phone and the screen each need a connection,
+    on Wi-Fi (a wireless local network) or on mobile data. On GameBoard.live the
+    controller, the big screen and the spectator link show the same live board.
+    The <a href="/features">features page</a> lists what that board does today,
+    and the <a href="/guides">guides</a> hub collects the other setup pages.
+  </p>
+
+  <h2>What you need</h2>
+  <p>
+    A club, school or community game needs three things:
+  </p>
+  <ul>
+    <li>
+      <strong>One phone to control it.</strong> The scorekeeper signs in and
+      opens the organizer console. That phone is the scoreboard controller.
+    </li>
+    <li>
+      <strong>Any screen with a web browser.</strong> A smart TV can open the
+      scoreboard in its browser. A laptop can too, including one connected by
+      an HDMI cable to a TV or projector in the hall.
+    </li>
+    <li>
+      <strong>A link for spectators.</strong> Anyone with the link opens the
+      public scoreboard on their own phone.
+    </li>
+  </ul>
+  <p>
+    Bring a charged phone, and set out a paper score sheet before tip-off. The <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a> lists that setup for the scorer's table.
+  </p>
+
+  <h2>Set it up</h2>
+  <ol>
+    <li>
+      <a href="/new-game">Create a game</a> and enter the two team names and
+      colours. You can fill in the form before signing in. Saving the game to
+      an account requires sign-in. GameBoard.live then opens the game's
+      settings page, where you can add the date, time and venue. The address
+      looks like <code>gameboard.live/g/your-game-id/settings</code>.
+    </li>
+    <li>
+      On the scorekeeper's phone, open the organizer console. Sign in with the
+      account that created the game. From game settings, change <code>/settings</code> to <code>/console</code>. The console address is <code>gameboard.live/g/your-game-id/console</code>. If you started from <a href="/game-invites/new">Organize a team game</a>, the roster page has
+      an <em>Open live scoring console</em> button that goes to the same
+      console. Tap <em>Go live</em> when the game is about to start. The
+      console records the score and key game events. Each tap is saved on
+      GameBoard.live, and the board requests the latest score about every two
+      seconds.
+    </li>
+    <li>
+      On the screen in the hall, open the same address without <code>/console</code> and add <code>?display=big</code>: <code>gameboard.live/g/your-game-id?display=big</code>. That is big screen
+      mode. Opening that address does not require an account. On a smart TV, type the address into
+      the TV's browser. To use a television with a laptop, connect the laptop
+      with an HDMI cable and open the address on the laptop.
+    </li>
+    <li>
+      Copy the spectator link from the browser's address bar and send it to
+      the people watching. The link is the game's address with nothing after
+      the game ID (identifier): <code>gameboard.live/g/your-game-id</code>. <a href="/guides/share-live-scores">How to share a live basketball score</a> covers who to send it to and how to test it on a second phone before
+      tip-off.
+    </li>
+    <li>
+      After the final whistle, tap <em>Final</em> on the console. The public
+      recap at <code>gameboard.live/g/your-game-id/recap</code> shows the final
+      score.
+    </li>
+  </ol>
+  <p>
+    <a href="/guides/phone-controlled-scoreboard">How to control a basketball scoreboard from your phone</a> walks through the console in more detail. <a href="/basketball-scoreboard">Setting up the scoreboard for a club, school or community gym</a> covers the same game day from the gym's point of view.
+  </p>
+
+  <h2>Realistic limits</h2>
+  <h3>Wi-Fi and mobile data</h3>
+  <p>
+    The score is stored on GameBoard.live. The public scoreboard, the big
+    screen and the console each request the latest score about every two
+    seconds, whether they are on the venue's Wi-Fi or on mobile data. When a
+    screen loses its connection, it keeps showing the last score it received,
+    and it catches up on the next refresh after the connection returns. Record
+    points while the controller phone has a connection. If the phone drops off
+    during a tap, that tap is not saved. After it reconnects, compare the board
+    with the paper score sheet and record any missing points.
+  </p>
+  <h3>Screen size and viewing distance</h3>
+  <p>
+    Big screen mode is a dark full-screen layout. Check from where spectators will stand that the score is readable.
+    A larger television or a projector is easier to read from the far side of
+    a hall. Before tip-off, stand where the spectators will stand and read the
+    score. If it is hard to read, use a larger screen, move the display closer,
+    or send the spectator link so people can follow on their phones.
+  </p>
+  <h3>Battery</h3>
+  <p>
+    The controller phone needs enough charge for the whole game. Keep a charger
+    at the scorer's table. If that phone switches off, sign in with the same
+    account on another phone and open the console again. The game continues
+    from the saved score.
+  </p>
+  <h3>A paper score sheet</h3>
+  <p>
+    Keep a paper score sheet at the scorer's table, with two pens, and update
+    it as the points happen. <a href="/guides/how-to-keep-score-basketball">How to keep score in basketball</a> walks through recording field goals and free throws on that sheet. The <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a> is the printable list for the same steps. The sheet is the
+    backup when the Wi-Fi drops, and it is the record you compare with the
+    recap after the final whistle.
+  </p>
+
+  <h2>When dedicated hardware still makes sense</h2>
+  <p>
+    A scoreboard website fits a training session, a school lesson or a
+    community game that needs the live score on a screen the venue already
+    has. <a href="/for/schools">Schools and PE (physical education) lessons</a> are a common case: one phone, a classroom TV or projector, and a spectator
+    link.
+  </p>
+  <p>
+    A competition whose rules require an official game clock or shot clock
+    display uses equipment built for that job. The <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026 — Basketball Equipment</a> (valid as of 1 October 2026), published in FIBA's <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">downloads</a>, specifies that equipment. FIBA (the International Basketball Federation)
+    divides competitions into Level 1 (its national-team and club competitions,
+    plus other elite competitions) and Level 2 (any other competition). The
+    appendix says Level 2 competitions respect the technical specifications as
+    well.
+  </p>
+  <p>
+    For Level 1, section 3.1 calls for large scoreboards or videoboards, clearly
+    visible to everyone involved in the game, including the spectators. Section
+    3.3 includes a digital countdown game clock on the scoreboard: minutes and
+    seconds, and seconds and tenths of a second in the last minute of each
+    quarter or overtime. Section 4.1 says the main game clock for Level 1 is a
+    digital countdown clock with an automatic signal when the display shows
+    zero, able to show those tenths in the last minute, and placed so it is
+    clearly visible to everyone involved, including the spectators. Section 5.1
+    says the shot clock has its own control unit for the shot clock operator,
+      a very loud automatic signal at the end of the shot clock period, and a
+    display that counts down in seconds. For Level 1, section 5.6 places that
+    display, together with a duplicate game clock, on each backboard support or
+    hanging from the ceiling, clearly visible to everyone involved, including
+    the spectators.
+  </p>
+  <p>
+    Table 2 of the same appendix gives digit heights for that equipment. For
+    Level 1 the game clock and the score are at least 300 mm high. The
+    recommendation for Level 2 is at least 250 mm. A league that applies this
+    equipment appendix uses a scoreboard built to those rules. Check your
+    competition's rules before the game. The <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a> guide explains what each clock is, who runs it at the scorer's table, and
+    how official FIBA, NBA (National Basketball Association), NCAA (National
+    Collegiate Athletic Association) and NFHS (National Federation of State
+    High School Associations) lengths differ. Local leagues may use their own
+    rules.
+  </p>
+
+  <h2>Scoreboard website and dedicated hardware, side by side</h2>
+  <table>
+    <caption>What each setup is for</caption>
+    <thead>
+      <tr>
+        <th scope="col">Question</th>
+        <th scope="col">Scoreboard website</th>
+        <th scope="col">Dedicated scoreboard hardware</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">What it is</th>
+        <td>A live score in a web browser.</td>
+        <td>A fixed display and controller built to show the score.</td>
+      </tr>
+      <tr>
+        <th scope="row">What you use on the day</th>
+        <td>One signed-in phone, any screen with a browser, and a spectator link.</td>
+        <td>The installed board and its control panel.</td>
+      </tr>
+      <tr>
+        <th scope="row">A game it suits</th>
+        <td>
+          A club training session, a school lesson, or a community game that
+          needs the live score on a screen the venue already has.
+        </td>
+        <td>
+          A competition whose rules require an official game clock or shot
+          clock display.
+        </td>
+      </tr>
+    </tbody>
+  </table>
+  <p>
+    Plans are on the <a href="/pricing">pricing page</a>. To start a game, <a href="/new-game">create a game</a>. Questions go to <a href="/contact">the GameBoard.live team</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 0.95rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-bg-elevated);
+  }
+  code {
+    font-size: 0.9em;
+  }
+  h3 {
+    margin-top: var(--space-3);
+    font-size: 1.15rem;
+  }
+</style>
