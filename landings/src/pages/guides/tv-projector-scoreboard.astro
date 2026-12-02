@@ -1,0 +1,284 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "Basketball scoreboard on TV — GameBoard.live";
+const description =
+  "Show a basketball scoreboard on TV or a projector: open big screen mode in a browser, keep score from a phone, and check the gym display is readable.";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="Show a basketball scoreboard on a TV or projector"
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "TV or projector scoreboard" },
+  ]}
+  kind="article"
+  datePublished="2026-12-02"
+>
+  <p>
+    <a href="/">GameBoard.live</a> is an online basketball scoreboard: a live
+    score that runs in a web browser. Big screen mode is that public scoreboard
+    opened with <code>?display=big</code>, a dark layout at least as tall as the
+    browser window, with the scores in the middle. The venue display is the
+    television (TV) or projector that shows the page, in the TV's own browser or
+    on a computer connected with a High-Definition Multimedia Interface (HDMI)
+    cable. The scoreboard controller is the signed-in page on a phone where one
+    person records the score and key game events. The phone and the venue
+    display each need a connection, on Wi-Fi (a wireless local network) or on
+    mobile data. The controller and the venue display show the same live board.
+    The <a href="/features">features page</a> lists what that board does today,
+    and the <a href="/guides">guides</a> hub collects the other setup pages.
+  </p>
+
+  <h2>What you use</h2>
+  <ul>
+    <li>
+      <strong>A phone for the scoreboard controller.</strong> Sign in with the
+      account that created the game, then open the organizer console.
+    </li>
+    <li>
+      <strong>A venue display with a web browser.</strong> A smart TV can open
+      the scoreboard in its browser. A computer can too, including one connected
+      by an HDMI cable to a TV or projector.
+    </li>
+    <li>
+      <strong>A connection on each device.</strong> The score is stored on
+      GameBoard.live. The phone and the venue display each request the latest
+      score about every two seconds.
+    </li>
+  </ul>
+  <p>
+    Opening the venue display does not require an account. Saving the game and
+    opening the console do. Bring a charger for the phone, and set out a paper
+    score sheet before tip-off. The printable <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a> is the full list for the scorer's table.
+  </p>
+
+  <h2>Open big screen mode</h2>
+  <ol>
+    <li>
+      <a href="/new-game">Create a game</a> and enter the two team names and
+      colours. You can fill in the form before signing in. Saving the game to
+      an account requires sign-in. GameBoard.live then opens the game's
+      settings page. The address looks like <code>gameboard.live/g/your-game-id/settings</code>. The game id
+      (identifier) is the long string in that address.
+    </li>
+    <li>
+      On the venue display, open the same game without <code>/settings</code> and add <code>?display=big</code>: <code>gameboard.live/g/your-game-id?display=big</code>. That address is
+      the big screen scoreboard. To display the scoreboard on a TV with its own
+      browser, type the address there. To put a scoreboard on a projector, or
+      on a television that has no browser, connect a computer with an HDMI
+      cable and open the address in the computer's browser. Choose the input on
+      the television or projector that matches that cable.
+    </li>
+    <li>
+      On the scorekeeper's phone, sign in with the account that created the
+      game and open the organizer console. From game settings, change <code>/settings</code> to <code>/console</code>. The console address is <code>gameboard.live/g/your-game-id/console</code>. If you started from <a href="/game-invites/new">Organize a team game</a>, the roster page has
+      an <em>Open live scoring console</em> button that goes to the same
+      console. <a href="/guides/phone-controlled-scoreboard">How to control a basketball scoreboard from your phone</a> walks through that page.
+    </li>
+    <li>
+      Tap <em>Go live</em> on the console when the game is about to start. Within
+      a couple of seconds the venue display should show the status as live.
+    </li>
+  </ol>
+  <p>
+    The spectator link is the game address with nothing after the game id: <code>gameboard.live/g/your-game-id</code>. People who cannot read the gym
+    screen open that link on their own phones. <a href="/guides/share-live-scores">How to share a live basketball score</a> covers who to send it to and how to test it on a second phone. <a href="/basketball-scoreboard">Setting up the scoreboard for a club, school or community gym</a> covers the same game day from the gym's point of view.
+  </p>
+
+  <h2>Control the score from the phone</h2>
+  <p>
+    The console shows the same board as the venue display, with two groups of
+    buttons underneath. Only the account that created the game can save those
+    taps.
+  </p>
+  <ul>
+    <li>
+      <strong>Timekeeper:</strong> <em>Go live</em>, <em>Period 1</em>, <em>Start clock</em>, <em>Stop clock</em>, <em>Possession away</em>, <em>Timeout home</em>, and <em>Final</em>.
+    </li>
+    <li>
+      <strong>Scorekeeper:</strong> <em>Home FT</em> (1 point), <em>Home +2</em>, <em>Home +3</em>, <em>Away +2</em>, <em>Away foul</em>, <em>Sub home</em>,
+      and <em>Home +2</em> with a sample assist. Away points are recorded with <em>Away +2</em>.
+    </li>
+  </ul>
+  <p>
+    <em>Period 1</em> sets the period on the board to 1. <em>Start clock</em> sets the game clock to 10:00 and marks it running. <em>Stop clock</em> sets
+    the game clock to 9:00 and marks it paused. The time on the board stays at
+    the value from the last clock tap. The two-second refresh updates the score,
+    and it leaves that clock time as it is. The venue display has no shot clock.
+    The <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a> guide explains those two official clocks, and <a href="/guides/scoreboard-without-hardware">running a scoreboard without dedicated hardware</a> covers when a competition still uses a wall-mounted board for them.
+  </p>
+  <p>
+    <em>Sub home</em> adds a sample on-court label. At a youth game, leave that
+    button unused. <a href="/guides/share-live-scores">Sharing a live score</a> explains what to leave off the public page, including children's names.
+  </p>
+
+  <h2>What the gym screen shows</h2>
+  <p>
+    Big screen mode uses a dark background, light text, a green home score, a
+    blue away score and a yellow clock. The home score is green and the away
+    score is blue on every game. The colours chosen on the new-game form are
+    stored with the game, and this layout keeps the green and blue numbers.
+  </p>
+  <p>The dark layout shows:</p>
+  <ul>
+    <li>The home score and the away score.</li>
+    <li>The status, such as scheduled, live or final.</li>
+    <li>The period number.</li>
+    <li>
+      The game clock as minutes and seconds, with a play mark while it is marked
+      running and a pause mark while it is marked stopped.
+    </li>
+    <li>
+      Team fouls for home and away, and a <em>HOME BONUS</em> mark once the away
+      side has 5 fouls.
+    </li>
+    <li>Timeouts used, and which side has possession.</li>
+    <li>An on-court line for the home side.</li>
+  </ul>
+  <p>
+    The two team names appear in the browser tab title once the game has loaded.
+    The dark layout shows the scores. A <em>GameBoard</em> title bar sits above
+    the dark layout, and a <em>Follow home team</em> button sits below it.
+    Following asks for an account and does not change the score. On a touch
+    screen, leave that button alone during the game. Scroll until the two scores
+    sit in the middle of the gym picture.
+  </p>
+
+  <h2>Make the gym display readable</h2>
+  <h3>Use the browser's full-screen control</h3>
+  <p>
+    The dark layout is at least as tall as the browser window. The title bar
+    above it can push the scores down the page. Use the browser's full-screen
+    control when it offers one, so the address bar stays off the picture, then
+    scroll until the scores fill the middle of the screen.
+  </p>
+  <h3>Turn off screen sleep</h3>
+  <p>
+    Open the power or sleep setting on the television and on the computer, and
+    turn off the timer that blanks the screen after a few minutes with no
+    clicks. The scoreboard page does not move a pointer, so a sleep timer can
+    hide the score during play. Leave the display on for the whole game, and
+    plug the computer in so it does not sleep when the battery setting takes
+    over.
+  </p>
+  <h3>Check the viewing distance</h3>
+  <p>
+    Before tip-off, stand where the furthest spectator will sit and read both
+    scores. If they are hard to read, use a larger television, move the
+    projector screen closer to the stands, or send the spectator link so people
+    can follow on a phone.
+  </p>
+  <h3>Keep the contrast</h3>
+  <p>
+    The dark background and the light text are there so the score stands out.
+    If a projector picture looks washed out, dim the lights around the screen
+    and raise the picture with the projector's brightness control. Confirm the
+    green home score, the blue away score and the yellow clock are still easy
+    to tell apart from the seats.
+  </p>
+
+  <h2>A wired fallback when Wi-Fi is unreliable</h2>
+  <p>
+    An HDMI cable sends the computer's picture to the television or projector.
+    The score still comes from the internet. The computer asks GameBoard.live
+    for the latest score about every two seconds, the same way the console and
+    the spectator link do.
+  </p>
+  <p>
+    When the gym Wi-Fi drops as the stands fill up, give the computer a
+    connection that does not use that Wi-Fi. Plug it into the venue's wired
+    network with an Ethernet cable (a wired local-network cable) when a socket
+    is free. Keep the scorekeeper's phone on mobile data, so a tap still saves
+    when the gym wireless network is the problem. A tap made while the phone is
+    offline is not saved. After the phone reconnects, compare the board with
+    the paper score sheet and record any missing points.
+  </p>
+  <p>
+    If the venue display loses its connection, it keeps the last score it
+    received and catches up on the next refresh after the connection returns.
+    The paper score sheet at the table is the record for that gap. <a href="/guides/how-to-keep-score-basketball">How to keep score in basketball</a> walks through the sheet.
+  </p>
+
+  <h2>Pre-game checklist</h2>
+  <p>Run through this while the court is still empty:</p>
+  <ol>
+    <li>
+      Power on the television or projector. If you are using a computer, connect
+      the HDMI cable and select that input.
+    </li>
+    <li>
+      Open <code>gameboard.live/g/your-game-id?display=big</code> and confirm the
+      dark layout and the two scores.
+    </li>
+    <li>
+      Turn off screen sleep on the television and on the computer, and plug the
+      computer in.
+    </li>
+    <li>
+      On the phone, open the console and tap <em>Go live</em>. Within a couple
+      of seconds the venue display should show the status as live. Tap <em>Period 1</em> so the board shows period 1.
+    </li>
+    <li>Stand at the far side of the gym and read both scores.</li>
+    <li>
+      Put a paper score sheet, two pens and a phone charger at the scorer's
+      table.
+    </li>
+  </ol>
+  <p>
+    The printable <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a> is the rest of the game-day list, including marking the game final and
+    sharing the recap. A school or PE (physical education) lesson can start from
+    the <a href="/for/schools">school basketball scoreboard</a> page.
+  </p>
+
+  <h2>After the final whistle</h2>
+  <p>
+    Tap <em>Final</em> on the console. The public recap at <code>gameboard.live/g/your-game-id/recap</code> shows the final score. Leave
+    the venue display on that game until you have checked the recap against the
+    paper sheet.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Does the television need a GameBoard.live account?</h3>
+  <p>
+    It does not. The big-screen address opens in a browser with no sign-in. The
+    account is for the phone that runs the console.
+  </p>
+  <h3>Does the game clock count down on its own?</h3>
+  <p>
+    <em>Start clock</em> shows 10:00 and a play mark. <em>Stop clock</em> shows
+    9:00 and a pause mark. The number stays there until the next clock tap. A
+    competition that needs an official countdown uses a clock built for that
+    job. The <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a> guide sets out those official clocks.
+  </p>
+  <h3>Where is the shot clock?</h3>
+  <p>
+    This scoreboard has no shot clock. It shows the game clock value the console
+    last set, together with the score, the period, fouls, timeouts and
+    possession.
+  </p>
+  <h3>What if the gym wireless network drops?</h3>
+  <p>
+    Keep scoring on the paper sheet. Move the computer onto an Ethernet cable
+    when the venue has a socket, and keep the scorekeeper's phone on mobile
+    data. The venue display keeps the last score it received, then catches up
+    when its connection returns.
+  </p>
+
+  <p>
+    More basketball scoreboard guides are on the <a href="/guides">guides hub</a>.
+    Plans are on the <a href="/pricing">pricing page</a>. Questions go to <a href="/contact">the GameBoard.live team</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  h3 {
+    margin-top: var(--space-3);
+    font-size: 1.15rem;
+  }
+  code {
+    font-size: 0.9em;
+  }
+</style>

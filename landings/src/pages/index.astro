@@ -7,7 +7,13 @@ import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd } from "../site-meta";
 const steps = [
   { n: "1", title: "Create a game", text: "Add team names and start a new match in seconds." },
   { n: "2", title: "Control score & clock", text: "Tap to score and run the game clock from your phone." },
-  { n: "3", title: "Display on TV/projector", text: "Open big screen mode on any display in the venue." },
+  {
+    n: "3",
+    title: "Display on TV/projector",
+    text: "Open big screen mode on any display in the venue.",
+    href: "/guides/tv-projector-scoreboard",
+    linkLabel: "Show a basketball scoreboard on a TV or projector.",
+  },
   { n: "4", title: "Share live link", text: "Send spectators a link to follow the score live." },
 ];
 
@@ -26,7 +32,13 @@ const useCases = [
 
 const features = [
   { icon: "📊", title: "Live scoreboard", description: "A clear, real-time score that updates the moment you tap." },
-  { icon: "📺", title: "Big screen mode", description: "Full-screen display tuned for TVs and projectors." },
+  {
+    icon: "📺",
+    title: "Big screen mode",
+    description: "Full-screen display tuned for TVs and projectors.",
+    href: "/guides/tv-projector-scoreboard",
+    linkLabel: "Show a basketball scoreboard on a TV or projector.",
+  },
   { icon: "📱", title: "Mobile spectator view", description: "Spectators follow the score on their own phones." },
   { icon: "⏱️", title: "Game clock", description: "Start, stop and adjust the clock with one hand." },
   { icon: "🎨", title: "Team names & colours", description: "Brand each game with your team names and colours." },
@@ -69,7 +81,15 @@ const features = [
             <li class="step">
               <span class="step-n">{s.n}</span>
               <h3>{s.title}</h3>
-              <p>{s.text}</p>
+              <p>
+                {s.text}
+                {s.href && s.linkLabel && (
+                  <>
+                    {" "}
+                    <a href={s.href}>{s.linkLabel}</a>
+                  </>
+                )}
+              </p>
             </li>
           ))
         }
@@ -111,7 +131,14 @@ const features = [
       <div class="grid grid-3">
         {
           features.map((f) => (
-            <FeatureCard icon={f.icon} title={f.title} description={f.description} badge={f.badge} />
+            <FeatureCard
+              icon={f.icon}
+              title={f.title}
+              description={f.description}
+              badge={f.badge}
+              href={f.href}
+              linkLabel={f.linkLabel}
+            />
           ))
         }
       </div>

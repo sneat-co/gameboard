@@ -183,6 +183,14 @@ const pages = [
     descriptionIncludes: 'scoreboard website',
   },
   {
+    file: 'guides/tv-projector-scoreboard.html',
+    path: '/guides/tv-projector-scoreboard',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'basketball scoreboard on tv',
+    descriptionIncludes: 'basketball scoreboard on tv',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,
@@ -339,6 +347,7 @@ if (llms) {
     `${site}/basketball-scoreboard`,
     `${site}/guides/phone-controlled-scoreboard`,
     `${site}/guides/share-live-scores`,
+    `${site}/guides/tv-projector-scoreboard`,
     `${site}/new-game`,
     `${site}/g/{gameID}`,
     `${site}/chess`,
