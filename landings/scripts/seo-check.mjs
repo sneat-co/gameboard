@@ -151,6 +151,14 @@ const pages = [
     descriptionIncludes: 'basketball scorekeeper checklist',
   },
   {
+    file: 'resources/basketball-score-sheet.html',
+    path: '/resources/basketball-score-sheet',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'basketball score sheet',
+    descriptionIncludes: 'basketball score sheet',
+  },
+  {
     file: 'for/schools.html',
     path: '/for/schools',
     indexable: true,

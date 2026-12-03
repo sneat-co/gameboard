@@ -1,0 +1,1086 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "Printable basketball score sheet — GameBoard.live";
+const description =
+  "A printable basketball score sheet for volunteer scorekeepers: record points by player, the running score, fouls and timeouts by period, on A4 or US Letter.";
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/downloads";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsTimers =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/4d54d9228d/2026-27-nfhs-basketball-scorers-timers-sheets-final.pdf";
+
+const teams = [
+  { id: "home", label: "Home" },
+  { id: "away", label: "Away" },
+] as const;
+const rosterCount = 12;
+const runningCount = 16;
+const quarters = [
+  { id: "q1", abbr: "Q1", title: "First quarter" },
+  { id: "q2", abbr: "Q2", title: "Second quarter" },
+  { id: "q3", abbr: "Q3", title: "Third quarter" },
+  { id: "q4", abbr: "Q4", title: "Fourth quarter" },
+  { id: "ot", abbr: "OT", title: "Overtime" },
+] as const;
+const timeoutGroups = [
+  { id: "h1", label: "First half", boxes: 5 },
+  { id: "h2", label: "Second half", boxes: 5 },
+  { id: "ot", label: "Overtime", boxes: 3 },
+] as const;
+
+const exampleHome = [
+  { jersey: "4", fouls: 0, points: "4" },
+  { jersey: "7", fouls: 0, points: "1" },
+  { jersey: "5", fouls: 0, points: "" },
+  { jersey: "9", fouls: 0, points: "" },
+  { jersey: "12", fouls: 0, points: "" },
+];
+const exampleAway = [
+  { jersey: "11", fouls: 0, points: "3" },
+  { jersey: "8", fouls: 1, points: "" },
+  { jersey: "3", fouls: 0, points: "" },
+  { jersey: "6", fouls: 0, points: "" },
+  { jersey: "15", fouls: 0, points: "" },
+];
+const exampleRunning = [
+  { period: "Q1", team: "Northside", jersey: "4", points: "2", home: "2", away: "0" },
+  { period: "Q1", team: "Harbour", jersey: "11", points: "3", home: "2", away: "3" },
+  { period: "Q1", team: "Northside", jersey: "7", points: "1", home: "3", away: "3" },
+  { period: "Q1", team: "Northside", jersey: "4", points: "2", home: "5", away: "3" },
+];
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="Printable basketball score sheet"
+  breadcrumbs={[
+    { name: "Resources", href: "/resources" },
+    { name: "Basketball score sheet" },
+  ]}
+  kind="article"
+  datePublished="2026-12-03"
+  collectionPath="/resources"
+>
+  <p>
+    A basketball score sheet is the paper record a scorekeeper fills in during a
+    game: points by player, the running score, fouls and timeouts by period. A
+    printable basketball score sheet is that same record set out so it prints on
+    A4 or US (United States) Letter and can be filled in with a pen or in the
+    form on this page. A basketball scorebook is the set of those sheets kept
+    for a team or a competition, one game on each sheet. A scorekeeper, called
+    the scorer at a FIBA (International Basketball Federation) game, is the table
+    official who writes the sheet. A running score is each team's updated point
+    total after every made basket. A foul is illegal contact, or a behaviour
+    penalty, charged on the sheet. A timeout, written <em>time-out</em> in the
+    FIBA rules, is a stop in play requested by a coach. A period is one quarter
+    of the game, or an overtime period if the score is tied. A field goal is a
+    basket scored from open play. A free throw is an unopposed shot from the
+    free-throw line. A live scoreboard is a score display that updates when the
+    scorekeeper records a point. NFHS (National Federation of State High School
+    Associations) is the body whose basketball rules many United States high
+    schools use, and its scorer instructions call the official record a
+    scorebook. Point values, foul limits and timeout allowances on this page
+    come from the <a href={fibaRules} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026</a> and from the <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">NFHS 2026-27 scorer and timer instructions</a>. Recording a basket, step by step, is in <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>, and the game-day list is the <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a>.
+  </p>
+
+  <p class="howto">
+    <strong>How to print.</strong> Choose A4 or US Letter in the print dialog,
+    and leave the margin at about 12 millimetres. The blank sheet starts on a new page.
+    The worked example starts on the page after that. Instructions print first.
+    Use two pens. This layout is an original volunteer sheet for a club, a
+    school or a community game. It is not the scoresheet in Appendix B of the
+    FIBA rules, and it is not the scorebook a state association issues. For an
+    official game, use the sheet that competition gives the scorer.
+  </p>
+  <p class="print-hide">
+    <button type="button" class="print-btn" onclick="window.print()">
+      Print this score sheet
+    </button>
+  </p>
+
+  <h2>Which rules the numbers come from</h2>
+  <p>
+    FIBA is the default below, because Basketball Ireland and most European
+    leagues play under FIBA rules. The rulebook cited here is the <a href={fibaRules} target="_blank" rel="noopener noreferrer">Official Basketball Rules 2026, v1.1</a> (valid as of 1 October 2026), from FIBA's <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">downloads</a> library. Where a United States high school game differs, the note says so
+    and points at the <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a> page and the 2026-27 scorer and timer instructions. Confirm the rule set
+    with the referee before tip-off, and write it on the sheet. Local leagues
+    may use house rules.
+  </p>
+  <ul>
+    <li>
+      <strong>Points.</strong> FIBA Article 16.2.1: a goal released from a free
+      throw counts 1 point, a goal released from the 2-point area counts 2, and
+      a goal released from the 3-point area counts 3. The NFHS scorer
+      instructions say to record a successful field goal as 2 or 3, and to
+      record each free-throw attempt and each successful free throw.
+    </li>
+    <li>
+      <strong>Player fouls.</strong> FIBA Article 41.1: a player who has
+      committed 5 fouls must leave the game. The NFHS scorer instructions say to
+      notify the nearer official when a player is charged with a fifth foul
+      (personal or technical). This sheet has five foul boxes for that reason.
+    </li>
+    <li>
+      <strong>Team fouls.</strong> FIBA Article 42.1.1: a team is in the team
+      foul penalty situation after it has committed 4 team fouls in a quarter.
+      Article 42.2.1: each following personal foul on a player who is not
+      shooting is then penalised by 2 free throws. Article 42.1.3: team fouls in
+      each overtime count as fourth-quarter team fouls. A shooting foul is
+      separate. Article 34.2.2: if the shot is successful, the goal counts and
+      the fouled player also has 1 free throw; if a 2-point shot misses, 2 free
+      throws; if a 3-point shot misses, 3 free throws. The NFHS scorer
+      instructions say to notify the nearer official when the bonus penalty is
+      in effect after the fifth team foul in each quarter. That bonus is two
+      free throws for a common foul other than a player-control foul. The same
+      instructions say to display the bonus panel after the penalty for the
+      fourth team foul has been administered. Ask the referee which foul starts
+      the free throws, and write the answer on the rule-set line.
+    </li>
+    <li>
+      <strong>Timeouts.</strong> FIBA Article 18.2.1: each time-out lasts 1
+      minute. Article 18.2.5: each team may be granted 2 time-outs in the first
+      half, 3 in the second half (at most 2 of those when the game clock shows
+      2:00 or less in the fourth quarter), and 1 in each overtime. Article
+      18.2.6: unused time-outs are not carried over to the next half or
+      overtime. Article 49.1: the scorer notifies the head coach, through a
+      referee, when that coach has no time-out left in the half or overtime.
+      The NFHS timer instructions say a charged time-out lasts 60 seconds or 30
+      seconds. The scorer instructions say to record each charged time-out (who
+      and when) and to notify the official when a team has used its allotted
+      time-outs or taken an excess time-out. Those instructions do not print
+      the allotted number, so confirm it with the referee. Empty boxes on this
+      sheet are spare writing space, not extra time-outs.
+    </li>
+    <li>
+      <strong>Period length.</strong> FIBA Article 8.1: four quarters of 10
+      minutes. Article 8.7: if the score is tied, as many overtimes of 5 minutes
+      as are needed. The NFHS timer instructions for teams of high school age:
+      four quarters of eight minutes, and extra periods of four minutes. Write
+      the length the referee confirms. Younger teams may play shorter quarters.
+    </li>
+    <li>
+      <strong>Which paper wins.</strong> FIBA Article 49.2: if the scoreboard
+      and the scoresheet disagree and the difference cannot be resolved, the
+      scoresheet takes precedence and the scoreboard is corrected to match it.
+      The NFHS scorer instructions: in a controversy, the official scorebook is
+      accepted unless the referee has knowledge that lets the referee rule
+      otherwise. Article 49.3: when an error on the FIBA scoresheet is spotted
+      during the game, the scorer consults the crew chief (the lead referee) at
+      the first dead ball and corrects it within the limits in Article 45.
+    </li>
+  </ul>
+
+  <h2>How to fill in the sheet</h2>
+  <p>
+    The steps follow the blank sheet, then the <a href="#worked-example">worked example</a> of one fictional quarter. A
+    dead ball is a moment when the ball is not live, such as after the referee's
+    whistle. The scorer's table is the courtside desk where the scorer sits.
+  </p>
+  <ol>
+    <li>
+      Before tip-off, write the competition, the date, the venue, the rule set,
+      the period length and your name. Write each team name and colour, then
+      each jersey and name. Leave unused rows blank. FIBA Article 49.1 includes
+      the names and numbers of the starters and of substitutes who enter. The
+      NFHS scorer instructions say the roster, with numbers, and the starting
+      lineup are supplied 10 minutes before the scheduled start.
+    </li>
+    <li>
+      When a basket is made, use the next running-score line. Write the period,
+      the team, the jersey and the points (1, 2 or 3 under FIBA Article 16.2.1),
+      then the new home total and the new away total. Add those points to that
+      player's points box. Do not add a line for a miss. A missed free throw can
+      go in Notes. Article 49.1 says the running summary is the goals and the
+      free throws that are made.
+    </li>
+    <li>
+      When a foul is charged to a player, mark the next foul box on that
+      jersey's row. On the fifth mark, tell the referee: under FIBA Article 41.1
+      that player must leave, and the NFHS scorer instructions say to notify the
+      nearer official. Then write the new team-foul count for that quarter.
+    </li>
+    <li>
+      Award free throws the way the rules section describes. A non-shooting foul
+      is not automatically two shots. Under FIBA it becomes two free throws only
+      after that team is already in the penalty (4 team fouls in the quarter).
+      A shooting foul follows Article 34.2.2 even earlier.
+    </li>
+    <li>
+      When a coach is granted a timeout, mark one box for that half or for
+      overtime. Under NFHS, write 60 seconds or 30 seconds in Notes, and who
+      asked. Do not count empty boxes as time-outs still available. Use the
+      allowance in the rules section, or the number the referee gave you.
+    </li>
+    <li>
+      At the end of each quarter, copy each team's running total into the period
+      summary. Add the player-points column. The two totals should match. On the
+      official FIBA scoresheet, Appendix B.11.4 asks the scorer to circle the
+      latest running total instead; this volunteer sheet uses the summary row
+      for the same check. The NFHS scorer instructions say to compare individual
+      scores with the running score at the end of each half.
+    </li>
+    <li>
+      If a basket is written on the wrong team, wait for a dead ball, tell the
+      referee, and correct the line and both running totals. Cross out the wrong
+      figure and write the new one. Do not erase so hard that the old figure
+      disappears. The <a href="/guides/how-to-keep-score-basketball">how to keep score</a> guide walks through one correction. Which document wins is in the rules
+      section above.
+    </li>
+    <li>
+      After the final whistle, write the final score, check it against the
+      player points, and write your name. The referee signs if your league asks.
+      The <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a> covers telling both coaches and marking the game final.
+    </li>
+  </ol>
+  <p>
+    If the running-score table fills up, print the page again and write
+    "running score, continued" on the second copy. Keep the copies together.
+  </p>
+
+  <form
+    id="blank-score-sheet"
+    class="scoresheet sheet-start"
+    aria-labelledby="blank-heading"
+    autocomplete="off"
+    onsubmit="return false"
+  >
+    <h2 id="blank-heading">Blank basketball score sheet</h2>
+    <p class="sheet-lead">
+      One game. Write in the boxes, or type and then print. Leave unused rows
+      empty. <abbr title="First quarter">Q1</abbr>, <abbr title="Second quarter">Q2</abbr>, <abbr title="Third quarter">Q3</abbr> and <abbr title="Fourth quarter">Q4</abbr> are the four quarters. <abbr title="Overtime">OT</abbr> is overtime.
+    </p>
+
+    <table class="meta">
+      <caption>Game</caption>
+      <tbody>
+        <tr>
+          <th scope="row"><label for="competition">Competition</label></th>
+          <td><input id="competition" type="text" maxlength="80" /></td>
+          <th scope="row"><label for="game-date">Date</label></th>
+          <td><input id="game-date" type="text" maxlength="40" /></td>
+        </tr>
+        <tr>
+          <th scope="row"><label for="venue">Venue</label></th>
+          <td><input id="venue" type="text" maxlength="80" /></td>
+          <th scope="row"><label for="rule-set">Rule set</label></th>
+          <td><input id="rule-set" type="text" maxlength="40" /></td>
+        </tr>
+        <tr>
+          <th scope="row"><label for="period-length">Period length</label></th>
+          <td><input id="period-length" type="text" maxlength="40" /></td>
+          <th scope="row"><label for="scorer-name">Scorer</label></th>
+          <td><input id="scorer-name" type="text" maxlength="60" /></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="teams">
+      {
+        teams.map((team) => (
+          <section class="team" aria-labelledby={`${team.id}-heading`}>
+            <h3 id={`${team.id}-heading`}>{team.label} team</h3>
+            <div class="team-fields">
+              <label>
+                Team name
+                <input type="text" maxlength="40" aria-label={`${team.label} team name`} />
+              </label>
+              <label>
+                Colour
+                <input type="text" maxlength="24" aria-label={`${team.label} team colour`} />
+              </label>
+            </div>
+            <table class="roster">
+              <caption>{team.label} players, fouls and points</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Jersey</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Fouls</th>
+                  <th scope="col">Points</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: rosterCount }, (_, index) => {
+                  const row = index + 1;
+                  return (
+                    <tr>
+                      <td>
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          maxlength="3"
+                          aria-label={`${team.label} player ${row} jersey`}
+                        />
+                      </td>
+                      <td>
+                        <input
+                          type="text"
+                          maxlength="40"
+                          aria-label={`${team.label} player ${row} name`}
+                        />
+                      </td>
+                      <td class="foul-cell">
+                        {Array.from({ length: 5 }, (_, foul) => (
+                          <input
+                            type="checkbox"
+                            aria-label={`${team.label} player ${row} foul ${foul + 1} of 5`}
+                          />
+                        ))}
+                      </td>
+                      <td class="pts">
+                        <input
+                          type="text"
+                          inputmode="numeric"
+                          maxlength="3"
+                          aria-label={`${team.label} player ${row} points`}
+                        />
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+            <table class="counts">
+              <caption>
+                {team.label} team fouls. Write the count for that period.
+              </caption>
+              <thead>
+                <tr>
+                  {quarters.map((quarter) => (
+                    <th scope="col">
+                      <abbr title={quarter.title}>{quarter.abbr}</abbr>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  {quarters.map((quarter) => (
+                    <td>
+                      <input
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="2"
+                        aria-label={`${team.label} team fouls in the ${quarter.title.toLowerCase()}`}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              </tbody>
+            </table>
+            <div class="timeouts">
+              <p id={`${team.id}-timeouts`}>{team.label} timeouts. Mark one box each timeout granted.</p>
+              {timeoutGroups.map((group) => (
+                <p>
+                  <span>{group.label}</span>
+                  {Array.from({ length: group.boxes }, (_, box) => (
+                    <input
+                      type="checkbox"
+                      aria-label={`${team.label} ${group.label.toLowerCase()} timeout ${box + 1}`}
+                    />
+                  ))}
+                </p>
+              ))}
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    <table class="running">
+      <caption>
+        Running score. One line for each made basket. Home total and away total
+        are the new scores after that basket.
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Line</th>
+          <th scope="col">Period</th>
+          <th scope="col">Team</th>
+          <th scope="col">Jersey</th>
+          <th scope="col">Points</th>
+          <th scope="col">Home total</th>
+          <th scope="col">Away total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          Array.from({ length: runningCount }, (_, index) => {
+            const row = index + 1;
+            return (
+              <tr>
+                <th scope="row">{row}</th>
+                <td>
+                  <input type="text" maxlength="4" aria-label={`Line ${row} period`} />
+                </td>
+                <td>
+                  <input type="text" maxlength="24" aria-label={`Line ${row} team`} />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="3"
+                    aria-label={`Line ${row} jersey`}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="1"
+                    aria-label={`Line ${row} points`}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="3"
+                    aria-label={`Line ${row} home total`}
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="3"
+                    aria-label={`Line ${row} away total`}
+                  />
+                </td>
+              </tr>
+            );
+          })
+        }
+      </tbody>
+    </table>
+
+    <table class="summary">
+      <caption>Period summary and final score</caption>
+      <thead>
+        <tr>
+          <th scope="col">Team</th>
+          {
+            quarters.map((quarter) => (
+              <th scope="col">
+                <abbr title={quarter.title}>{quarter.abbr}</abbr>
+              </th>
+            ))
+          }
+          <th scope="col">Final</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          teams.map((team) => (
+            <tr>
+              <th scope="row">{team.label}</th>
+              {quarters.map((quarter) => (
+                <td>
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    maxlength="3"
+                    aria-label={`${team.label} points in the ${quarter.title.toLowerCase()}`}
+                  />
+                </td>
+              ))}
+              <td>
+                <input
+                  type="text"
+                  inputmode="numeric"
+                  maxlength="3"
+                  aria-label={`${team.label} final score`}
+                />
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <label class="notes">
+      Notes
+      <textarea rows="3" maxlength="500" aria-label="Notes" />
+    </label>
+
+    <div class="signs">
+      <label>
+        Scorer name
+        <input type="text" maxlength="60" aria-label="Scorer signature name" />
+      </label>
+      <label>
+        Referee name
+        <input type="text" maxlength="60" aria-label="Referee signature name" />
+      </label>
+    </div>
+  </form>
+
+  <section id="worked-example" class="scoresheet example sheet-start" aria-labelledby="example-heading">
+    <h2 id="example-heading">Worked example, one quarter</h2>
+    <p>
+      Northside (home) and Harbour (away) are fictional clubs. Each name says
+      Starter, so the example does not invent a person. The sheet shows only
+      the first quarter of a game played under FIBA rules, so the final score
+      stays blank. An empty points box means that player has not scored.
+      Player points: Northside 4 + 1 = 5, Harbour 3. Those sums match the
+      running score at the end of the quarter.
+    </p>
+    <ol>
+      <li>Northside 4 makes a 2-point field goal. Running score 2–0.</li>
+      <li>Harbour 11 makes a 3-point field goal. Running score 2–3.</li>
+      <li>
+        Harbour 8 fouls Northside 7 on a missed 2-point shot. Mark foul 1 on
+        jersey 8. Harbour's first-quarter team fouls: 1. Article 34.2.2 awards
+        2 free throws because the 2-point shot missed. The team is not yet in
+        the penalty (that starts after 4 team fouls).
+      </li>
+      <li>
+        Northside 7 makes the first free throw. Running score 3–3. The second
+        free throw misses, so it is not a running-score line (Article 49.1). It
+        is written in Notes.
+      </li>
+      <li>
+        Northside's coach is granted a time-out. One first-half box is marked.
+        The score does not change (Article 18).
+      </li>
+      <li>Northside 4 makes another 2-point field goal. Running score 5–3. Jersey 4 now has 4 points.</li>
+      <li>
+        The quarter ends. The summary row shows Northside 5, Harbour 3.
+      </li>
+    </ol>
+
+    <table class="meta">
+      <caption>Game, as filled in for the example</caption>
+      <tbody>
+        <tr>
+          <th scope="row">Competition</th>
+          <td>Example club game</td>
+          <th scope="row">Date</th>
+          <td>Example</td>
+        </tr>
+        <tr>
+          <th scope="row">Venue</th>
+          <td>Example gym</td>
+          <th scope="row">Rule set</th>
+          <td>FIBA</td>
+        </tr>
+        <tr>
+          <th scope="row">Period length</th>
+          <td>10 minutes</td>
+          <th scope="row">Scorer</th>
+          <td>Volunteer</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="teams">
+      <section class="team" aria-labelledby="ex-home-heading">
+        <h3 id="ex-home-heading">Home team</h3>
+        <p class="filled-name">Team name: Northside. Colour: navy.</p>
+        <table class="roster">
+          <caption>Northside players, fouls and points</caption>
+          <thead>
+            <tr>
+              <th scope="col">Jersey</th>
+              <th scope="col">Name</th>
+              <th scope="col">Fouls</th>
+              <th scope="col">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              exampleHome.map((player) => (
+                <tr>
+                  <td>{player.jersey}</td>
+                  <td>Starter</td>
+                  <td class="foul-cell">
+                    <span class="boxes" aria-label={`${player.fouls} of 5 fouls marked`}>
+                      {Array.from({ length: 5 }, (_, foul) => (
+                        <span class:list={["box", { on: foul < player.fouls }]}>{foul < player.fouls ? "✓" : "\u00a0"}</span>
+                      ))}
+                    </span>
+                  </td>
+                  <td class="pts">{player.points}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <table class="counts">
+          <caption>Northside team fouls</caption>
+          <thead>
+            <tr>
+              <th scope="col"><abbr title="First quarter">Q1</abbr></th>
+              <th scope="col"><abbr title="Second quarter">Q2</abbr></th>
+              <th scope="col"><abbr title="Third quarter">Q3</abbr></th>
+              <th scope="col"><abbr title="Fourth quarter">Q4</abbr></th>
+              <th scope="col"><abbr title="Overtime">OT</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>0</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="filled-name">
+          Timeouts. First half: one box marked. Empty boxes are spare space, not time-outs still left.
+        </p>
+        <p class="filled-name boxes-line">
+          <span class="boxes" aria-label="1 first-half timeout marked">
+            <span class="box on">✓</span>
+            <span class="box">&nbsp;</span>
+            <span class="box">&nbsp;</span>
+            <span class="box">&nbsp;</span>
+            <span class="box">&nbsp;</span>
+          </span>
+        </p>
+        <p class="filled-name">Second half: none. Overtime: none.</p>
+      </section>
+
+      <section class="team" aria-labelledby="ex-away-heading">
+        <h3 id="ex-away-heading">Away team</h3>
+        <p class="filled-name">Team name: Harbour. Colour: white.</p>
+        <table class="roster">
+          <caption>Harbour players, fouls and points</caption>
+          <thead>
+            <tr>
+              <th scope="col">Jersey</th>
+              <th scope="col">Name</th>
+              <th scope="col">Fouls</th>
+              <th scope="col">Points</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              exampleAway.map((player) => (
+                <tr>
+                  <td>{player.jersey}</td>
+                  <td>Starter</td>
+                  <td class="foul-cell">
+                    <span class="boxes" aria-label={`${player.fouls} of 5 fouls marked`}>
+                      {Array.from({ length: 5 }, (_, foul) => (
+                        <span class:list={["box", { on: foul < player.fouls }]}>{foul < player.fouls ? "✓" : "\u00a0"}</span>
+                      ))}
+                    </span>
+                  </td>
+                  <td class="pts">{player.points}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+        <table class="counts">
+          <caption>Harbour team fouls</caption>
+          <thead>
+            <tr>
+              <th scope="col"><abbr title="First quarter">Q1</abbr></th>
+              <th scope="col"><abbr title="Second quarter">Q2</abbr></th>
+              <th scope="col"><abbr title="Third quarter">Q3</abbr></th>
+              <th scope="col"><abbr title="Fourth quarter">Q4</abbr></th>
+              <th scope="col"><abbr title="Overtime">OT</abbr></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="filled-name">Timeouts: none marked.</p>
+      </section>
+    </div>
+
+    <table class="running">
+      <caption>Running score for the example quarter</caption>
+      <thead>
+        <tr>
+          <th scope="col">Line</th>
+          <th scope="col">Period</th>
+          <th scope="col">Team</th>
+          <th scope="col">Jersey</th>
+          <th scope="col">Points</th>
+          <th scope="col">Home total</th>
+          <th scope="col">Away total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          exampleRunning.map((line, index) => (
+            <tr>
+              <th scope="row">{index + 1}</th>
+              <td>{line.period}</td>
+              <td>{line.team}</td>
+              <td>{line.jersey}</td>
+              <td>{line.points}</td>
+              <td>{line.home}</td>
+              <td>{line.away}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+
+    <table class="summary">
+      <caption>Period summary. Later quarters are still blank.</caption>
+      <thead>
+        <tr>
+          <th scope="col">Team</th>
+          <th scope="col"><abbr title="First quarter">Q1</abbr></th>
+          <th scope="col"><abbr title="Second quarter">Q2</abbr></th>
+          <th scope="col"><abbr title="Third quarter">Q3</abbr></th>
+          <th scope="col"><abbr title="Fourth quarter">Q4</abbr></th>
+          <th scope="col"><abbr title="Overtime">OT</abbr></th>
+          <th scope="col">Final</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Northside</th>
+          <td>5</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+        <tr>
+          <th scope="row">Harbour</th>
+          <td>3</td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+          <td></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="filled-name">Notes: Q1, Northside 7 missed the second free throw.</p>
+  </section>
+
+  <h2>GameBoard.live as a digital companion</h2>
+  <p>
+    The sheet is the written record of points by player, fouls and timeouts. <a href="/">GameBoard.live</a> is a digital companion for the running score. <a href="/new-game">Create a game</a> with the two team names and colours.
+    Saving the game to an account requires sign-in. The organizer console, which
+    also requires sign-in, records the score and key game events and marks the
+    game live and final. The public live scoreboard is the page spectators and
+    the gym screen open. The <a href="/features">features page</a> lists what that scoreboard does today.
+    If the board and the sheet disagree, follow the rule you wrote on the sheet:
+    under FIBA Article 49.2 the scoresheet takes precedence, and under the NFHS
+    scorer instructions the official scorebook stands unless the referee rules
+    otherwise.
+  </p>
+
+  <h2>Official sources</h2>
+  <p>
+    Rule facts on this page come from the publications below, retrieved 3
+    December 2026. Local leagues may differ.
+  </p>
+  <ul>
+    <li>
+      FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026
+      (approved by the FIBA Central Board, 23 April 2026): <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules file</a> and the <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a> library.
+    </li>
+    <li>
+      NFHS basketball, 2026-27: <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a> and the <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">Basketball Scorer and Timer instructions</a>.
+    </li>
+  </ul>
+  <p class="related">
+    The <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a> guide is the longer walkthrough of baskets and corrections. The <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a> is the game-day list. Period lengths and the two clocks are in <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>.
+    Student scorekeepers can start from the <a href="/for/schools">school basketball scoreboard</a> page. This sheet is
+    listed on the <a href="/resources">resources</a> hub, with the other <a href="/guides">basketball scoreboard guides</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  .howto {
+    margin-top: var(--space-2);
+  }
+  .print-btn {
+    display: inline-block;
+    margin-left: 0.25rem;
+    padding: 0.2rem 0.7rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .print-btn:hover,
+  .print-btn:focus-visible {
+    border-color: var(--color-accent);
+  }
+  .related {
+    margin-top: var(--space-3);
+  }
+
+  .scoresheet {
+    margin: var(--space-3) 0;
+    color: #161616;
+    overflow-x: auto;
+  }
+  .scoresheet h2,
+  .scoresheet h3,
+  .scoresheet p,
+  .scoresheet caption {
+    color: #161616;
+  }
+  .scoresheet h3 {
+    font-size: 1.05rem;
+    margin: 0 0 0.35rem;
+  }
+  .sheet-lead,
+  .filled-name {
+    margin-bottom: 0.6rem;
+  }
+  .scoresheet table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 0.7rem;
+    font-size: 0.86rem;
+  }
+  .scoresheet caption {
+    text-align: left;
+    font-weight: 700;
+    margin: 0 0 0.3rem;
+  }
+  .scoresheet th,
+  .scoresheet td {
+    border: 1px solid #1c1c1c;
+    padding: 0.12rem 0.28rem;
+    text-align: left;
+    vertical-align: middle;
+  }
+  .scoresheet thead th {
+    font-size: 0.78rem;
+  }
+  .scoresheet input,
+  .scoresheet textarea {
+    width: 100%;
+    border: 0;
+    margin: 0;
+    padding: 0.2rem 0.15rem;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 1rem;
+  }
+  .scoresheet textarea {
+    border: 1px solid #1c1c1c;
+    resize: vertical;
+  }
+  .scoresheet input:focus-visible,
+  .scoresheet textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 1px;
+  }
+  .meta th {
+    width: 7.2rem;
+    white-space: nowrap;
+  }
+  .teams {
+    display: grid;
+    gap: 0.8rem;
+  }
+  .team {
+    border: 1px solid #1c1c1c;
+    padding: 0.45rem 0.5rem 0.2rem;
+    min-width: 0;
+  }
+  @media (max-width: 640px) {
+    .team table.roster {
+      table-layout: fixed;
+    }
+    .team table.roster th:nth-child(1),
+    .team table.roster td:nth-child(1) {
+      width: 18%;
+    }
+    .team table.roster th:nth-child(2),
+    .team table.roster td:nth-child(2) {
+      width: 40%;
+    }
+    .team table.roster th:nth-child(3),
+    .team table.roster td:nth-child(3) {
+      width: 30%;
+    }
+    .team table.roster th:nth-child(4),
+    .team table.roster td:nth-child(4) {
+      width: 12%;
+    }
+  }
+  .team-fields {
+    display: grid;
+    gap: 0.35rem;
+    margin-bottom: 0.45rem;
+  }
+  .team-fields label,
+  .notes,
+  .signs label {
+    display: grid;
+    gap: 0.12rem;
+    font-weight: 700;
+    font-size: 0.82rem;
+  }
+  .team-fields input,
+  .signs input {
+    font-weight: 400;
+    border-bottom: 1px solid #1c1c1c;
+  }
+  .foul-cell {
+    white-space: nowrap;
+  }
+  .foul-cell input,
+  .timeouts input {
+    width: 0.9rem;
+    height: 0.9rem;
+    margin: 0 0.06rem;
+    accent-color: #0b6b4f;
+    vertical-align: middle;
+  }
+  .pts {
+    width: 3.2rem;
+  }
+  .counts td input {
+    text-align: center;
+  }
+  .timeouts p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.28rem;
+    margin: 0 0 0.28rem;
+    font-size: 0.82rem;
+  }
+  .timeouts p span {
+    min-width: 5.4rem;
+    font-weight: 700;
+  }
+  .notes {
+    margin: 0.2rem 0 0.6rem;
+  }
+  .signs {
+    display: grid;
+    gap: 0.45rem;
+  }
+  .running th:first-child,
+  .running td:nth-child(4),
+  .running td:nth-child(5),
+  .running td:nth-child(6),
+  .running td:nth-child(7) {
+    width: 3.4rem;
+    text-align: center;
+  }
+  .boxes {
+    display: inline-flex;
+    gap: 0.12rem;
+  }
+  .box {
+    display: inline-block;
+    width: 0.85rem;
+    height: 0.85rem;
+    border: 1px solid #1c1c1c;
+    text-align: center;
+    line-height: 0.8rem;
+    font-size: 0.7rem;
+  }
+  .example {
+    margin-top: var(--space-4);
+  }
+  .example ol {
+    margin-top: 0;
+  }
+  .boxes-line {
+    margin: 0.1rem 0 0.35rem;
+  }
+
+  @page {
+    margin: 12mm;
+  }
+
+  @media print {
+    .print-hide {
+      display: none !important;
+    }
+    .sheet-start {
+      break-before: page;
+    }
+    .scoresheet {
+      margin: 0;
+      overflow: visible;
+      font-size: 8pt;
+    }
+    .scoresheet h2 {
+      font-size: 13pt;
+      margin-bottom: 1.5mm;
+    }
+    .scoresheet h3 {
+      font-size: 10pt;
+    }
+    .scoresheet table,
+    .scoresheet p,
+    .scoresheet label,
+    .scoresheet input,
+    .scoresheet textarea {
+      font-size: 8pt;
+    }
+    .scoresheet input,
+    .scoresheet textarea {
+      padding: 0;
+    }
+    .teams {
+      grid-template-columns: 1fr 1fr;
+      gap: 3mm;
+      align-items: start;
+    }
+    .team,
+    .meta,
+    .summary,
+    .signs {
+      break-inside: avoid;
+    }
+    .foul-cell input[type="checkbox"],
+    .timeouts input[type="checkbox"] {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 2.6mm;
+      height: 2.6mm;
+      border: 1px solid #000;
+      border-radius: 0;
+      background: #fff;
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .foul-cell input[type="checkbox"]:checked,
+    .timeouts input[type="checkbox"]:checked {
+      background: #000;
+    }
+    .box.on {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    .sheet-lead,
+    .filled-name,
+    .scoresheet table {
+      margin-bottom: 2mm;
+    }
+    h2,
+    h3 {
+      break-after: avoid;
+    }
+  }
+</style>
