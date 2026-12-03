@@ -51,7 +51,7 @@ export const PAGE_META = {
   resources: {
     title: 'Basketball scorekeeper resources — GameBoard.live',
     description:
-      "Printable resources for basketball scorekeepers, including a game-day checklist and a basketball score sheet for the scorer's table.",
+      "Printable basketball scorekeeper resources: a game-day checklist and a basketball score sheet for the scorer's table, to use with a GameBoard.live scoreboard.",
   },
   schools: {
     title: 'School basketball scoreboard for PE lessons — GameBoard.live',
