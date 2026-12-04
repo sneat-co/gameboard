@@ -21,8 +21,8 @@ github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2/go.mod h1:qwXFYgsP6T7X
 github.com/creack/pty v1.1.9/go.mod h1:oKZEueFk5CKHvIhNR5MUki03XCEU+Q6VDXinZuGJ33E=
 github.com/crediterra/money v0.4.2 h1:jywtH44L+BwPV3Yy+VxAmvk18eayaUXfVxvz1dnk5wQ=
 github.com/crediterra/money v0.4.2/go.mod h1:v1LjiUrGIVmK0L070iz4ghVDhqVGiyd9vNX0XJOLGak=
-github.com/dal-go/dalgo v0.104.4 h1:AGKiczHQhUr1pAL82yGFpG2BjcFTX7Lbr9gECTR0tRM=
-github.com/dal-go/dalgo v0.104.4/go.mod h1:/ZIyaHFcAu70PHXf8QUlHN9e1qHuUCGESUYfvD1xnrE=
+github.com/dal-go/dalgo v0.105.0 h1:wIq3jqODGrZ+Pj6nixBJAfpHVInn7gb2ep9sQ4R02Bg=
+github.com/dal-go/dalgo v0.105.0/go.mod h1:/ZIyaHFcAu70PHXf8QUlHN9e1qHuUCGESUYfvD1xnrE=
 github.com/dal-go/dalgo2firestore v0.11.4 h1:tAPIBI3boWEZ+8epyiKLCjOw2RqNZyXs7dFiesNbbwY=
 github.com/dal-go/dalgo2firestore v0.11.4/go.mod h1:94BvvHdA4UAt7b0oh/VSNDCpH0mlhvkh94grGuYTP6s=
 github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a h1:2Nx+YDFp67QSudMeLX/W/G5tWrP1tk5+H7ANR4pdK3E=
@@ -67,8 +67,8 @@ github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0 h1:BEpbIIjNoRzTswgLQ
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0/go.mod h1:hHOiP6BiqbkK970rAmGd3EtvTxIfN8qArcqFR3Jsz0s=
 github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3 h1:yPn7nJKh6g37S4FDTVjqe/Tke4xGo54BTGoW7fKhxPs=
 github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3/go.mod h1:8v6t7IHK/YjNrGe4q2tB1/WOmGJXVNgiCKJG2e1rISk=
-github.com/sneat-co/sneat-go-core v0.87.6 h1:AMapAjklYdc/pvEE39j3g67u8ofKQCMfqpEOJ8oq+lM=
-github.com/sneat-co/sneat-go-core v0.87.6/go.mod h1:GQ1msCPeCJ8vksnLy2slpXojRdE/Aq8kbvvsIq8zl6o=
+github.com/sneat-co/sneat-go-core v0.88.0 h1:x2lnRXuPeNwSh3OiaNDhWitzCTTfBXDypo/dSp/LH2I=
+github.com/sneat-co/sneat-go-core v0.88.0/go.mod h1:+N0J6WaWqxHwOPdyADirKwKXvDpbtPMomyvpcyQXzqs=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/strongo/analytics v0.2.13 h1:PX6hryuEebeiDjbJcTVUZkgKilaRCjcK7e2qYfkICoE=
