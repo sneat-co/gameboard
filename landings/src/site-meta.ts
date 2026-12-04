@@ -34,9 +34,9 @@ export const PAGE_META = {
       'Ask GameBoard.live about a phone-controlled scoreboard for a basketball club, school or community game, or email hello@gameboard.live for a reply.',
   },
   basketballScoreboard: {
-    title: 'Online basketball scoreboard: gym setup — GameBoard.live',
+    title: 'Basketball scoreboard: clubs, schools, gyms — GameBoard.live',
     description:
-      'Set up an online basketball scoreboard for a club, school or community game: keep score on a phone, show it on the gym TV and share a live link.',
+      "A basketball scoreboard shows both teams' scores, the period and the game clock. Clubs, schools and gyms run one on GameBoard.live from a phone.",
   },
   phoneControlledScoreboard: {
     title: 'Control a scoreboard from your phone — GameBoard.live',

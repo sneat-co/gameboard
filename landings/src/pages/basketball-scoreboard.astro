@@ -1,40 +1,116 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { PAGE_META } from "../site-meta";
+import { PAGE_META, SITE } from "../site-meta";
 
-const FIBA_RULES = "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2024-v10a.pdf";
+const { title, description } = PAGE_META.basketballScoreboard;
+const path = "/basketball-scoreboard";
+const url = `${SITE}${path}`;
+const heading = "Basketball scoreboard for clubs, schools and gyms";
+
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaEquipment =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf";
+const fibaDownloads =
+  "https://about.fiba.basketball/en/services/resource-hub/downloads";
+const nbaRulebook = "https://official.nba.com/rulebook";
+const nbaRule5 = "https://official.nba.com/rule-no-5-scoring-and-timing/";
+const nbaRulesPdf =
+  "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsTimers =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/4d54d9228d/2026-27-nfhs-basketball-scorers-timers-sheets-final.pdf";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      name: title,
+      description,
+      url,
+      isPartOf: { "@id": `${SITE}/#website` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${SITE}/`,
+        },
+        { "@type": "ListItem", position: 2, name: "Basketball scoreboard", item: url },
+      ],
+    },
+  ],
+};
 ---
 
-<BaseLayout title={PAGE_META.basketballScoreboard.title} description={PAGE_META.basketballScoreboard.description}>
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
   <section class="section">
     <div class="container prose">
+      <nav aria-label="Breadcrumb"><a href="/">Home</a> / Basketball scoreboard</nav>
       <p class="eyebrow">Basketball scoreboard</p>
-      <h1>Set up an online basketball scoreboard for your gym</h1>
+      <h1>{heading}</h1>
       <p>
-        An online basketball scoreboard is a scoreboard that runs in a web
-        browser: one person updates it from a phone, and every screen that opens
-        the game's page shows the same live score. <a href="/">GameBoard.live</a>
-        works this way, with no dedicated scoreboard hardware. This page covers how a club, school or community
-        game gets one running. The full list of what the board does is on the <a href="/features">features page</a>.
+        A basketball scoreboard is the display showing both teams' scores, the
+        period and the game clock to players and spectators. GameBoard.live is
+        that basketball scoreboard for a club, school or gym: one person records
+        the score from a phone, and the same board is what the gym and the
+        stands see. When the game is on the web, it is this site's <a href="/">online basketball scoreboard</a>. A volunteer can follow <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>.
+        The <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a> guide explains the two clocks. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a television (TV) or projector</a> covers the gym display, and <a href="/guides/phone-controlled-scoreboard">controlling a basketball scoreboard from a phone</a> covers the console. A paper <a href="/resources/basketball-score-sheet">basketball score sheet</a> is the written backup. A physical education (PE) lesson can start from
+        the <a href="/for/schools">school basketball scoreboard</a> page.
       </p>
 
-      <h2>What the scoreboard shows</h2>
+      <h2>What a basketball scoreboard shows</h2>
       <p>
-        The scoreboard shows the home and away score, the game status, the
-        period, the game clock and whether it is running, team fouls, timeouts
-        used, and which team has possession. The same board appears in three
-        places:
+        A scoreboard for basketball is that same display, used as the basketball
+        game scoreboard while the game is being played. The game clock is the
+        official visible timepiece that shows how much playing time remains in
+        the current period. A period is a quarter or a half, depending on the
+        rules. In the <a href={fibaRules} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026</a> (the International Basketball Federation; v1.1, valid as of 1 October
+        2026), Article 8.1 says the game consists of four quarters of 10 minutes.
+        The <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">Official NBA Playing Rules 2026-27</a> use 12-minute periods of regulation play (Rule No. 5, Section II; the
+        NBA is the National Basketball Association). NFHS (National Federation
+        of State High School Associations) games for teams of high school age
+        use four 8-minute quarters, as the <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">2026-27 Basketball Timer instructions</a> state.
+      </p>
+      <p>
+        The scorer also records fouls and time-outs. Under Article 49, the scorer
+        is provided with a scoresheet and keeps a running record of the game on
+        it. Article 49.1 includes fouls and time-outs on that sheet. A shot
+        clock is a separate visible timepiece for how long the team with the
+        ball has to attempt a shot. For a FIBA Level 1 competition, the <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">FIBA Basketball Equipment</a> appendix (valid as of 1 October 2026) includes a digital countdown game
+        clock on the scoreboard (section 3.3) and a shot clock with its own
+        display (section 5.1). GameBoard.live does not show a shot clock.
+      </p>
+      <p>
+        On GameBoard.live the board shows the home and away score, the game
+        status, the period, the game clock value and whether it is marked
+        running, team fouls, timeouts used, and which team has possession. The
+        console records the score and key game events. <em>Start clock</em> shows 10:00 and a play mark. <em>Stop clock</em> shows 9:00 and a pause mark. The number stays until the next clock tap.
+        It does not count down by itself, and there is no shot clock. A league
+        that needs an official countdown or a shot clock still uses equipment
+        built for that job. The same board appears in three places:
       </p>
       <ul>
         <li><strong>The organizer console</strong> on the scorekeeper's phone, with the controls underneath.</li>
-        <li><strong>The big-screen layout</strong> on a gym TV or projector: a dark, full-screen version of the board.</li>
+        <li><strong>The big-screen layout</strong> on a gym television (TV) or projector: a dark, full-screen version of the board.</li>
         <li><strong>The spectator page</strong>, which parents and fans open on their own phones without signing in.</li>
       </ul>
+      <p>
+        If a league keeps an official scoresheet and that sheet disagrees with
+        the board, and the difference is not resolved, FIBA Article 49.2 says
+        the scoresheet takes precedence and the scoreboard is corrected to match
+        it. Keep the paper <a href="/resources/basketball-score-sheet">basketball score sheet</a> as that record.
+      </p>
 
       <h2>What you need on game day</h2>
       <ul>
         <li>A phone with a web browser for the person keeping score, signed in to their GameBoard.live account.</li>
-        <li>A TV, projector or laptop with a web browser and an internet connection, if you want the score on a gym screen.</li>
+        <li>A television (TV), projector or laptop with a web browser and an internet connection, if you want the score on a gym screen.</li>
         <li>The game's link for spectators.</li>
       </ul>
 
@@ -49,7 +125,8 @@ const FIBA_RULES = "https://assets.fiba.basketball/image/upload/documents-corpor
         <li>
           Copy each player's invite link from the roster page and send it to
           their parents. They sign in to answer on the RSVP page, and the roster
-          page shows who is coming.
+          page shows who is coming. RSVP means répondez s'il vous plaît: a reply
+          about whether that player is coming.
         </li>
         <li>
           On game day, open the roster page on your phone and tap <em>Open live
@@ -66,10 +143,7 @@ const FIBA_RULES = "https://assets.fiba.basketball/image/upload/documents-corpor
         </li>
       </ol>
       <p>
-        <a href="/guides/phone-controlled-scoreboard">How to control a basketball scoreboard from your phone</a>
-        walks through the console, and
-        <a href="/guides/share-live-scores">how to share a live basketball score</a>
-        covers sending the spectator link to parents and checking it before tip-off. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a TV or projector</a> covers the gym display.
+        <a href="/guides/phone-controlled-scoreboard">How to control a basketball scoreboard from your phone</a> walks through the console, and <a href="/guides/share-live-scores">how to share a live basketball score</a> covers sending the spectator link to parents and checking it before tip-off. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a TV or projector</a> covers the gym display.
         The <a href="/guides">guides</a> hub lists the rest.
       </p>
 
@@ -81,12 +155,33 @@ const FIBA_RULES = "https://assets.fiba.basketball/image/upload/documents-corpor
         </li>
         <li>
           Check period length, timeouts and foul limits with your league before the game. The
-          duties of the scorer and timer in FIBA competitions are in Articles 48 and 49 of the <a href={FIBA_RULES}>FIBA Official Basketball Rules 2024</a>;
-          school and community leagues may use their own rules.
+          scorer's duties are in Article 49 of the <a href={fibaRules} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026</a>,
+          and the timer's duties are in Article 50. School and community leagues may use their own rules.
         </li>
         <li>
-          Open the big-screen page a few minutes early so the TV or projector is
+          Open the big-screen page a few minutes early so the television (TV) or projector is
           ready at tip-off.
+        </li>
+      </ul>
+
+      <h2>Official sources</h2>
+      <p>
+        Rules facts on this page come from the official publications below.
+        Local leagues may differ. The <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a> guide sets the lengths out in more detail.
+      </p>
+      <ul>
+        <li>
+          FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026: <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules PDF</a> and the <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a> library.
+        </li>
+        <li>
+          FIBA Official Basketball Rules 2026 — Basketball Equipment, valid as of
+          1 October 2026: <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">equipment PDF</a>.
+        </li>
+        <li>
+          Official NBA Playing Rules 2026-27: <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">rules PDF</a>, the <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">NBA Official rulebook</a>, and <a href={nbaRule5} target="_blank" rel="noopener noreferrer">Rule No. 5 — Scoring and Timing</a>.
+        </li>
+        <li>
+          NFHS basketball rules: <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a> and the <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">2026-27 Basketball Scorer and Timer instructions</a>.
         </li>
       </ul>
 

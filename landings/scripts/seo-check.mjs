@@ -107,8 +107,9 @@ const pages = [
     file: 'basketball-scoreboard.html',
     path: '/basketball-scoreboard',
     indexable: true,
-    titleIncludes: 'online basketball scoreboard',
-    descriptionIncludes: 'online basketball scoreboard',
+    jsonLd: ['WebPage', 'BreadcrumbList'],
+    titleIncludes: 'basketball scoreboard',
+    descriptionIncludes: 'basketball scoreboard',
   },
   {
     file: 'guides.html',
@@ -250,6 +251,12 @@ for (const page of pages) {
   if (page.path === '/' && !title.toLowerCase().includes('basketball scoreboard')) {
     fail(`${label} title should include "basketball scoreboard": ${title}`);
   }
+  if (page.path === '/basketball-scoreboard' && !title.includes('Basketball scoreboard')) {
+    fail(`${label} title should contain "Basketball scoreboard": ${title}`);
+  }
+  if (page.path === '/basketball-scoreboard' && title.toLowerCase().includes('online')) {
+    fail(`${label} title should target "basketball scoreboard", not the online variant: ${title}`);
+  }
 
   const description = metaContent(html, 'name', 'description');
   if (description.length !== 1) fail(`${label} has ${description.length} meta descriptions`);
@@ -322,6 +329,12 @@ for (const page of pages) {
         const org = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Organization');
         if (org?.email !== 'hello@gameboard.live') fail(`${label} Organization email is missing`);
         if (org?.url !== `${site}/`) fail(`${label} Organization url is missing`);
+      }
+      if (page.path === '/basketball-scoreboard') {
+        const webPage = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'WebPage');
+        if (webPage?.name !== title) {
+          fail(`${label} JSON-LD WebPage name should match the title, got ${webPage?.name ?? 'none'}`);
+        }
       }
     }
   } else if (ld.length) {
