@@ -66,8 +66,8 @@ github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0 h1:BEpbIIjNoRzTswgLQ
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0/go.mod h1:hHOiP6BiqbkK970rAmGd3EtvTxIfN8qArcqFR3Jsz0s=
 github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3 h1:yPn7nJKh6g37S4FDTVjqe/Tke4xGo54BTGoW7fKhxPs=
 github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3/go.mod h1:8v6t7IHK/YjNrGe4q2tB1/WOmGJXVNgiCKJG2e1rISk=
-github.com/sneat-co/sneat-go-core v0.89.2 h1:p5OH6lEtfRKro6PXNCiRV6/UcI7nvnwgFmNa9z9UMlo=
-github.com/sneat-co/sneat-go-core v0.89.2/go.mod h1:CSS0lGaIUnjXZHRpVZeJj2CElHZvAjkScN4c3uGLFcE=
+github.com/sneat-co/sneat-go-core v0.89.3 h1:4JstX4EYRgl0L8BzUFcxG6vTRLYg4FRd+p2OvBGT7Z4=
+github.com/sneat-co/sneat-go-core v0.89.3/go.mod h1:CSS0lGaIUnjXZHRpVZeJj2CElHZvAjkScN4c3uGLFcE=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/strongo/analytics v0.2.13 h1:PX6hryuEebeiDjbJcTVUZkgKilaRCjcK7e2qYfkICoE=
