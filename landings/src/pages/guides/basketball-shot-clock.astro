@@ -1,0 +1,500 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "Basketball shot clock rules — GameBoard.live";
+const description =
+  "A basketball shot clock limits how long the team with the ball has to shoot. Lengths, resets and violations under current FIBA, NBA, NCAA and NFHS rules.";
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaDownloads =
+  "https://about.fiba.basketball/en/services/resource-hub/downloads";
+const nbaRulebook = "https://official.nba.com/rulebook";
+const nbaRule7 = "https://official.nba.com/rule-no-7-24-second-clock/";
+const nbaRulesPdf =
+  "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf";
+const ncaaMenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/men/PRMBB_RulesBook.pdf";
+const ncaaMenPage =
+  "https://www.ncaa.org/championships/playing-rules/mens-basketball-playing-rules/";
+const ncaaWomenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/women/PRWBB_RulesBook.pdf";
+const ncaaWomenPage =
+  "https://www.ncaa.org/championships/playing-rules/womens-basketball-playing-rules/";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsShotClock =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/1bbc8029f8/2026-27-nfhs-basketball-shot-clock-guidelines-final.pdf";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="Basketball shot clock rules: length, resets and who runs it"
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "Basketball shot clock" },
+  ]}
+  kind="article"
+  datePublished="2026-12-07"
+>
+  <p>
+    A shot clock is the countdown timer that limits how long the team with the
+    ball has to attempt a shot. A game clock is the main clock for each period. Possession
+    is one team's control of the live ball, by holding it, dribbling it or passing
+    it. A violation is an infraction of the rules. This page is the basketball
+    shot clock itself: how long it is, when it resets, and what a violation does,
+    under FIBA (the International Basketball Federation), the NBA (the National
+    Basketball Association), the NCAA (the National Collegiate Athletic
+    Association) and NFHS (the National Federation of State High School
+    Associations). How the two clocks differ is in <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>.
+    Recording the points is in <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>.
+  </p>
+
+  <h2>How long is the shot clock?</h2>
+  <p>
+    There is no single length. The number depends on which official book the
+    game uses, and a local league may use a different one. The lengths below are
+    from the current official books, checked on 7 December 2026.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <caption>Shot clock length by competition</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rule set</th>
+          <th scope="col">Full length</th>
+          <th scope="col">Shorter reset</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">FIBA Official Basketball Rules 2026 (v1.1)</th>
+          <td>24 seconds (Article 29.1.1)</td>
+          <td>14 seconds in the cases in Article 29</td>
+        </tr>
+        <tr>
+          <th scope="row">Official NBA Playing Rules 2026-27</th>
+          <td>24 seconds (Rule No. 7, Section I)</td>
+          <td>14 seconds in the cases in Rule No. 7, Section IV(d)</td>
+        </tr>
+        <tr>
+          <th scope="row">NCAA Men's Basketball Rules 2026-27</th>
+          <td>30 seconds (Rule 2, Section 11, Article 1)</td>
+          <td>20 seconds in the frontcourt cases in Rule 2, Section 11, Article 6</td>
+        </tr>
+        <tr>
+          <th scope="row">NCAA Women's Basketball Rules 2025-26 and 2026-27</th>
+          <td>30 seconds (Rule 2, Section 11, Article 1)</td>
+          <td>20 seconds in the frontcourt cases in Rule 2, Section 11, Article 6</td>
+        </tr>
+        <tr>
+          <th scope="row">NFHS 2026-27, only if the state adopts it</th>
+          <td>35 seconds (Rule 2-14)</td>
+          <td>
+            The recommended guidelines reset to 35 seconds, including after the
+            ball hits the ring. A state may choose other resets.
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    In the <a href={fibaRules} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026</a>
+    (v1.1, valid as of 1 October 2026, approved by the FIBA Central Board on 23
+    April 2026), Article 29.1.1 says that once a player gains control of a live
+    ball on the court, or a throw-in is legally touched and that team remains in
+    control, the team must attempt a shot for a goal within 24 seconds.
+  </p>
+  <p>
+    The <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">Official NBA Playing Rules 2026-27</a>,
+    Rule No. 7, Section I (also on <a href={nbaRule7} target="_blank" rel="noopener noreferrer">NBA Official</a>),
+    define the shot clock as the timing device that displays a countdown of
+    the time within which the team possessing the ball must attempt a field
+    goal. It starts at 24 seconds unless Rule 7 provides otherwise.
+  </p>
+  <p>
+    The <a href={ncaaMenRules} target="_blank" rel="noopener noreferrer">NCAA Men's Basketball Rules 2026-27</a>
+    (August 2026) and the <a href={ncaaWomenRules} target="_blank" rel="noopener noreferrer">NCAA Women's Basketball Rules 2025-26 and 2026-27</a>
+    (online version updated 5 November 2026) each tell the shot-clock operator
+    to use a 30-second shot clock (Rule 2, Section 11, Article 1). Men's varsity
+    games are two halves of 20 minutes (Rule 5, Section 6). Women's varsity
+    games are four 10-minute quarters (Rule 5, Section 6). The shot clock length
+    is 30 seconds in both books.
+  </p>
+  <p>
+    NFHS (National Federation of State High School Associations) does not
+    require a shot clock in every state. The <a href={nfhsShotClock} target="_blank" rel="noopener noreferrer">2026-27 NFHS Basketball Shot Clock Guidelines</a> say that, under Rule 2-14, each state association may adopt a 35-second shot
+    clock. The guidelines have applied since the 2024-25 season for states that
+    choose them. A state that has not adopted Rule 2-14 plays without this
+    countdown. Confirm the state's adoption before tip-off.
+  </p>
+
+  <h2>What counts as a shot in time</h2>
+  <p>
+    Releasing the ball is not enough on its own. The ball also has to reach the
+    basket in the way that rule set describes.
+  </p>
+  <ul>
+    <li>
+      <strong>FIBA</strong> Article 29.1.1: the ball must leave the player's
+      hand before the shot clock signal sounds, and after that it must touch the
+      ring or enter the basket.
+    </li>
+    <li>
+      <strong>NBA</strong> Rule No. 7, Section II(d): the ball must leave the
+      player's hand before the shot clock expires, and after that it must make
+      contact with the basket ring.
+    </li>
+    <li>
+      <strong>NCAA</strong> men's and women's Rule 9, Section 11, Article 2: a
+      shot-clock try is the ball having left the shooter's hand before the
+      shot-clock horn and then striking the ring or flange, or entering the
+      basket.
+    </li>
+    <li>
+      <strong>NFHS</strong>, in states that use the 2026-27 guidelines: a try
+      during the shot clock period is the ball having left the shooter's hand
+      before the shot clock horn and then striking the ring or flange, or
+      entering the basket.
+    </li>
+  </ul>
+  <p>
+    If the FIBA signal sounds while the ball is in the air, Article 29.1.2 says
+    the goal counts when the ball enters the basket, and play continues with no
+    violation when the ball touches the ring but misses. If the ball misses the
+    ring, a violation has occurred, unless the opponents gain immediate and
+    clear control of the ball, in which case the signal is disregarded and play
+    continues.
+  </p>
+
+  <h2>Full reset and the shorter reset</h2>
+  <p>
+    A full reset is 24 seconds in FIBA and the NBA, 30 seconds in NCAA men's and
+    women's basketball, and 35 seconds in an NFHS game that uses a shot clock.
+    A shorter reset is a smaller number, used in cases the rule book lists,
+    often when the same team keeps the ball. Those cases are not the same in
+    every book. FIBA does not give 24 seconds on every change of team: when the
+    other team is awarded a throw-in, Article 29.2.3 resets the shot clock to 24
+    seconds in the backcourt and to 14 seconds in the frontcourt.
+  </p>
+  <h3>After the ball hits the ring</h3>
+  <p>
+    FIBA Article 29.2.7 resets the shot clock after the ball has touched the
+    ring of the opponents' basket. It is 24 seconds if the other team gains
+    control. It is 14 seconds if the same team that had control before the ball
+    touched the ring regains it. An offensive rebound off the ring is that
+    14-second case. Article 51.4 also uses 14 seconds when the same team regains
+    the ball after it touched the ring on an unsuccessful shot, an unsuccessful
+    last free throw, or a pass.
+  </p>
+  <p>
+    The NBA 2026-27 rules reset to 14 seconds when the offensive team is the
+    first to gain possession after an unsuccessful free throw that remains in
+    play, or after an unsuccessful field goal attempt that contacts the basket
+    ring (Rule No. 7, Section IV(d)(1)). A change of possession from one team to
+    the other resets the shot clock to 24 seconds (Section IV(c)(1)).
+  </p>
+  <p>
+    NCAA men's Rule 2, Section 11, Article 6(d)(1) resets to 20 seconds when the
+    offensive team is the first to gain control of the ball in its frontcourt
+    after an unsuccessful field goal attempt, a pass (other than a throw-in) or
+    a deflection that contacts the ring or flange, and in the other situations
+    that article lists. NCAA women's Rule 2, Section 11, Article 6(d)(1) resets
+    to 20 seconds when the shooting team is first to gain control in its
+    frontcourt after an unsuccessful field-goal or free-throw attempt that
+    contacts the ring or flange and remains live. The two NCAA lists are not
+    identical. Use the book for that game.
+  </p>
+  <p>
+    The NFHS 2026-27 guidelines do not use a 14-second or 20-second reset. They
+    tell the operator to reset to the full 35 seconds when a try for goal
+    strikes the ring or flange and then either team gains control. A state
+    association may decide that some resets are not a full 35 seconds
+    (guideline 8). That is another reason to confirm the state, not only the
+    NFHS booklet.
+  </p>
+  <h3>After a foul</h3>
+  <p>
+    FIBA Article 29.2.2 resets the shot clock when a referee stops the game for
+    a foul or violation (except an out-of-bounds violation) by the team that
+    does not have the ball, and the same team keeps the ball. A backcourt
+    throw-in resets to 24 seconds. A frontcourt throw-in keeps the time
+    remaining when 14 seconds or more are showing, and resets to 14 seconds when
+    13 seconds or less are showing. A technical foul by the team that has the
+    ball does not reset the shot clock: Article 29.2.4 says it continues from
+    the time it was stopped. A throw-in from the frontcourt throw-in line as the
+    penalty for a disruptive, flagrant or disqualifying foul resets it to 14
+    seconds (Article 29.2.6).
+  </p>
+  <p>
+    In the NBA, a personal foul with the ball inbounded in the backcourt resets
+    the shot clock to 24 seconds (Rule No. 7, Section IV(c)(2)). A personal foul
+    by the defense with the ball inbounded in the frontcourt leaves the time
+    remaining or resets it to 14 seconds, whichever is greater (Section IV(e)(1)),
+    except the loose-ball sequence in Section IV(d)(2), which is 14 seconds when
+    the offensive team inbounds in the frontcourt.
+  </p>
+  <p>
+    NCAA men's Rule 2, Section 11, Article 6(c)(1) sets the shot clock to 20
+    seconds or the time remaining, whichever is greater, when a personal or
+    technical foul is assessed to the defensive team and the ball is inbounded
+    in the frontcourt. That article's note limits this reset to a foul that
+    occurs before a try which hits the ring or flange. The women's book has its
+    own list of 20-second foul cases in the same section. A live-ball change of
+    team control, or a goal by the other team, resets either NCAA shot clock to
+    30 seconds (Rule 2, Section 11, Article 6(b)(1) in each book).
+  </p>
+  <p>
+    Each book lists more stoppages than these, including held balls and
+    out-of-bounds plays. When the reason for the whistle is unclear, ask the
+    referee which reset applies before the ball is handed in.
+  </p>
+
+  <h2>When the period has less time left</h2>
+  <p>
+    A new shot clock is not always started near the end of a period, and the
+    cutoff is not the same in each book.
+  </p>
+  <ul>
+    <li>
+      FIBA Article 51.5: the shot clock is switched off, after the ball becomes
+      dead and the game clock was stopped, when either team has a new control
+      and fewer than 14 seconds remain on the game clock.
+    </li>
+    <li>
+      NBA Rule No. 7, Section II(i): if 24 seconds or less remain in the period,
+      the shot clock does not function after a change of possession. It is
+      turned back on and set to 14 seconds in the situations in Section IV(d).
+    </li>
+    <li>
+      NCAA men's Rule 2, Section 11, Article 2: the shot clock is turned off
+      when less time remains on the game clock than on the shot clock. The
+      women's article says the shot-clock display shall not display in that
+      case.
+    </li>
+    <li>
+      NFHS 2026-27 guidelines: the shot clock is turned off when less time
+      remains on the game clock than on the shot clock, including when a reset
+      would be longer than the time left in the period.
+    </li>
+  </ul>
+
+  <h2>What a shot clock violation does</h2>
+  <p>
+    FIBA Article 22.1 defines a violation as an infraction of the rules. Article
+    22.2 awards the ball to the opponents for a throw-in from the place nearest
+    to the infraction, except directly behind the backboard, unless a rule says
+    otherwise. Article 29.1.2 is the shot clock case of that violation when the
+    ball misses the ring. The shot clock signal itself does not stop the game
+    clock, stop the game, or make the ball dead, unless a team is in control of
+    the ball (Article 51). When a team is in control and the signal sounds, the
+    timer stops the game clock (Article 50.2).
+  </p>
+  <p>
+    NBA Rule No. 7, Section III: if a team fails to attempt a field goal within
+    the time allotted, a shot clock violation is called. The ball is awarded to
+    the opposing team on the sideline, at the nearest spot, but no nearer to the
+    baseline than the free-throw line extended.
+  </p>
+  <p>
+    NCAA men's and women's Rule 9, Section 11, Article 4: it is a violation when
+    the try does not leave the shooter's hand before the shot-clock horn, or
+    when it does leave the hand in time but does not then strike the ring or
+    flange or enter the basket. The penalty for a violation is awarding the ball
+    to the opponent for a throw-in, one or more points, or a substitute free
+    throw (men's Rule 4, Section 26, Article 2; women's Rule 4, Section 22,
+    Article 2). In both books the shot-clock horn does not stop play unless an
+    official's whistle recognizes it (Rule 2, Section 11).
+  </p>
+  <p>
+    The NFHS 2026-27 guidelines use the same test as a violation: the try must
+    leave the hand before the horn and then strike the ring or flange or enter
+    the basket. The official gives the stop-clock signal, taps the head, and
+    gives a directional signal. The shot clock horn does not stop play unless an
+    official's whistle recognizes it. The guidelines are for states that have
+    adopted the shot clock. A state may add its own procedure.
+  </p>
+
+  <h2>Who runs the shot clock</h2>
+  <p>
+    The person at the device is a table official, not the scorer who writes down
+    the points.
+  </p>
+  <ul>
+    <li>
+      <strong>FIBA</strong> Article 46.2: the table officials are a scorer, an
+      assistant scorer, a timer and a shot clock operator. The shot clock
+      operator's duties are in Article 51. The crew chief designates the
+      official shot clock and identifies the table officials (Article 47.2).
+    </li>
+    <li>
+      <strong>NBA</strong> Rule No. 2, Section VIII names an official timer and
+      a shot clock operator. Each is provided with a digital stopwatch if the
+      official clocks fail.
+    </li>
+    <li>
+      <strong>NCAA</strong> men's and women's Rule 2, Section 1: the officials
+      include two timers, two scorers and a shot-clock operator. A single timer
+      and a single scorer may be used when they are trained personnel acceptable
+      to the referee. The shot-clock operator's duties are in Rule 2, Section 11,
+      including an alternate timing device (Article 4).
+    </li>
+    <li>
+      <strong>NFHS</strong> 2026-27 guidelines: a shot clock operator is located
+      at the scorer's and timer's table. The guidelines recommend that the timer
+      and the shot clock operator sit next to each other. An alternate timing
+      device or procedure is required when a visible shot clock malfunctions.
+    </li>
+  </ul>
+  <p>
+    The scorer's job stays the score. The <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a> guide,
+    the <a href="/resources/basketball-score-sheet">basketball score sheet</a> and the <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a> cover
+    that work.
+  </p>
+
+  <h2>School and community games with no shot clock</h2>
+  <p>
+    A club, school or community game often has a game clock, or only a running
+    score, and no shot clock hardware. NFHS Rule 2-14 leaves the 35-second shot
+    clock to each state association, so a high school game in one state can use
+    one while a game in the next state does not. If the referee says this game
+    has no shot clock, do not add one. Play to the timer the venue is using.
+  </p>
+  <ul>
+    <li>
+      Before tip-off, ask which rule set applies and whether a shot clock is in
+      use. Write the answer on the <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a>.
+    </li>
+    <li>
+      If the answer is no, the scorer records the points and the timer runs the
+      game clock under that league's rules. There is no shot clock violation to
+      call.
+    </li>
+    <li>
+      If the answer is yes, the shot clock operator sits at the scorer's table,
+      separate from the person recording the score. NCAA Rule 2, Section 11,
+      Article 4 and the NFHS guidelines call for an alternate timing device when
+      the display fails. That backup is for a game that already uses a shot
+      clock. The officials still decide whether a violation occurred.
+    </li>
+  </ul>
+  <p>
+    <a href="/">GameBoard.live</a> is not a shot clock. It does not run a shot
+    clock or a game clock. The organizer console records the score and key game
+    events, and marks the game live and final. You <a href="/new-game">create a game</a> with team names and colours (sign-in
+    to save it), open the public live scoreboard for the gym screen (add
+    <code>?display=big</code> for the big-screen view), and after the final
+    whistle the recap shows the final score. Put that scoreboard alongside
+    whatever timer the venue uses. The <a href="/basketball-scoreboard">basketball scoreboard</a> page describes
+    the board. The <a href="/features">features page</a> lists what it does
+    today. A physical education (PE) lesson can start from the <a href="/for/schools">school basketball scoreboard</a> page.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>How long is the shot clock in basketball?</h3>
+  <p>
+    24 seconds in the FIBA Official Basketball Rules 2026 (v1.1) and in the
+    Official NBA Playing Rules 2026-27. 30 seconds in the NCAA men's 2026-27
+    rules and the NCAA women's 2025-26 and 2026-27 rules. 35 seconds in an NFHS
+    game only when that state association has adopted a shot clock under Rule
+    2-14.
+  </p>
+  <h3>When does the basketball shot clock reset?</h3>
+  <p>
+    When the other team gains control after the ball has touched the ring, FIBA
+    and the NBA start 24 seconds and NCAA men's and women's rules start 30
+    seconds. When the same team regains the ball off the ring, FIBA and the NBA
+    use 14 seconds and the NCAA books use 20 seconds, in the cases each book
+    lists. A FIBA throw-in to the other team is 24 seconds in the backcourt and
+    14 seconds in the frontcourt (Article 29.2.3). The NFHS guidelines reset to
+    the full 35 seconds when a try hits the ring and either team gains control,
+    unless the state has set a different reset.
+  </p>
+  <h3>What happens on a shot clock violation?</h3>
+  <p>
+    The other team is awarded the ball. FIBA Article 22.2 uses a throw-in
+    nearest the infraction, except directly behind the backboard. The NBA
+    awards the ball on the sideline, no nearer the baseline than the free-throw
+    line extended (Rule No. 7, Section III). NCAA treats it as a violation
+    under Rule 9, Section 11.
+  </p>
+  <h3>Who operates the shot clock?</h3>
+  <p>
+    A shot clock operator at the scorer's table. In a FIBA game that official
+    sits with the scorer, the assistant scorer and the timer (Article 46.2).
+    The scorer records the points and does not run the shot clock.
+  </p>
+  <h3>Does every basketball game use a shot clock?</h3>
+  <p>
+    No. FIBA, NBA and NCAA games do. NFHS leaves it to each state association.
+    Many school, club and community games play with no shot clock.
+  </p>
+
+  <h2>Official sources</h2>
+  <p>
+    Rules facts on this page come from the official publications below,
+    retrieved 7 December 2026. Local leagues may differ, and an NFHS state may
+    adopt, decline, or modify the shot clock guidelines.
+  </p>
+  <ul>
+    <li>
+      FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026
+      (approved by the FIBA Central Board, 23 April 2026):
+      <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules PDF</a> and the <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a> library.
+      Articles 14, 22, 29, 46, 47, 50 and 51.
+    </li>
+    <li>
+      Official NBA Playing Rules 2026-27:
+      <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">rules PDF</a>, the <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">NBA Official rulebook</a>, and <a href={nbaRule7} target="_blank" rel="noopener noreferrer">Rule No. 7</a>.
+      Rule No. 2, Section VIII, and Rule No. 7.
+    </li>
+    <li>
+      NCAA Men's Basketball Rules 2026-27 (August 2026):
+      <a href={ncaaMenRules} target="_blank" rel="noopener noreferrer">rules PDF</a> and the <a href={ncaaMenPage} target="_blank" rel="noopener noreferrer">NCAA men's basketball playing rules</a> page.
+      Rule 2, Sections 1 and 11; Rule 4, Section 26; Rule 5, Section 6;
+      Rule 9, Section 11.
+    </li>
+    <li>
+      NCAA Women's Basketball Rules 2025-26 and 2026-27 (updated 5 November
+      2026):
+      <a href={ncaaWomenRules} target="_blank" rel="noopener noreferrer">rules PDF</a> and the <a href={ncaaWomenPage} target="_blank" rel="noopener noreferrer">NCAA women's basketball playing rules</a> page.
+      Rule 2, Sections 1 and 11; Rule 4, Section 22; Rule 5, Section 6;
+      Rule 9, Section 11.
+    </li>
+    <li>
+      NFHS basketball, 2026-27:
+      <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a> and the <a href={nfhsShotClock} target="_blank" rel="noopener noreferrer">Shot Clock Guidelines — state association adoption</a>
+      (Rule 2-14).
+    </li>
+  </ul>
+  <p>
+    More scoreboard guides are on the <a href="/guides">guides hub</a>. Plans
+    are on the <a href="/pricing">pricing page</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 0.92rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-bg-elevated);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+</style>
