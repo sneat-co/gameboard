@@ -17,9 +17,9 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.2.0",
-    "astro": "7.4.13"
+    "astro": "7.4.14"
   },
   "devDependencies": {
-    "wrangler": "4.169.1"
+    "wrangler": "4.171.0"
   }
 }
