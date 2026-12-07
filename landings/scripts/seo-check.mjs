@@ -136,6 +136,14 @@ const pages = [
     descriptionIncludes: 'game clock vs shot clock',
   },
   {
+    file: 'guides/basketball-shot-clock.html',
+    path: '/guides/basketball-shot-clock',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'shot clock',
+    descriptionIncludes: 'basketball shot clock',
+  },
+  {
     file: 'resources.html',
     path: '/resources',
     indexable: true,
@@ -310,6 +318,16 @@ for (const page of pages) {
   const h1s = html.match(/<h1\b/gi) ?? [];
   if (h1s.length !== 1) fail(`${label} should have exactly one <h1>, found ${h1s.length}`);
 
+  if (page.path === '/guides' && !html.includes('href="/guides/basketball-shot-clock"')) {
+    fail(`${label} should list /guides/basketball-shot-clock`);
+  }
+  if (
+    page.path === '/guides/basketball-shot-clock' &&
+    !html.toLowerCase().includes('basketball shot clock')
+  ) {
+    fail(`${label} should contain the basketball shot clock keyword`);
+  }
+
   const ld = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1]);
   if (page.jsonLd) {
@@ -366,6 +384,7 @@ if (llms) {
     `${site}/contact`,
     `${site}/guides`,
     `${site}/basketball-scoreboard`,
+    `${site}/guides/basketball-shot-clock`,
     `${site}/guides/phone-controlled-scoreboard`,
     `${site}/guides/share-live-scores`,
     `${site}/guides/tv-projector-scoreboard`,
