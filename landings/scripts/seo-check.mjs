@@ -124,7 +124,7 @@ const pages = [
     path: '/guides/how-to-keep-score-basketball',
     indexable: true,
     jsonLd: ['Article', 'BreadcrumbList'],
-    titleIncludes: 'how to keep score in basketball',
+    titleIncludes: 'how to fill out a basketball scorebook',
     descriptionIncludes: 'how to keep score in basketball',
   },
   {
