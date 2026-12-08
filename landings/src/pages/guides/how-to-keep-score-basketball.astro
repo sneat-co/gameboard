@@ -1,97 +1,241 @@
 ---
 import GuideLayout from "../../layouts/GuideLayout.astro";
 
-const title = "How to keep score in basketball — GameBoard.live";
+const title = "How to keep score in basketball scorebook — GameBoard.live";
 const description =
-  "How to keep score in basketball as a volunteer: record free throws and field goals, check the score at breaks, and use the GameBoard.live console.";
+  "How to keep score in basketball and fill out a basketball scorebook. Scorekeeping steps for the header, running score, fouls, timeouts and signatures.";
 const fibaRules =
   "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
 const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/downloads";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsTimers =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/4d54d9228d/2026-27-nfhs-basketball-scorers-timers-sheets-final.pdf";
+const nbaRulebook = "https://official.nba.com/rulebook";
+const ncaaMenPage =
+  "https://www.ncaa.org/championships/playing-rules/mens-basketball-playing-rules/";
+const ncaaWomenPage =
+  "https://www.ncaa.org/championships/playing-rules/womens-basketball-playing-rules/";
 ---
 
 <GuideLayout
   title={title}
   description={description}
-  heading="How to keep score in basketball: a volunteer scorekeeper walkthrough"
+  heading="How to keep score in basketball: fill out a scorebook step by step"
   breadcrumbs={[
     { name: "Guides", href: "/guides" },
     { name: "How to keep score in basketball" },
   ]}
   kind="article"
   datePublished="2026-11-23"
+  dateModified="2026-12-08"
 >
   <p>
-    A scorekeeper, called the scorer at a FIBA (International Basketball
-    Federation) game, is the table official who records the points and keeps the
-    official score sheet. A score sheet — FIBA writes this as <em>scoresheet</em> —
-    is the official written record of the score and of the events the scorer must
-    enter. A field goal is a basket scored from open play, worth 2 or 3 points
-    depending on where the shot was released. A free throw is an unopposed shot
-    from the free-throw line, worth 1 point if it goes in. A
-    <a href="/">live scoreboard</a> is a score display that updates for everyone
-    watching the moment the scorekeeper records a point. This walkthrough follows
-    the official scoring rules, then shows how to use the
-    GameBoard.live <a href="/features">organizer console</a>. Other
-    <a href="/guides">basketball scoreboard guides</a> are collected on the guides
-    hub.
+    A basketball scorebook, also called a score sheet — FIBA (International
+    Basketball Federation) writes this as <em>scoresheet</em> — is the official
+    paper record of a game. A scorekeeper, also called the official scorer, is
+    the person at the scorer's table who records it. A running score is each
+    team's point total, updated after every basket that counts. A
+    personal foul is illegal contact by one player against an opponent, charged
+    to that player. A team foul is a player foul that also counts on that team's
+    tally for the period. A timeout, written <em>time-out</em> in the FIBA
+    rules, is a stop in play requested by the head coach or the first assistant
+    coach. A period is one block of playing time, a quarter or a half, depending
+    on the rules the game uses. NFHS (National Federation of State High School
+    Associations) is the body whose basketball rules many United States high
+    schools use, and its scorer instructions call that official record a
+    scorebook. A printable
+    <a href="/resources/basketball-score-sheet">basketball score sheet</a>, the
+    <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a>
+    and the
+    <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>
+    guide sit with this walkthrough.
   </p>
 
   <h2>Which rules this guide follows</h2>
   <p>
-    Scoring and scorer's-table duties below follow the
+    The scoresheet steps below follow the
     <a href={fibaRules} target="_blank" rel="noopener noreferrer"
       >FIBA Official Basketball Rules 2026</a
     >
-    (valid as of 1 October 2026), as published in FIBA's
+    (v1.1, valid as of 1 October 2026), including Appendix B, the scoresheet
+    instructions, as published in FIBA's
     <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">downloads</a>
     library. Basketball Ireland and most European leagues play under FIBA rules.
-    Local leagues may use a different score sheet or house rules, so check what
-    your competition asks the scorer to do.
+    Where a United States high school game differs, the note cites the
+    <a href={nfhsTimers} target="_blank" rel="noopener noreferrer"
+      >NFHS 2026-27 Basketball Scorer and Timer instructions</a
+    >
+    and the
+    <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a>
+    page. The NBA (National Basketball Association) publishes the
+    <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">NBA Official rulebook</a>,
+    and the NCAA (National Collegiate Athletic Association) publishes
+    <a href={ncaaMenPage} target="_blank" rel="noopener noreferrer">men's</a>
+    and
+    <a href={ncaaWomenPage} target="_blank" rel="noopener noreferrer">women's</a>
+    basketball playing rules. Those competitions use their own scoresheets.
+    Period lengths under each of those rule sets are in the
+    <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>
+    guide. Confirm the sheet, and the foul and timeout numbers, with the referee
+    before tip-off. A local league may use house rules.
+  </p>
+  <p>
+    FIBA Article 8.1 says the game is four quarters of 10 minutes. Article 8.7
+    adds overtime periods of 5 minutes if the score is tied after the fourth
+    quarter. The NFHS timer instructions for teams of high school age say four
+    quarters of eight minutes, and extra periods of four minutes. For teams
+    younger than high school age, the same instructions say four quarters of six
+    minutes. On the FIBA scoresheet the scorer uses a red pen for the first and
+    third quarters and a blue or black pen for the second and fourth quarters
+    and for every overtime (Appendix B.2). A volunteer sheet can use one pen.
   </p>
 
-  <h2>Before tip-off</h2>
+  <h2 id="how-to-fill-out-a-basketball-scorebook">
+    How to fill out a basketball scorebook
+  </h2>
   <p>
-    Arrive early enough to set up a <a href="/resources/basketball-score-sheet">paper basketball score sheet</a>. Under <a href={fibaRules} target="_blank" rel="noopener noreferrer">Article 49</a>, the scorer is provided with a scoresheet and keeps a running record of the
-    game on it. Appendix B of the same rulebook asks the scorer to enter the two
-    team names at the top of the sheet before the game starts.
-  </p>
-  <p>
-    Keep that paper sheet as your backup, even when you also run a
-    <a href="/">live scoreboard</a>. A printable
-    <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a>
-    covers this setup, plus the steps during the game and after the final whistle. If the scoreboard and the scoresheet
-    disagree and the difference is not resolved, Article 49.2 says the
-    scoresheet takes precedence and the scoreboard is corrected to match it.
-  </p>
-  <p>
-    On GameBoard.live, <a href="/new-game">create a game</a> with the two team
-    names. Saving the game to an account requires sign-in. That gives you a public
-    scoreboard link you can open on the gym screen and share with spectators
-    before the ball goes up.
+    Basketball scorekeeping on paper has three parts: before tip-off, during
+    play and after the final whistle. That is scorekeeping basketball at the
+    scorer's table. The steps follow the FIBA scoresheet, then
+    say where the NFHS scorer instructions differ. The printable
+    <a href="/resources/basketball-score-sheet">basketball score sheet</a> on
+    this site is an original volunteer form for a club, a school or a community
+    game. It is not the scoresheet in Appendix B, and it is not the scorebook a
+    state association issues. For an official game, use the sheet that
+    competition gives the scorer.
   </p>
 
-  <h2>Recording points</h2>
+  <h3>Before tip-off</h3>
+  <ol>
+    <li>
+      Write the game header. At least 40 minutes before the scheduled start,
+      Appendix B.3 says the scorer enters the two team names in the space at the
+      top of the scoresheet. Team A is the home team, or the first team named in
+      the schedule when the court is neutral. Team B is the other team, and it
+      occupies the lower part of the sheet (Appendix B.3.1 and B.3.3). The same
+      header then takes the name of the competition, the game number, the date,
+      the time, the place, and the names of the crew chief (the lead referee)
+      and the umpire or umpires (Appendix B.3.2).
+    </li>
+    <li>
+      Enter the rosters and the jersey numbers. Appendix B.3.3.2 says the scorer
+      writes each player's name and initials in shirt-number order, in block
+      capitals, from the list the head coach or the team representative
+      provides. The captain is entered with (CAP), meaning captain, immediately
+      after the name. On that FIBA form the first column takes the last three
+      digits of each licence number (Appendix B.3.3.1). A club or school sheet
+      that has no licence column skips that item. The NFHS scorer
+      instructions say each team's roster, with numbers, is supplied 10 minutes
+      before the scheduled game time. If either list is late, missing or
+      changed, tell the referee before the ball is tossed.
+    </li>
+    <li>
+      Mark the starters. At least 10 minutes before the start, each head coach
+      confirms the names and numbers, enters a small x beside the five players
+      who will start, and signs the scoresheet. The head coach of team A goes
+      first (Appendix B.4). At the start of the game the scorer circles those
+      five marks (Appendix B.5). The NFHS instructions say the starting lineup
+      is supplied 10 minutes before the scheduled starting time, and they
+      recommend that the coach sign that the lineup is correct.
+    </li>
+    <li>
+      Write the table officials. Appendix B.3.5 says the scorer enters, in block
+      capitals, the names of the scorer, the assistant scorer, the timer and the
+      shot clock operator at the bottom of the scoresheet. The crew chief and
+      the umpires are already in the header (Appendix B.3.2). The NFHS
+      instructions, under Rule 2-4-3, say the referee designates the official
+      scorebook and the official scorer. The
+      <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a>
+      is the game-day list for the same setup.
+    </li>
+  </ol>
+
+  <h3>During play</h3>
+  <ol>
+    <li>
+      Keep the running score for 1, 2 and 3 points, including free throws. A
+      field goal is a basket scored from open play. A free throw is an unopposed
+      shot from the free-throw line. FIBA Article 16.2.1: a goal from a free
+      throw counts 1 point, a goal from the 2-point area counts 2, and a goal
+      from the 3-point area counts 3. Article 49.1 says the running summary is
+      the goals and the free throws that are made. Appendix B.10 says that
+      summary is chronological: draw a diagonal line over the team's new total
+      for a field goal, or a filled circle for a made free throw, then write the
+      scorer's jersey number beside that total. Appendix B.11.1 says a 3-point
+      goal is entered with a circle around that player's number. The NFHS
+      instructions say to record a successful field goal as 2 or 3, to record
+      each free-throw attempt and each successful free throw, and to announce
+      and record the total running score. A miss does not change the running
+      score.
+    </li>
+    <li>
+      Record each personal foul on the player who committed it. FIBA Article
+      34.1.1 defines a personal foul as a player's illegal contact with an
+      opponent, whether the ball is live or dead. Article 34.2 says it is
+      charged against the offender. Appendix B.8.6.1 says it is entered as P.
+      Article 41.1 says a player who has committed 5 fouls must be informed by a
+      referee and must leave the game. The NFHS instructions say to record a
+      personal foul as P followed by the player's foul count, or to cross out
+      the appropriate number, and to notify the nearer official when a player
+      is charged with a fifth foul, personal or technical.
+    </li>
+    <li>
+      Record the team foul in that period. FIBA Article 42.1.1: a team foul is a
+      personal, technical, disruptive, flagrant or disqualifying foul committed
+      by a player, and the team is in the team-foul penalty after 4 team fouls
+      in a quarter. Appendix B.9 gives four spaces for each quarter, marked with
+      a large X in turn. Article 42.2.1: each following personal foul on a
+      player who is not shooting is then penalised by 2 free throws. A shooting
+      foul is separate. Article 34.2.2: if the shot is successful, the goal
+      counts and the fouled player also has 1 free throw; a missed 2-point shot
+      is 2 free throws; a missed 3-point shot is 3 free throws. Article 42.1.3:
+      team fouls in each overtime count as fourth-quarter team fouls. The NFHS
+      instructions say to notify the nearer official when the bonus is in effect
+      after the fifth team foul in each quarter. That bonus is two free throws
+      for a common foul other than a player-control foul. The same instructions
+      say to display the bonus panel after the penalty for the fourth team foul
+      has been administered.
+    </li>
+    <li>
+      Record timeouts for that half or period. FIBA Article 18.2.1: each
+      time-out lasts 1 minute. Article 18.2.5: each team may be granted 2
+      time-outs in the first half, 3 in the second half (at most 2 of those when
+      the game clock shows 2:00 or less in the fourth quarter), and 1 in each
+      overtime. Article 18.2.6: unused time-outs are not carried into the next
+      half or overtime. Appendix B.7.1: enter the minute of playing time in the
+      boxes next to H1 (first half), H2 (second half) and OT (overtime, up to
+      three overtimes). Article 49.1: the scorer notifies the head coach,
+      through a referee, when that coach has no time-out left in the half or
+      overtime. The NFHS scorer instructions say to record each charged time-out,
+      who and when, and to notify the official when a team has used its allotted
+      time-outs or taken an excess time-out. The NFHS timer instructions say a
+      charged time-out lasts 60 seconds or 30 seconds. Those sheets do not print
+      the allotted number, so confirm it with the referee.
+    </li>
+    <li>
+      Enter the period score when the period ends. Appendix B.11.4: at the end
+      of each quarter or overtime, draw a thick circle around the latest running
+      total for each team. Appendix B.12.1: enter the score of that quarter, and
+      of the overtimes, in the section at the bottom of the scoresheet. Appendix
+      B.11.6: check the running score against the visual scoreboard. If the two
+      differ and the scoresheet is correct, have the scoreboard corrected. If
+      there is any doubt, or if a team objects, tell the crew chief when the
+      ball is dead and the game clock is stopped. A dead ball is a moment when
+      the ball is not live, such as after the referee's whistle. The NFHS
+      instructions say to compare the summary of individual scores with the
+      total running score at the end of each half. Who runs the game clock, and
+      how long a period is under each rule set, is in the
+      <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>
+      guide.
+    </li>
+  </ol>
   <p>
-    Article 16 of the Official Basketball Rules states when a goal is made and
-    what it is worth:
-  </p>
-  <ul>
-    <li>A goal released from a free throw counts 1 point.</li>
-    <li>A goal released from the 2-point goal area counts 2 points.</li>
-    <li>A goal released from the 3-point goal area counts 3 points.</li>
-  </ul>
-  <p>
-    Article 49.1 also asks the scorer to keep a running summary of points scored
-    by entering the goals and the free throws that are made. Appendix B.10
-    describes that running total on the official scoresheet: after each successful
-    shot, update the team's new total, then note who scored.
-  </p>
-  <p>
-    Here is a short sequence you can practise on a paper sheet. The score starts
-    at 0–0.
+    Here is a practice sequence for the running score, including one correction.
+    The numbers are an example to rehearse. They are not a played game. The
+    score starts at 0–0.
   </p>
   <table>
-    <caption>A short scoring sequence, including one correction</caption>
+    <caption>A practice scoring sequence, including one correction</caption>
     <thead>
       <tr>
         <th scope="col">What happens</th>
@@ -121,9 +265,7 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
         <td>3</td>
       </tr>
       <tr>
-        <td>
-          A home 2-point field goal is entered for the away team by mistake
-        </td>
+        <td>A home 2-point field goal is entered for the away team by mistake</td>
         <td>3</td>
         <td>5</td>
       </tr>
@@ -134,55 +276,96 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
       </tr>
     </tbody>
   </table>
-  <p>
-    When you notice a mistaken entry, wait for a dead ball, tell the crew chief,
-    and correct the scoresheet. Article 49.3 says the scorer consults the crew
-    chief and corrects errors on the scoresheet when the error is identified
-    within the limits in
-    <a href={fibaRules} target="_blank" rel="noopener noreferrer">Article 45</a>
-    (Correctable errors). Article 45.4.7 covers scorekeeping errors that fail to
-    record or erroneously record points: the scoresheet shall be corrected.
-    Article 45.4.5 covers erroneously awarding or cancelling a point: the points
-    shall be awarded or cancelled, and the scoresheet shall be corrected.
-  </p>
-  <p>
-    The scorer also records fouls and time-outs on the scoresheet
-    (Article 49.1). Your league's sheet will show where those marks go.
-  </p>
 
-  <h2>Checking the score at breaks</h2>
-  <p>
-    At the end of each quarter or overtime, Appendix B.11.4 asks the scorer to
-    mark the latest running total for each team on the scoresheet. Whenever
-    possible, Appendix B.11.6 says the scorer should check that running score
-    against the visual scoreboard. If the two differ and the scoresheet is
-    correct, the scoreboard is brought into line. If there is any doubt, or if a
-    team objects, the scorer informs the crew chief when the ball is dead and the
-    game clock is stopped. A
-    <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>
-    guide explains that difference, and who at the scorer's table runs each
-    clock. Appendix B.12.1 then has the scorer enter the score of
-    that quarter in the summary at the bottom of the sheet.
-  </p>
+  <h3>After the game</h3>
+  <ol>
+    <li>
+      Write the final score. Appendix B.12.4 says the scorer enters the final
+      score and the name of the winning team. Appendix B.12.2 says the scorer
+      enters the time the game ended. Appendix B.12.3 says the scorer closes the
+      unused running-score numbers under that final total.
+    </li>
+    <li>
+      Check the totals. Appendix B.11.6 is the check against the visual
+      scoreboard. The NFHS instructions say to compare individual scores with
+      the total running score at the end of each half. On a sheet that also
+      lists points by player, add that column and compare it with the running
+      score. The two figures should match before anyone signs.
+    </li>
+    <li>
+      Collect the signatures. Appendix B.12.5: all table officials sign the
+      scoresheet next to their names. Appendix B.12.6: the crew chief signs
+      last, after the umpire or umpires. That signature ends the referees'
+      administration of the game. Article 47.8 says the crew chief examines the
+      scoresheet, and Article 47.9 says the crew chief approves and signs it.
+      The NFHS instructions say the scorebook stays at the table, available for
+      inspection, until the referee has approved the final score.
+    </li>
+  </ol>
 
-  <h2>Confirming the final score</h2>
-  <p>
-    At the end of the game, Appendix B.12 says the scorer enters the final score
-    and the name of the winning team. All table officials sign the scoresheet
-    next to their names. The crew chief examines the scoresheet (Article 47.8),
-    then is the last to approve and sign it (Article 47.9 and Appendix B.12.6).
-    That signature ends the referees' administration of the game.
-  </p>
+  <h2>Common scorekeeping mistakes</h2>
+  <ul>
+    <li>
+      Crediting a basket to the wrong team. In the practice sequence above, the
+      home field goal was written on the away line and then moved back. FIBA
+      Article 45.4.5 says erroneously awarded or cancelled points are awarded or
+      cancelled, and the scoresheet is corrected. Article 45.4.7 says a
+      scorekeeping error that fails to record, or erroneously records, a point
+      is corrected on the scoresheet. Article 49.3: during the game the timer
+      waits for the first dead ball before sounding the signal, and the scorer
+      consults the crew chief. Appendix B.11.7: the crew chief signs the
+      correction, and an extensive correction is written on the reverse side of
+      the scoresheet. If the error is not identified within the limits in Article
+      45, Article 49.3 says it may no longer be corrected.
+    </li>
+    <li>
+      Adding a missed shot to the running score. FIBA's running summary is the
+      goals and the free throws that are made (Article 49.1). The NFHS
+      instructions record a free-throw attempt and, separately, a successful
+      free throw. Only the successful one changes the total.
+    </li>
+    <li>
+      Leaving a 3-point goal unmarked, so it reads as 2 points. On the FIBA
+      scoresheet, Appendix B.11.1 says to circle the player's number for a
+      3-point goal.
+    </li>
+    <li>
+      Carrying unused timeouts into the next half, or writing a team foul in the
+      wrong quarter. FIBA Article 18.2.6 says unused time-outs do not carry
+      over. Article 42.1.3 says team fouls in overtime count in the fourth
+      quarter, not in a fresh tally.
+    </li>
+    <li>
+      Letting the scoreboard and the scorebook drift apart. FIBA Article 49.2:
+      if the scoreboard and the scoresheet disagree and the difference cannot be
+      resolved, the scoresheet takes precedence and the scoreboard is corrected
+      to match it. The NFHS instructions: in a controversy, the official
+      scorebook is accepted unless the referee has knowledge that lets the
+      referee rule otherwise.
+    </li>
+    <li>
+      Using another competition's foul or timeout numbers. Under FIBA the
+      team-foul penalty starts after 4 team fouls in a quarter, and a player
+      leaves on the fifth personal foul. Under the NFHS scorer instructions the
+      bonus you announce starts after the fifth team foul in the quarter, and
+      you notify the official on a player's fifth foul. Ask the referee which
+      book is in use, and write that answer on the sheet.
+    </li>
+  </ul>
 
   <h2>How this maps to the GameBoard.live console</h2>
   <p>
-    The GameBoard.live organizer console records the score, so the public board
-    stays in step with the official sheet.
+    GameBoard.live is a digital scoreboard that sits beside the paper scorebook.
+    The signed scorebook is the official record. The console records the score
+    and key game events, and the public board shows that score beside the sheet.
+    FIBA Appendix B.2 says the official scoresheet may be prepared and completed
+    electronically. That electronic scoresheet is the one the competition names.
+    This scoreboard is the display for the gym and for spectators.
   </p>
   <ol>
     <li>
-      <a href="/new-game">Create a game</a> with the two team names. Saving the
-      game to an account requires sign-in.
+      <a href="/new-game">Create a game</a> with the two team names and colours.
+      Saving the game to an account requires sign-in.
     </li>
     <li>
       Open the organizer console (sign-in required). It records the score and
@@ -191,7 +374,11 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
     <li>
       Open the game's <a href="/features">public live scoreboard</a> on the gym
       television (TV) or projector. The big-screen layout is that same page
-      with <code>?display=big</code>, sized to be read from the stands. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a TV or projector</a> covers that gym screen.
+      with <code>?display=big</code>, sized to be read from the stands.
+      <a href="/guides/tv-projector-scoreboard"
+        >Showing a basketball scoreboard on a TV or projector</a
+      >
+      covers that gym screen.
     </li>
     <li>
       Share the game link so spectators can follow the live score from their own
@@ -200,14 +387,58 @@ const fibaDownloads = "https://about.fiba.basketball/en/services/resource-hub/do
     <li>
       After the final whistle, mark the game final in the console. The public
       recap shows the final score, which you can check against the signed
-      scoresheet.
+      scorebook. If the board and the scorebook disagree and the difference is
+      not resolved, follow the rule in the section above: under FIBA Article
+      49.2 the scoresheet takes precedence.
     </li>
   </ol>
+
+  <h2>Official sources</h2>
   <p>
-    A printable <a href="/resources/basketball-score-sheet">basketball score sheet</a> is the blank form for points, fouls and timeouts, and a printable <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a> lists these game-day steps for the scorer's table. Official period lengths
-    are in the <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a> guide. Shot clock length and resets are in the <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide. Student scorekeepers
-    at a school or PE (physical education) lesson can also use the <a href="/for/schools">school basketball scoreboard</a> page. What the <a href="/basketball-scoreboard">basketball scoreboard</a> shows for a club, school or gym is on its own page. More on running
-    a game this way is on the <a href="/guides">guides hub</a>. Plans are on the <a href="/pricing">pricing page</a>.
+    Rule facts on this page come from the publications below, retrieved 8
+    December 2026. Local leagues may differ.
+  </p>
+  <ul>
+    <li>
+      FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026:
+      <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules file</a>,
+      including Appendix B (the scoresheet), and the
+      <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a>
+      library.
+    </li>
+    <li>
+      NFHS basketball, 2026-27:
+      <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a>
+      and the
+      <a href={nfhsTimers} target="_blank" rel="noopener noreferrer"
+        >Basketball Scorer and Timer instructions</a
+      >.
+    </li>
+    <li>
+      NBA Official rulebook:
+      <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">official.nba.com/rulebook</a>.
+      NCAA men's and women's basketball playing rules:
+      <a href={ncaaMenPage} target="_blank" rel="noopener noreferrer">men's</a>
+      and
+      <a href={ncaaWomenPage} target="_blank" rel="noopener noreferrer">women's</a>.
+      This page does not restate those scoresheets. Period lengths are in the
+      <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>
+      guide.
+    </li>
+  </ul>
+  <p>
+    The printable
+    <a href="/resources/basketball-score-sheet">basketball score sheet</a>
+    is the blank volunteer form for points, fouls and timeouts. The
+    <a href="/resources/scorekeeper-checklist">basketball scorekeeper checklist</a>
+    lists the game-day steps. Shot clock length and resets are in the
+    <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide.
+    Student scorekeepers at a school or PE (physical education) lesson can use
+    the <a href="/for/schools">school basketball scoreboard</a> page. What the
+    <a href="/basketball-scoreboard">basketball scoreboard</a> shows for a club,
+    school or gym is on its own page. More guides are on the
+    <a href="/guides">guides hub</a>. Plans are on the
+    <a href="/pricing">pricing page</a>.
   </p>
 </GuideLayout>
 
