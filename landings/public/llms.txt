@@ -36,7 +36,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 - [About](https://gameboard.live/about): why the product exists
 - [Guides](https://gameboard.live/guides): basketball scoreboard guides and how a game runs on GameBoard.live
 - [Scoreboard website without dedicated hardware](https://gameboard.live/guides/scoreboard-without-hardware): how a club, school or community game runs a live scoreboard in a browser on a phone and any screen, and when a league still needs an official game clock or shot clock display
-- [How to keep score in basketball](https://gameboard.live/guides/how-to-keep-score-basketball): a volunteer scorekeeper walkthrough of recording free throws and field goals, checking the score at breaks, and using the GameBoard.live console
+- [How to keep score in basketball](https://gameboard.live/guides/how-to-keep-score-basketball): how to fill out a basketball scorebook (header, running score, fouls, timeouts, period totals and signatures) and use the GameBoard.live console beside that paper record. The console records the score and key game events. The recap shows the final score. The paper scorebook remains the official record.
 - [Game clock vs shot clock in basketball](https://gameboard.live/guides/game-clock-vs-shot-clock): official game clock and shot clock rules, who runs each clock, and how FIBA, NBA, NCAA and NFHS lengths differ
 - [Basketball shot clock](https://gameboard.live/guides/basketball-shot-clock): how long the shot clock is, when it resets, what a violation does, and who runs it under FIBA, NBA, NCAA and NFHS rules. GameBoard.live records the score. It is not a shot clock.
 - [Resources](https://gameboard.live/resources): printable resources for volunteer basketball scorekeepers

@@ -124,7 +124,7 @@ const pages = [
     path: '/guides/how-to-keep-score-basketball',
     indexable: true,
     jsonLd: ['Article', 'BreadcrumbList'],
-    titleIncludes: 'how to keep score in basketball',
+    titleIncludes: 'how to fill out a basketball scorebook',
     descriptionIncludes: 'how to keep score in basketball',
   },
   {
@@ -327,6 +327,21 @@ for (const page of pages) {
   ) {
     fail(`${label} should contain the basketball shot clock keyword`);
   }
+  if (page.path === '/guides/how-to-keep-score-basketball') {
+    if (!title.toLowerCase().includes('scorebook')) {
+      fail(`${label} title should include "scorebook": ${title}`);
+    }
+    const scorebookCanonical = `${site}/guides/how-to-keep-score-basketball`;
+    if (canonicals.length !== 1 || canonicals[0] !== scorebookCanonical) {
+      fail(`${label} canonical should stay ${scorebookCanonical}, got ${canonicals.join(', ') || 'none'}`);
+    }
+    if (!text.toLowerCase().includes('basketball scorebook') || !text.toLowerCase().includes('scorekeeping')) {
+      fail(`${label} description should include "basketball scorebook" and "scorekeeping": ${text}`);
+    }
+    if (!html.includes('id="how-to-fill-out-a-basketball-scorebook"')) {
+      fail(`${label} should include the scorebook walkthrough section`);
+    }
+  }
 
   const ld = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
     .map((match) => match[1]);
@@ -352,6 +367,18 @@ for (const page of pages) {
         const webPage = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'WebPage');
         if (webPage?.name !== title) {
           fail(`${label} JSON-LD WebPage name should match the title, got ${webPage?.name ?? 'none'}`);
+        }
+      }
+      if (page.path === '/guides/how-to-keep-score-basketball') {
+        const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
+        if (article?.datePublished !== '2026-11-23') {
+          fail(`${label} JSON-LD datePublished should stay 2026-11-23, got ${article?.datePublished ?? 'none'}`);
+        }
+        if (article?.dateModified !== '2026-12-08') {
+          fail(`${label} JSON-LD dateModified should be 2026-12-08, got ${article?.dateModified ?? 'none'}`);
+        }
+        if (article?.mainEntityOfPage !== `${site}/guides/how-to-keep-score-basketball`) {
+          fail(`${label} JSON-LD mainEntityOfPage should stay the existing guide URL`);
         }
       }
     }
