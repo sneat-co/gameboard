@@ -15,6 +15,10 @@ const ncaaMenPage =
   "https://www.ncaa.org/championships/playing-rules/mens-basketball-playing-rules/";
 const ncaaWomenPage =
   "https://www.ncaa.org/championships/playing-rules/womens-basketball-playing-rules/";
+const biNationalRegs =
+  "https://ireland.basketball/uploads/ed/Documents/NLC_National_Competitions_Regulations_2026-27.pdf";
+const fibaEuropeByeLaws =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-regional-offices-europe-fiba-europe-bye-laws.pdf";
 ---
 
 <GuideLayout
@@ -32,8 +36,8 @@ const ncaaWomenPage =
   <p>
     A basketball scorebook, also called a score sheet — FIBA (International
     Basketball Federation) writes this as <em>scoresheet</em> — is the official
-    paper record of a game. A scorekeeper, also called the official scorer, is
-    the person at the scorer's table who records it. A running score is each
+    scoresheet (paper or approved electronic) of a game. A scorekeeper, also called
+    the official scorer, is the person at the scorer's table who records it. A running score is each
     team's point total, updated after every basket that counts. A
     personal foul is illegal contact by one player against an opponent, charged
     to that player. A team foul is a player foul that also counts on that team's
@@ -60,7 +64,13 @@ const ncaaWomenPage =
     (v1.1, valid as of 1 October 2026), including Appendix B, the scoresheet
     instructions, as published in FIBA's
     <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">downloads</a>
-    library. Basketball Ireland and most European leagues play under FIBA rules.
+    library. Basketball Ireland and most European leagues play under FIBA rules
+    (<a href={biNationalRegs} target="_blank" rel="noopener noreferrer"
+      >Basketball Ireland National League Regulations 2026/27</a
+    >, section 5.18.6;
+    <a href={fibaEuropeByeLaws} target="_blank" rel="noopener noreferrer"
+      >FIBA Europe Bye-Laws</a
+    >, Article 4).
     Where a United States high school game differs, the note cites the
     <a href={nfhsTimers} target="_blank" rel="noopener noreferrer"
       >NFHS 2026-27 Basketball Scorer and Timer instructions</a
@@ -94,8 +104,9 @@ const ncaaWomenPage =
     How to fill out a basketball scorebook
   </h2>
   <p>
-    Basketball scorekeeping on paper has three parts: before tip-off, during
-    play and after the final whistle. The steps follow the FIBA scoresheet, then
+    Filling out the scorebook has three parts: before tip-off, during play and
+    after the final whistle. That is basketball scorekeeping at the scorer's
+    table. The steps follow the FIBA scoresheet, then
     say where the NFHS scorer instructions differ. The printable
     <a href="/resources/basketball-score-sheet">basketball score sheet</a> on
     this site is an original volunteer form for a club, a school or a community
@@ -403,7 +414,24 @@ const ncaaWomenPage =
       <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules file</a>,
       including Appendix B (the scoresheet), and the
       <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a>
-      library.
+      library. Appendix B.2, note 2, says the scoresheet may be prepared and
+      completed electronically.
+    </li>
+    <li>
+      Basketball Ireland National League Regulations 2026/27, section 5.18.6:
+      except where those regulations say otherwise, playing rules and game
+      procedures follow the rules FIBA approves for international competition.
+      <a href={biNationalRegs} target="_blank" rel="noopener noreferrer"
+        >regulations file</a
+      >.
+    </li>
+    <li>
+      FIBA Europe Bye-Laws, amended through the General Assembly of 24 May 2025,
+      Article 4: national federations abide by and enforce the FIBA Official
+      Basketball Rules. Ireland is listed as a member.
+      <a href={fibaEuropeByeLaws} target="_blank" rel="noopener noreferrer"
+        >bye-laws file</a
+      >.
     </li>
     <li>
       NFHS basketball, 2026-27:
