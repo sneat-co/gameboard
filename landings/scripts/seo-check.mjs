@@ -144,6 +144,14 @@ const pages = [
     descriptionIncludes: 'basketball shot clock',
   },
   {
+    file: 'guides/how-to-read-a-basketball-scoreboard.html',
+    path: '/guides/how-to-read-a-basketball-scoreboard',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList'],
+    titleIncludes: 'how to read a basketball scoreboard',
+    descriptionIncludes: 'basketball scoreboard',
+  },
+  {
     file: 'resources.html',
     path: '/resources',
     indexable: true,
@@ -321,6 +329,21 @@ for (const page of pages) {
   if (page.path === '/guides' && !html.includes('href="/guides/basketball-shot-clock"')) {
     fail(`${label} should list /guides/basketball-shot-clock`);
   }
+  if (page.path === '/guides' && !html.includes('href="/guides/how-to-read-a-basketball-scoreboard"')) {
+    fail(`${label} should list /guides/how-to-read-a-basketball-scoreboard`);
+  }
+  if (
+    page.path === '/basketball-scoreboard' &&
+    !html.includes('href="/guides/how-to-read-a-basketball-scoreboard"')
+  ) {
+    fail(`${label} should link how to read a basketball scoreboard`);
+  }
+  if (
+    (page.path === '/guides/game-clock-vs-shot-clock' || page.path === '/guides/basketball-shot-clock') &&
+    !html.includes('href="/guides/how-to-read-a-basketball-scoreboard"')
+  ) {
+    fail(`${label} should link /guides/how-to-read-a-basketball-scoreboard`);
+  }
   if (
     page.path === '/guides/basketball-shot-clock' &&
     !html.toLowerCase().includes('basketball shot clock')
@@ -369,6 +392,27 @@ for (const page of pages) {
           fail(`${label} JSON-LD WebPage name should match the title, got ${webPage?.name ?? 'none'}`);
         }
       }
+      if (page.path === '/guides/how-to-read-a-basketball-scoreboard') {
+        const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
+        if (article?.datePublished !== '2026-12-09') {
+          fail(`${label} JSON-LD datePublished should be 2026-12-09, got ${article?.datePublished ?? 'none'}`);
+        }
+        if (article?.headline !== 'How to read a basketball scoreboard') {
+          fail(`${label} JSON-LD headline should match the guide heading`);
+        }
+        const readCanonical = `${site}/guides/how-to-read-a-basketball-scoreboard`;
+        if (article?.mainEntityOfPage !== readCanonical) {
+          fail(`${label} JSON-LD mainEntityOfPage should be ${readCanonical}`);
+        }
+        for (const href of [
+          'href="/guides/game-clock-vs-shot-clock"',
+          'href="/guides/basketball-shot-clock"',
+          'href="/guides/how-to-keep-score-basketball"',
+          'href="/basketball-scoreboard"',
+        ]) {
+          if (!html.includes(href)) fail(`${label} should include ${href}`);
+        }
+      }
       if (page.path === '/guides/how-to-keep-score-basketball') {
         const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
         if (article?.datePublished !== '2026-11-23') {
@@ -412,6 +456,7 @@ if (llms) {
     `${site}/guides`,
     `${site}/basketball-scoreboard`,
     `${site}/guides/basketball-shot-clock`,
+    `${site}/guides/how-to-read-a-basketball-scoreboard`,
     `${site}/guides/phone-controlled-scoreboard`,
     `${site}/guides/share-live-scores`,
     `${site}/guides/tv-projector-scoreboard`,

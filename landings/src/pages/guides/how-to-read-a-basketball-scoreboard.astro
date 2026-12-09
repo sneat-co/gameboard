@@ -1,0 +1,640 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "How to read a basketball scoreboard — GameBoard.live";
+const description =
+  "How to read a basketball scoreboard: the score, period, game clock, shot clock, team fouls, bonus, timeouts and the possession arrow.";
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaEquipment =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-equipment-v1-0.pdf";
+const fibaDownloads =
+  "https://about.fiba.basketball/en/services/resource-hub/downloads";
+const nbaRulebook = "https://official.nba.com/rulebook";
+const nbaRule5 = "https://official.nba.com/rule-no-5-scoring-and-timing/";
+const nbaRule12 = "https://official.nba.com/rule-no-12-fouls-and-penalties/";
+const nbaRulesPdf =
+  "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf";
+const ncaaMenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/men/PRMBB_RulesBook.pdf";
+const ncaaMenPage =
+  "https://www.ncaa.org/championships/playing-rules/mens-basketball-playing-rules/";
+const ncaaWomenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/women/PRWBB_RulesBook.pdf";
+const ncaaWomenPage =
+  "https://www.ncaa.org/championships/playing-rules/womens-basketball-playing-rules/";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsTimers =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/4d54d9228d/2026-27-nfhs-basketball-scorers-timers-sheets-final.pdf";
+const nfhsShotClock =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/1bbc8029f8/2026-27-nfhs-basketball-shot-clock-guidelines-final.pdf";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading="How to read a basketball scoreboard"
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "How to read a basketball scoreboard" },
+  ]}
+  kind="article"
+  datePublished="2026-12-09"
+>
+  <p>
+    A scoreboard is the display showing the score and the game status. A period
+    is one part of the game, a quarter or a half, depending on the rules. A game
+    clock is the timepiece that shows how much playing time remains in the
+    current period. A shot clock is the separate countdown of how long the team
+    with the ball has to attempt a shot. Team fouls are the fouls charged to a
+    team in the current period, and the bonus is the free-throw penalty that
+    starts once that count reaches the number in the rule set. A timeout, written
+    <em>time-out</em> in the FIBA book, is a stoppage a coach requests. The
+    possession arrow is the alternating-possession arrow that shows which team
+    takes the next throw-in when the rules call for one instead of a jump ball.
+    This page explains a scoreboard in basketball, and a basketball game
+    scoreboard, under FIBA (the International Basketball Federation), the NBA
+    (the National Basketball Association), the NCAA (the National Collegiate
+    Athletic Association) and NFHS (the National Federation of State High School
+    Associations). The lengths and the foul limits vary by competition. How the
+    two clocks differ is in
+    <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>.
+    Shot-clock length and resets are in the
+    <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide.
+    Recording each basket on the written record is in
+    <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>.
+  </p>
+
+  <h2>What each element means</h2>
+  <p>
+    A scoring board for basketball is built for the people in the stands to read
+    at a glance. The elements below are the ones a typical board is there to show.
+    A small club board may show only the score. A FIBA Level 1 board, described
+    in the <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">FIBA Basketball Equipment</a> appendix (valid as of 1 October 2026), has a longer list. Confirm the
+    rule set with the referee before tip-off.
+  </p>
+  <h3>Home score and guest score</h3>
+  <p>
+    The two large numbers are the points each team has scored in the game so
+    far. Boards label the teams home and guest, home and visitor, or by name.
+    FIBA equipment section 3.3 requires the scoreboard to show the points scored
+    by each team, and the teams' names. A field goal from the two-point area
+    counts 2, a field goal from the three-point area counts 3, and a free throw
+    counts 1 (FIBA Article 16.2.1). The same 1, 2 and 3 values are what the NFHS
+    scorer instructions tell the scorer to record.
+  </p>
+  <h3>Period</h3>
+  <p>
+    The period number says which part of the game is being played. On a FIBA
+    Level 1 scoreboard, section 3.3 of the equipment appendix shows the quarter
+    as 1 to 4, and overtime as O. FIBA Article 8.1 says the game consists of four
+    quarters of 10 minutes. Article 8.7 adds overtime periods of 5 minutes if the
+    score is tied after the fourth quarter. Other books use different lengths,
+    and some use halves. The table further down lists them.
+  </p>
+  <h3>Game clock</h3>
+  <p>
+    The game clock is the large time in the middle of the board. FIBA equipment
+    section 3.3 requires a digital countdown in minutes and seconds, and in
+    seconds and tenths of a second during the last minute of each quarter or
+    overtime. The timer at the scorer's table starts and stops it. In FIBA
+    Article 50.2 the timer starts it when the ball is legally tapped on a jump
+    ball, when it is legally touched after a throw-in, and after an unsuccessful
+    last free throw that stays live, and stops it when a referee blows the
+    whistle while the ball is live, at the end of the period, and in the other
+    cases that article lists. Who runs it, and how it differs from the shot
+    clock, is in
+    <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>.
+  </p>
+  <h3>Shot clock</h3>
+  <p>
+    The shot clock is a second, smaller countdown. Under FIBA equipment it is its
+    own display, not a cell on the main scoreboard: section 5.1 gives the shot
+    clock operator a separate control unit and a display that counts in seconds,
+    and section 5.3 says that display can start from 24 seconds or from 14
+    seconds. FIBA Article 29.1.1 gives the team in control 24 seconds to attempt
+    a shot for a goal. The NBA uses 24 seconds as well (Rule No. 7). NCAA men's
+    and women's games use 30 seconds. An NFHS game uses 35 seconds only when
+    that state association has adopted a shot clock. Many school, club and
+    community games have no shot clock on the board at all. Length, resets and
+    the violation are in the
+    <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide.
+  </p>
+  <h3>Team fouls and the bonus</h3>
+  <p>
+    The team-foul count is how many team fouls that team has in the current
+    period. The bonus indicator, sometimes a light, the word BONUS, or a solid
+    panel, tells everyone that the next common foul carries free throws.
+  </p>
+  <ul>
+    <li>
+      <strong>FIBA.</strong> Article 42.1.1: a team is in the team-foul penalty
+      situation after it has committed 4 team fouls in a quarter. Article 42.2.1:
+      each following personal foul on a player who is not shooting is then
+      penalised by 2 free throws. Article 42.1.3: team fouls in each overtime
+      count as fourth-quarter team fouls. On the scoreboard, equipment section
+      3.3 shows team fouls from 1 to 4, then a square displayed fully in red
+      after the ball becomes live again after the fourth team foul. The team-foul
+      marker at the scorer's table does the same (Article 50.1).
+    </li>
+    <li>
+      <strong>NBA.</strong> Rule No. 12, Section V (also on
+      <a href={nbaRule12} target="_blank" rel="noopener noreferrer">NBA Official</a>):
+      each team is limited to four team fouls per regulation period without
+      additional penalties. Common fouls charged as team fouls, in excess of
+      four, are penalised by one free throw plus a penalty free throw. In an
+      overtime period the first three common team fouls have no additional
+      penalty, and common team fouls in excess of three draw the same two throws.
+      If a team has not used its quota in the first ten minutes of a regulation
+      period, or the first three minutes of an overtime, it may incur one team
+      foul during the last two minutes without that penalty. Rule No. 2, Section
+      VII tells the scorers to record on the scoreboard the number of team fouls
+      up to a total of five, which indicates that the team is in a penalty
+      situation.
+    </li>
+    <li>
+      <strong>NCAA men.</strong> Rule 8, Section 2: beginning with the seventh
+      team foul in a half, a common foul draws a second free throw when the
+      first is successful (the one-and-one). Beginning with the 10th team foul
+      in the half, two free throws are awarded whether or not the first is
+      successful. A player-control or team-control foul is excepted. Team fouls
+      reset at the end of the first half.
+    </li>
+    <li>
+      <strong>NFHS.</strong> The 2026-27 scorer instructions say to notify the
+      nearer official when the bonus penalty is in effect after the fifth team
+      foul in each quarter. That bonus is two free throws for a common foul
+      other than a player-control foul. The same instructions say to display the
+      bonus panel, H for home or V for visitor, after the penalty for the fourth
+      team foul has been administered. Another method they describe is a light
+      nearest the basket of the team that is to receive the bonus.
+    </li>
+  </ul>
+  <p>
+    NCAA women's varsity games use four 10-minute quarters and a 30-second shot
+    clock (Rule 5, Section 6, and Rule 2, Section 11, in the
+    <a href={ncaaWomenRules} target="_blank" rel="noopener noreferrer">NCAA Women's Basketball Rules 2025-26 and 2026-27</a>).
+    The women's bonus and timeout allowances are in that book. A local league may
+    use a house number. Ask the referee which foul lights the bonus, and use
+    that answer for the game in front of you.
+  </p>
+  <h3>Timeouts</h3>
+  <p>
+    Timeout lights or a timeout count show how many charged timeouts a team has
+    taken, or how many it has left, depending on the board. FIBA equipment
+    section 3.3 shows the number of charged time-outs from 0 to 3. When the game
+    clock shows 2:00 or less in the fourth quarter, that team has only 2 more
+    time-outs to be taken, and all other time-outs are displayed as taken.
+    Article 18.2.5 allows each team 2 time-outs in the first half, 3 in the
+    second half (at most 2 of those when the game clock shows 2:00 or less in
+    the fourth quarter), and 1 in each overtime. Article 18.2.6: unused
+    time-outs are not carried over to the next half or overtime. Each time-out
+    lasts 1 minute (Article 18.2.1).
+  </p>
+  <p>
+    The <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">Official NBA Playing Rules 2026-27</a>,
+    Rule No. 5, Section VI (also on
+    <a href={nbaRule5} target="_blank" rel="noopener noreferrer">NBA Official</a>),
+    give each team seven charged timeouts during regulation play, no more than
+    four in the fourth period, and two team timeouts in each overtime period.
+    The official scorer records the timeouts charged and notifies a team, through
+    an official, when it is granted its final timeout (Rule No. 2, Section VII).
+  </p>
+  <p>
+    In NCAA men's games that do not use the electronic-media timeout format,
+    Rule 5, Section 14, Article 8 gives each team four 75-second timeouts and
+    two 30-second timeouts per regulation game, plus one extra 75-second timeout
+    per extra period in addition to any timeouts not yet used. Games with a
+    media-timeout agreement use the different format in the same section. The
+    NFHS 2026-27 scorer instructions say to record each charged time-out, who
+    and when, and to notify the official when a team has used its allotted
+    time-outs or taken an excess time-out. Those instructions do not print the
+    allotted number, so confirm it with the referee.
+  </p>
+  <h3>Possession arrow</h3>
+  <p>
+    The possession arrow points toward the basket of the team that will take the
+    next alternating-possession throw-in. It answers "whose ball?" when the
+    officials call a held ball or another jump-ball situation and the rules use
+    a throw-in instead of a jump. FIBA Article 12.5 defines alternating
+    possession as that method. Article 12.6.4: the team entitled to the throw-in
+    is indicated by the alternating possession arrow in the direction of the
+    opponents' basket, and the arrow is reversed immediately when that throw-in
+    ends. Article 49.1 assigns the arrow to the scorer. The equipment appendix,
+    section 9, makes it a separate device at the centre of the scorer's table,
+    with a bright-red arrow, clearly visible to players, officials and
+    spectators. It is not one of the items section 3.3 requires on the
+    scoreboard face.
+  </p>
+  <p>
+    NCAA men's Rule 6, Section 3, uses the same idea: the alternating-possession
+    arrow indicates which team is awarded the throw-in, the team that does not
+    obtain control of the opening jump ball starts the procedure, and the arrow
+    reverses when the throw-in ends. Before the second half the arrow is changed
+    to account for the teams switching ends. The NFHS scorer instructions make
+    the scorers responsible for the alternating-possession arrow, and the
+    scorer's equipment list includes that arrow.
+  </p>
+  <p>
+    The NBA does not use an alternating-possession arrow. Rule No. 6, Section I,
+    starts the game and each overtime with a jump ball in the center circle. The
+    team that gains first possession of the game puts the ball into play to begin
+    the fourth period, and the other team does so at the beginning of the second
+    and third periods. A held ball is a jump ball (Rule No. 6, Section VI). The
+    scorers record which team secured that first possession (Rule No. 2, Section
+    VII).
+  </p>
+  <h3>Player fouls on a larger board</h3>
+  <p>
+    A larger board can show each player's foul count, usually as a row of lights
+    or a digit next to the player's number. FIBA equipment section 3.3, for
+    Level 1, requires the number of fouls committed by each player from 1 to 5,
+    with the fifth indicated in red or orange. Article 41.1: a player who has
+    committed 5 fouls must leave the game. The timer indicates each player's
+    fouls with a player-foul marker and notifies a referee when 5 fouls have been
+    charged (Article 50.1).
+  </p>
+  <p>
+    NCAA men's Rule 2, Section 8, Article 3, tells the officials to remove a
+    player who commits a fifth foul, and Section 9, Article 4, tells the scorers
+    to notify an official immediately when that fifth foul is committed. The
+    NFHS scorer instructions say to notify the nearer official when a player is
+    charged with a fifth foul, personal or technical. In the NBA, the scorers
+    notify the officials when a sixth personal foul is called on any player
+    (Rule No. 2, Section VII). A club scoreboard often has no player-foul lights.
+    The scorer still writes each foul on the scoresheet.
+  </p>
+
+  <h2 id="labelled-example">A labelled example</h2>
+  <p>
+    The sketch below names the cells. It is not a recorded game, and it is not a
+    drawing of a particular manufacturer's board. A real board fills the score,
+    period and clock cells with that game's own figures. The shot clock and the
+    possession arrow are drawn beside the main board because, under the FIBA
+    equipment appendix, each is its own device.
+  </p>
+  <figure class="board-figure">
+    <figcaption>Labels on a typical basketball scoreboard</figcaption>
+    <div class="board">
+      <div class="cell">
+        <span class="k">Home</span>
+        Home team name
+        <strong>Home score</strong>
+      </div>
+      <div class="cell center">
+        <span class="k">Center</span>
+        Period
+        <strong>Game clock</strong>
+      </div>
+      <div class="cell">
+        <span class="k">Guest</span>
+        Guest team name
+        <strong>Guest score</strong>
+      </div>
+      <div class="cell">
+        <span class="k">Home</span>
+        Team fouls
+        <strong>Bonus indicator</strong>
+      </div>
+      <div class="cell center">
+        <span class="k">Both teams</span>
+        Timeouts charged, or timeouts left
+      </div>
+      <div class="cell">
+        <span class="k">Guest</span>
+        Team fouls
+        <strong>Bonus indicator</strong>
+      </div>
+    </div>
+    <ul class="beside">
+      <li>Shot clock: a separate countdown display, when the game uses one.</li>
+      <li>Possession arrow: on the scorer's table in a FIBA game, pointing to the next alternating-possession throw-in.</li>
+      <li>Player fouls: a row of lights or a digit by each player number, on a larger board.</li>
+    </ul>
+  </figure>
+
+  <h2>How the numbers differ by competition</h2>
+  <p>
+    Reading the board means knowing which book set the numbers. The table uses
+    the official publications linked at the end of this guide, checked on 9
+    December 2026. A league, a state association or a school competition can
+    choose different lengths. The
+    <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide
+    covers the shorter resets.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <caption>Period, shot clock, team-foul bonus and timeouts</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rule set</th>
+          <th scope="col">Playing time</th>
+          <th scope="col">Shot clock</th>
+          <th scope="col">Team-foul bonus</th>
+          <th scope="col">Timeouts</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">FIBA Official Basketball Rules 2026 (v1.1)</th>
+          <td>Four quarters of 10 minutes. Overtime of 5 minutes (Articles 8.1 and 8.7).</td>
+          <td>24 seconds, with a 14-second reset in the cases in Article 29.</td>
+          <td>After 4 team fouls in a quarter, the next non-shooting personal foul is 2 free throws (Article 42). Overtime fouls count in the fourth quarter.</td>
+          <td>2 in the first half, 3 in the second half (at most 2 when the clock shows 2:00 or less in the fourth quarter), 1 in each overtime. Unused time-outs do not carry over (Article 18.2). Each lasts 1 minute.</td>
+        </tr>
+        <tr>
+          <th scope="row">Official NBA Playing Rules 2026-27</th>
+          <td>Four periods of 12 minutes. Overtime of 5 minutes (Rule No. 5, Section II).</td>
+          <td>24 seconds, reset to 14 seconds in the cases in Rule No. 7.</td>
+          <td>Common team fouls in excess of 4 in a regulation period, or in excess of 3 in overtime, are two free throws, with the last-two-minutes exception in Rule No. 12, Section V.</td>
+          <td>7 charged timeouts in regulation, no more than 4 in the fourth period, and 2 in each overtime (Rule No. 5, Section VI).</td>
+        </tr>
+        <tr>
+          <th scope="row">NCAA Men's Basketball Rules 2026-27</th>
+          <td>Two halves of 20 minutes. Extra periods of 5 minutes (Rule 5, Section 6).</td>
+          <td>30 seconds (Rule 2, Section 11).</td>
+          <td>One-and-one from the 7th team foul in a half. Two free throws from the 10th (Rule 8, Section 2).</td>
+          <td>In a non-media game, four 75-second and two 30-second timeouts per regulation game, plus one extra 75-second timeout per extra period (Rule 5, Section 14, Article 8). Media games use the other format in that section.</td>
+        </tr>
+        <tr>
+          <th scope="row">NCAA Women's Basketball Rules 2025-26 and 2026-27</th>
+          <td>Four quarters of 10 minutes. Extra periods of 5 minutes (Rule 5, Section 6).</td>
+          <td>30 seconds (Rule 2, Section 11).</td>
+          <td>Listed in the NCAA women's rules book. Confirm the threshold with the referee.</td>
+          <td>In the women's book. Confirm the allowance before tip-off.</td>
+        </tr>
+        <tr>
+          <th scope="row">NFHS 2026-27, teams of high school age</th>
+          <td>Four quarters of 8 minutes. Extra periods of 4 minutes, on the timer instructions. Younger teams may use shorter quarters.</td>
+          <td>35 seconds only if the state association adopts a shot clock (Rule 2-14).</td>
+          <td>Two free throws for a common foul, other than a player-control foul, after the fifth team foul in each quarter. The bonus panel goes on after the fourth team foul's penalty is administered.</td>
+          <td>The scorer records each charged time-out and notifies the official when the allotment is used. The scorer instructions do not print that number.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>How the scoreboard differs from the scoresheet</h2>
+  <p>
+    The scoreboard is the display the gym is watching. The scoresheet, which
+    NFHS calls the official scorebook, is the written record at the scorer's
+    table. The board shows the current picture: the score, the period, the game
+    clock, the team-foul count, the bonus and the timeouts. The scoresheet keeps
+    the history: who scored, each foul on each player, each timeout, the
+    starters, and the signatures at the end.
+  </p>
+  <p>
+    FIBA Article 49.1 gives the scorer a scoresheet and a running record of
+    points, fouls and time-outs. Article 49.2: the assistant scorer operates the
+    scoreboard. If the scoreboard and the scoresheet disagree and the difference
+    cannot be resolved, the scoresheet takes precedence and the scoreboard is
+    corrected to match it. The NFHS scorer instructions say that, in a
+    controversy, the record of the official scorebook is accepted unless the
+    referee has knowledge that lets the referee rule otherwise. The NBA's Rule
+    No. 2, Section VII, tells the official to accept the record of the official
+    scorer when a scoring error cannot be found, unless the official has
+    knowledge that forces a different decision.
+  </p>
+  <p>
+    Keep the paper record even when a screen is showing the score.
+    <a href="/guides/how-to-keep-score-basketball">How to keep score in basketball</a>
+    walks through the scoresheet, including
+    <a href="/guides/how-to-keep-score-basketball#how-to-fill-out-a-basketball-scorebook">how to fill out a basketball scorebook</a>.
+    A blank sheet is the
+    <a href="/resources/basketball-score-sheet">printable basketball score sheet</a>,
+    and the game-day list is the
+    <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a>.
+  </p>
+
+  <h2>Who operates the scoreboard</h2>
+  <p>
+    At a FIBA scorer's table the table officials are a scorer, an assistant
+    scorer, a timer and a shot clock operator (Article 46.2). The assistant
+    scorer operates the scoreboard (Article 49.2). The timer runs the game clock,
+    the player-foul markers and the team-foul markers (Article 50). The scorer
+    keeps the scoresheet and operates the alternating possession arrow (Article
+    49.1). The shot clock operator runs the shot clock (Article 51). The crew
+    chief designates the official game clock and shot clock and identifies the
+    table officials (Article 47.2).
+  </p>
+  <p>
+    NFHS splits the same jobs across the scorers and the timer. The scorer
+    instructions tell the scorers to verify the scoreboard score, compare it
+    with the running score, and take responsibility for the alternating-possession
+    arrow. The timer instructions cover playing time, the 60-second or 30-second
+    time-out, and the warning signal before an intermission or a time-out ends.
+    In the NBA, the official scorer keeps the book and records team fouls on the
+    scoreboard, and the official timer runs the game clock (Rule No. 2). NCAA
+    men's Rule 2 names timers, scorers and a shot-clock operator among the
+    officials.
+  </p>
+  <p>
+    At a club, school or community game, one or two volunteers often share the
+    table. One person can call out the score while the other runs the clock the
+    venue provides. The referee still decides which rule set applies. A physical
+    education lesson can start from the
+    <a href="/for/schools">school basketball scoreboard</a> page.
+  </p>
+
+  <h2>What GameBoard.live shows</h2>
+  <p>
+    <a href="/">GameBoard.live</a> is a phone-controlled basketball scoreboard
+    for a club, school or community game. The public board and the organizer
+    console show the same folded state. On that board today you can read:
+  </p>
+  <ul>
+    <li>The home score and the away score.</li>
+    <li>The game status, including live and final.</li>
+    <li>The period number.</li>
+    <li>
+      The game clock as a stored time, with a play mark when it is marked
+      running and a pause mark when it is not. <em>Start clock</em> shows 10:00
+      and a play mark. <em>Stop clock</em> shows 9:00 and a pause mark. The
+      number stays until the next clock tap. A league that needs an official
+      countdown still uses a game clock built for that job.
+    </li>
+    <li>Team fouls for home and away.</li>
+    <li>
+      A HOME BONUS label when the away team-foul count reaches 5. That 5 is the
+      label on this board. The free-throw thresholds in the table above are the
+      rule-book numbers, and they are not the same as this label. The board has
+      no away bonus label.
+    </li>
+    <li>Timeouts used for home and away, as counts of timeouts taken.</li>
+    <li>
+      Possession as the word home or away, or a dash when it is empty.
+    </li>
+    <li>The home players currently listed on court.</li>
+  </ul>
+  <p>
+    There is no shot clock. There is no player-foul row. The console records the
+    score and key game events, and marks the game live and final. You
+    <a href="/new-game">create a game</a> with team names and colours (sign-in
+    to save it), open the public live scoreboard for the gym screen (add
+    <code>?display=big</code> for the big-screen view), and after the final
+    whistle the recap shows the final score. The paper scoresheet remains the
+    official record when the competition requires one. The
+    <a href="/features">features page</a> lists what the scoreboard does today.
+  </p>
+  <p>
+    <a href="/basketball-scoreboard">Run a basketball scoreboard</a> for a club,
+    school or gym: what to set up on game day, and how the phone, the gym screen
+    and the spectator link fit together.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  <h3>What does the bonus mean on a basketball scoreboard?</h3>
+  <p>
+    It means the team that has committed the fouls is in the penalty, so the
+    other team shoots free throws on the next common foul the rule set names.
+    FIBA reaches that penalty after 4 team fouls in a quarter (Article 42.1.1).
+    The NBA's extra penalty applies to common team fouls in excess of 4 in a
+    regulation period (Rule No. 12, Section V). NCAA men's games use a one-and-one
+    from the 7th team foul in a half and two free throws from the 10th (Rule 8,
+    Section 2). NFHS awards two free throws after the fifth team foul in each
+    quarter, and the bonus panel is displayed after the fourth team foul's
+    penalty is administered. The number on the board follows whichever book the
+    referee is using.
+  </p>
+  <h3>Is the possession arrow part of the scoreboard?</h3>
+  <p>
+    In a FIBA game it is a separate device at the centre of the scorer's table,
+    operated by the scorer (Article 49.1 and equipment section 9). It points
+    toward the opponents' basket of the team entitled to the next
+    alternating-possession throw-in (Article 12.6.4). NCAA men's games and NFHS
+    games also use an alternating-possession arrow. The NBA starts periods and
+    settles a held ball with a jump ball, and it has no possession arrow (Rule
+    No. 6).
+  </p>
+  <h3>Does every basketball scoreboard show a shot clock?</h3>
+  <p>
+    No. FIBA, NBA and NCAA games use one, on its own display. NFHS leaves a
+    35-second shot clock to each state association (Rule 2-14). A club, school
+    or community board often shows the score, the period and a game clock, and
+    no shot clock. GameBoard.live shows no shot clock.
+  </p>
+
+  <h2>Official sources</h2>
+  <p>
+    Rules facts on this page come from the official publications below,
+    retrieved 9 December 2026. Local leagues may differ, and an NFHS state may
+    adopt or decline a shot clock.
+  </p>
+  <ul>
+    <li>
+      FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026
+      (approved by the FIBA Central Board, 23 April 2026):
+      <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules PDF</a>
+      and the
+      <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a>
+      library. Articles 8, 12, 16, 18, 29, 41, 42, 46, 47, 49, 50 and 51.
+    </li>
+    <li>
+      FIBA Official Basketball Rules 2026 — Basketball Equipment, valid as of
+      1 October 2026:
+      <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">equipment PDF</a>.
+      Sections 3.3, 5 and 9.
+    </li>
+    <li>
+      Official NBA Playing Rules 2026-27:
+      <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">rules PDF</a>,
+      the
+      <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">NBA Official rulebook</a>,
+      <a href={nbaRule5} target="_blank" rel="noopener noreferrer">Rule No. 5</a>
+      and
+      <a href={nbaRule12} target="_blank" rel="noopener noreferrer">Rule No. 12</a>.
+      Rule No. 2, Sections VII and VIII; Rule No. 5, Sections II and VI; Rule No.
+      6; Rule No. 7; Rule No. 12, Section V.
+    </li>
+    <li>
+      NCAA Men's Basketball Rules 2026-27 (August 2026):
+      <a href={ncaaMenRules} target="_blank" rel="noopener noreferrer">rules PDF</a>
+      and the
+      <a href={ncaaMenPage} target="_blank" rel="noopener noreferrer">NCAA men's basketball playing rules</a>
+      page. Rule 2, Sections 8, 9 and 11; Rule 5, Sections 6 and 14; Rule 6,
+      Section 3; Rule 8, Section 2.
+    </li>
+    <li>
+      NCAA Women's Basketball Rules 2025-26 and 2026-27 (updated 5 November
+      2026):
+      <a href={ncaaWomenRules} target="_blank" rel="noopener noreferrer">rules PDF</a>
+      and the
+      <a href={ncaaWomenPage} target="_blank" rel="noopener noreferrer">NCAA women's basketball playing rules</a>
+      page. Rule 2, Section 11, and Rule 5, Section 6, for the quarter length
+      and the 30-second shot clock.
+    </li>
+    <li>
+      NFHS basketball rules (2026-27):
+      <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a>,
+      the
+      <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">Basketball Scorer and Timer instructions</a>,
+      and the
+      <a href={nfhsShotClock} target="_blank" rel="noopener noreferrer">Shot Clock Guidelines — state association adoption</a>.
+    </li>
+  </ul>
+  <p>
+    More scoreboard guides are on the <a href="/guides">guides hub</a>. Plans
+    are on the <a href="/pricing">pricing page</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 0.92rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-bg-elevated);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  .board-figure {
+    margin: var(--space-2) 0 var(--space-3);
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+    margin-top: var(--space-2);
+  }
+  .cell {
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-elevated);
+    border-radius: var(--radius);
+    padding: 0.55rem 0.65rem;
+    font-size: 0.92rem;
+  }
+  .cell strong {
+    display: block;
+  }
+  .k {
+    display: block;
+    color: var(--color-text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .beside {
+    margin-top: var(--space-2);
+  }
+  @media (max-width: 640px) {
+    .board {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
