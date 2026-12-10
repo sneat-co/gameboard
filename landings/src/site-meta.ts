@@ -56,7 +56,7 @@ export const PAGE_META = {
   schools: {
     title: 'Classroom scoreboard for school basketball — GameBoard.live',
     description:
-      'A school basketball scoreboard and classroom scoreboard for PE lessons: an interactive scoreboard on a classroom TV, updated from a phone.',
+      'A school basketball scoreboard and classroom scoreboard for PE lessons and school games: an interactive scoreboard on a TV or projector. Share a spectator link.',
   },
   notFound: {
     title: 'Basketball scoreboard page not found — GameBoard.live',
