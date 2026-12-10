@@ -43,7 +43,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 - [Resources](https://gameboard.live/resources): printable resources for volunteer basketball scorekeepers
 - [Basketball scorekeeper checklist](https://gameboard.live/resources/scorekeeper-checklist): a printable game-day checklist for the scorer's table
 - [Printable basketball score sheet](https://gameboard.live/resources/basketball-score-sheet): a blank score sheet for points by player, the running score, fouls and timeouts, plus a filled-in example
-- [Basketball scoreboards for schools](https://gameboard.live/for/schools): a school basketball scoreboard and PE scoreboard for lessons and school games
+- [Basketball scoreboards for schools](https://gameboard.live/for/schools): a school basketball scoreboard and classroom scoreboard for physical education (PE) lessons, class basketball games and intramurals. The console records a basketball score for two teams. A quiz or other non-basketball classroom game is not what it records.
 - [How to control a basketball scoreboard from your phone](https://gameboard.live/guides/phone-controlled-scoreboard): set up a game, open the console, show the big-screen board, share the spectator link, and what to do if the phone or Wi-Fi drops
 - [Basketball scoreboard on a TV or projector](https://gameboard.live/guides/tv-projector-scoreboard): open big screen mode in a browser on the venue television or on a computer connected by HDMI, control the score from a phone, and keep the gym display readable
 - [Share a live basketball score](https://gameboard.live/guides/share-live-scores): create a game, open the organizer console, copy the public spectator link, and what parents see on their phones

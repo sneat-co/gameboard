@@ -179,9 +179,9 @@ const pages = [
     file: 'for/schools.html',
     path: '/for/schools',
     indexable: true,
-    jsonLd: ['WebPage', 'BreadcrumbList'],
-    titleIncludes: 'school basketball scoreboard',
-    descriptionIncludes: 'school basketball scoreboard',
+    jsonLd: ['WebPage', 'BreadcrumbList', 'FAQPage'],
+    titleIncludes: 'classroom scoreboard',
+    descriptionIncludes: 'classroom scoreboard',
   },
   {
     file: 'guides/phone-controlled-scoreboard.html',
@@ -350,6 +350,54 @@ for (const page of pages) {
   ) {
     fail(`${label} should contain the basketball shot clock keyword`);
   }
+  if (
+    page.path === '/' ||
+    page.path === '/guides' ||
+    page.path === '/guides/tv-projector-scoreboard' ||
+    page.path === '/guides/scoreboard-without-hardware'
+  ) {
+    if (!html.includes('href="/for/schools"')) fail(`${label} should link /for/schools`);
+    if (!html.toLowerCase().includes('scoreboard for schools and classrooms')) {
+      fail(`${label} should link /for/schools with anchor "scoreboard for schools and classrooms"`);
+    }
+  }
+  if (page.path === '/for/schools') {
+    const schoolsCanonical = `${site}/for/schools`;
+    if (canonicals.length !== 1 || canonicals[0] !== schoolsCanonical) {
+      fail(`${label} canonical should stay ${schoolsCanonical}, got ${canonicals.join(', ') || 'none'}`);
+    }
+    if (!title.toLowerCase().includes('school basketball')) {
+      fail(`${label} title should keep the school basketball focus: ${title}`);
+    }
+    if (!text.toLowerCase().includes('school basketball scoreboard')) {
+      fail(`${label} description should include "school basketball scoreboard"`);
+    }
+    if (!text.toLowerCase().includes('interactive scoreboard')) {
+      fail(`${label} description should include "interactive scoreboard"`);
+    }
+    if (!/\bPE\b/.test(text)) {
+      fail(`${label} description should keep the PE focus: ${text}`);
+    }
+    for (const snippet of [
+      'A school scoreboard is',
+      'also called an interactive scoreboard',
+      'A live scoreboard is',
+      'The organizer console is',
+      'The big-screen view is',
+      'physical education (PE)',
+      'television (TV)',
+      'id="classroom-scoreboard"',
+      'Home FT',
+      'Away +2',
+      'not what the console records',
+      'href="/basketball-scoreboard"',
+      'href="/guides/tv-projector-scoreboard"',
+      'href="/features"',
+      'Can I use GameBoard as a classroom scoreboard on an interactive whiteboard?',
+    ]) {
+      if (!html.includes(snippet)) fail(`${label} should include ${JSON.stringify(snippet)}`);
+    }
+  }
   if (page.path === '/guides/how-to-keep-score-basketball') {
     if (!title.toLowerCase().includes('scorebook')) {
       fail(`${label} title should include "scorebook": ${title}`);
@@ -423,6 +471,46 @@ for (const page of pages) {
         }
         if (article?.mainEntityOfPage !== `${site}/guides/how-to-keep-score-basketball`) {
           fail(`${label} JSON-LD mainEntityOfPage should stay the existing guide URL`);
+        }
+      }
+      if (page.path === '/for/schools') {
+        const webPage = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'WebPage');
+        if (webPage?.url !== `${site}/for/schools`) {
+          fail(`${label} JSON-LD WebPage url should stay ${site}/for/schools`);
+        }
+        const faq = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'FAQPage');
+        const questions = faq?.mainEntity ?? [];
+        const requiredQuestions = [
+          'Can I use GameBoard as a classroom scoreboard on an interactive whiteboard?',
+          'Can I use this classroom scoreboard for a game that is not basketball?',
+        ];
+        const names = questions.map((question) => question.name);
+        for (const question of requiredQuestions) {
+          if (!names.includes(question)) {
+            fail(`${label} FAQ JSON-LD is missing ${JSON.stringify(question)}`);
+          }
+        }
+        for (const question of questions) {
+          const answer = question.acceptedAnswer;
+          if (
+            question['@type'] !== 'Question' ||
+            answer?.['@type'] !== 'Answer' ||
+            typeof answer.text !== 'string' ||
+            !answer.text.trim()
+          ) {
+            fail(`${label} FAQ JSON-LD answer is missing for ${question.name ?? 'an entry'}`);
+          }
+        }
+        const whiteboard = questions.find((question) => question.name === requiredQuestions[0]);
+        if (whiteboard && !whiteboard.acceptedAnswer?.text?.includes('interactive whiteboard')) {
+          fail(`${label} whiteboard FAQ answer should describe the interactive whiteboard`);
+        }
+        const limit = questions.find((question) => question.name === requiredQuestions[1]);
+        if (limit && !limit.acceptedAnswer?.text?.includes('two teams')) {
+          fail(`${label} non-basketball FAQ answer should say the console records two teams`);
+        }
+        if (limit && !/quiz/i.test(limit.acceptedAnswer?.text ?? '')) {
+          fail(`${label} non-basketball FAQ answer should say a quiz is not recorded`);
         }
       }
     }

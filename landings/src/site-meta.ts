@@ -54,9 +54,9 @@ export const PAGE_META = {
       "Printable basketball scorekeeper resources: a game-day checklist and a basketball score sheet for the scorer's table, to use with a GameBoard.live scoreboard.",
   },
   schools: {
-    title: 'School basketball scoreboard for PE lessons — GameBoard.live',
+    title: 'Classroom scoreboard for school basketball — GameBoard.live',
     description:
-      'A school basketball scoreboard for PE lessons and school games: keep score from a phone, show it on a classroom TV or projector, and share a spectator link.',
+      'A school basketball scoreboard and classroom scoreboard for PE lessons and school games: an interactive scoreboard on a TV or projector. Share a spectator link.',
   },
   notFound: {
     title: 'Basketball scoreboard page not found — GameBoard.live',
