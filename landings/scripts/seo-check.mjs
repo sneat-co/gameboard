@@ -63,7 +63,7 @@ const pages = [
     file: 'index.html',
     path: '/',
     indexable: true,
-    jsonLd: ['Organization', 'WebSite', 'SoftwareApplication'],
+    jsonLd: ['Organization', 'WebSite', 'SoftwareApplication', 'FAQPage'],
     titleIncludes: 'online basketball scoreboard',
     descriptionIncludes: 'online basketball scoreboard',
   },
@@ -339,6 +339,12 @@ for (const page of pages) {
     fail(`${label} should link how to read a basketball scoreboard`);
   }
   if (
+    page.path === '/basketball-scoreboard' &&
+    !/<a href="\/">\s*online basketball scoreboard\s*<\/a>/i.test(html)
+  ) {
+    fail(`${label} should link to the homepage with anchor "online basketball scoreboard"`);
+  }
+  if (
     (page.path === '/guides/game-clock-vs-shot-clock' || page.path === '/guides/basketball-shot-clock') &&
     !html.includes('href="/guides/how-to-read-a-basketball-scoreboard"')
   ) {
@@ -398,6 +404,76 @@ for (const page of pages) {
       if (!html.includes(snippet)) fail(`${label} should include ${JSON.stringify(snippet)}`);
     }
   }
+  if (page.path === '/') {
+    if (!title.startsWith('Online basketball scoreboard')) {
+      fail(`${label} title should start with "Online basketball scoreboard": ${title}`);
+    }
+    if (!/phone/i.test(title)) {
+      fail(`${label} title should say the scoreboard runs from a phone: ${title}`);
+    }
+    for (const snippet of ['scoreboard online', 'spectator link', 'projector', 'phone']) {
+      if (!text.toLowerCase().includes(snippet)) {
+        fail(`${label} description should include ${JSON.stringify(snippet)}: ${text}`);
+      }
+    }
+    if (/\bfree\b/i.test(`${title} ${text}`) || /\bpricing\b/i.test(text)) {
+      fail(`${label} title or description should not mention price or free`);
+    }
+    if (canonicals.length !== 1 || canonicals[0] !== site) {
+      fail(`${label} canonical should stay ${site}, got ${canonicals.join(', ') || 'none'}`);
+    }
+    const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1]
+      ?.replace(/<[^>]+>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (h1 !== 'Online basketball scoreboard') {
+      fail(`${label} h1 should stay "Online basketball scoreboard", got ${h1 ?? 'none'}`);
+    }
+    const afterH1 = html.slice(html.search(/<\/h1>/i));
+    const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
+    const firstText = firstP.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    for (const snippet of [
+      'An online basketball scoreboard is a',
+      'basketball scoreboard that runs in a web browser',
+      'basketball scoreboard website',
+      'instead of on dedicated hardware',
+      'The organizer console is the phone screen the scorekeeper uses',
+      'The big-screen view is the scoreboard shown on a',
+      'television (TV)',
+      'A spectator link is the public web address',
+      'href="/basketball-scoreboard"',
+      'href="/guides/scoreboard-without-hardware"',
+      'href="/guides/tv-projector-scoreboard"',
+      'href="/guides/share-live-scores"',
+    ]) {
+      const haystack = snippet.startsWith('href=') ? firstP : firstText;
+      if (!haystack.includes(snippet)) {
+        fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
+      }
+    }
+    if (/\bTV\b/.test(firstText) && !firstText.includes('television (TV)')) {
+      fail(`${label} first paragraph should expand TV as television (TV)`);
+    }
+    for (const question of [
+      'What is an online basketball scoreboard?',
+      'Do I need scoreboard hardware?',
+      'Can I show the scoreboard on a TV or projector?',
+      'Can spectators follow the score online?',
+    ]) {
+      if (!html.includes(question)) fail(`${label} should include FAQ ${JSON.stringify(question)}`);
+    }
+    for (const phrase of [
+      'basketball scoreboard online',
+      'scoreboard online basketball',
+      'online scoreboard basketball',
+      'online scoreboard',
+      'basketball scoreboard website',
+    ]) {
+      if (!html.toLowerCase().includes(phrase)) {
+        fail(`${label} should include ${JSON.stringify(phrase)}`);
+      }
+    }
+  }
   if (page.path === '/guides/how-to-keep-score-basketball') {
     if (!title.toLowerCase().includes('scorebook')) {
       fail(`${label} title should include "scorebook": ${title}`);
@@ -433,6 +509,63 @@ for (const page of pages) {
         const org = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Organization');
         if (org?.email !== 'hello@gameboard.live') fail(`${label} Organization email is missing`);
         if (org?.url !== `${site}/`) fail(`${label} Organization url is missing`);
+        const faq = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'FAQPage');
+        const questions = faq?.mainEntity ?? [];
+        const requiredQuestions = [
+          'What is an online basketball scoreboard?',
+          'Do I need scoreboard hardware?',
+          'Can I show the scoreboard on a TV or projector?',
+          'Can spectators follow the score online?',
+        ];
+        const names = questions.map((question) => question.name);
+        for (const question of requiredQuestions) {
+          if (!names.includes(question)) {
+            fail(`${label} FAQ JSON-LD is missing ${JSON.stringify(question)}`);
+          }
+        }
+        if (faq?.['@id'] !== `${site}/#faq`) {
+          fail(`${label} FAQ JSON-LD @id should be ${site}/#faq, got ${faq?.['@id'] ?? 'none'}`);
+        }
+        for (const question of questions) {
+          const answer = question.acceptedAnswer;
+          if (
+            question['@type'] !== 'Question' ||
+            answer?.['@type'] !== 'Answer' ||
+            typeof answer.text !== 'string' ||
+            !answer.text.trim()
+          ) {
+            fail(`${label} FAQ JSON-LD answer is missing for ${question.name ?? 'an entry'}`);
+            continue;
+          }
+          if (/\bfree\b/i.test(answer.text) || /\bpricing\b/i.test(answer.text) || /\$\d/.test(answer.text)) {
+            fail(`${label} FAQ JSON-LD answer should not mention price or free: ${question.name}`);
+          }
+        }
+        const what = questions.find((question) => question.name === requiredQuestions[0]);
+        if (what && !what.acceptedAnswer?.text?.includes('web browser')) {
+          fail(`${label} FAQ JSON-LD should define an online basketball scoreboard as a browser board`);
+        }
+        if (what && !what.acceptedAnswer?.text?.includes('basketball scoreboard online')) {
+          fail(`${label} FAQ JSON-LD should keep "basketball scoreboard online"`);
+        }
+        const hardware = questions.find((question) => question.name === requiredQuestions[1]);
+        if (hardware && !hardware.acceptedAnswer?.text?.includes('scoreboard online basketball')) {
+          fail(`${label} FAQ JSON-LD should keep "scoreboard online basketball"`);
+        }
+        if (hardware && !/shot clock/i.test(hardware.acceptedAnswer?.text ?? '')) {
+          fail(`${label} hardware FAQ should say there is no shot clock`);
+        }
+        const display = questions.find((question) => question.name === requiredQuestions[2]);
+        if (display && !display.acceptedAnswer?.text?.includes('?display=big')) {
+          fail(`${label} TV FAQ should describe the big-screen view`);
+        }
+        const spectators = questions.find((question) => question.name === requiredQuestions[3]);
+        if (spectators && !spectators.acceptedAnswer?.text?.includes('online scoreboard basketball')) {
+          fail(`${label} FAQ JSON-LD should keep "online scoreboard basketball"`);
+        }
+        if (spectators && !/without signing in/i.test(spectators.acceptedAnswer?.text ?? '')) {
+          fail(`${label} spectator FAQ should say the link opens without signing in`);
+        }
       }
       if (page.path === '/basketball-scoreboard') {
         const webPage = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'WebPage');

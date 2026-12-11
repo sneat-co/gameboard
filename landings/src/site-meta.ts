@@ -2,10 +2,11 @@
 
 export const SITE = 'https://gameboard.live';
 
-export const HOME_TITLE = 'Online basketball scoreboard — GameBoard.live';
+export const HOME_TITLE =
+  'Online basketball scoreboard from a phone — GameBoard.live';
 
 export const HOME_DESCRIPTION =
-  'An online basketball scoreboard you run from your phone, show on a gym screen, and share with spectators at clubs, schools and community games.';
+  'An online basketball scoreboard you run from a phone, show on a TV or projector, and share a spectator link. A scoreboard online for clubs and schools.';
 
 export const OG_IMAGE = '/og.png';
 
