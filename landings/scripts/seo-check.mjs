@@ -51,6 +51,21 @@ function metaContent(html, key, value) {
   return found;
 }
 
+/** Visible text of an HTML fragment. Skips tags without a replace that can reassemble them. */
+function textContent(fragment) {
+  let out = '';
+  for (let i = 0; i < fragment.length; i += 1) {
+    if (fragment[i] !== '<') {
+      out += fragment[i];
+      continue;
+    }
+    const end = fragment.indexOf('>', i + 1);
+    if (end < 0) break;
+    i = end;
+  }
+  return out.replace(/\s+/g, ' ').trim();
+}
+
 function pngSize(buf) {
   const sig = '89504e470d0a1a0a';
   if (buf.subarray(0, 8).toString('hex') !== sig) return null;
@@ -411,7 +426,7 @@ for (const page of pages) {
     if (!/phone/i.test(title)) {
       fail(`${label} title should say the scoreboard runs from a phone: ${title}`);
     }
-    for (const snippet of ['scoreboard online', 'spectator link', 'projector', 'phone']) {
+    for (const snippet of ['gym screen', 'share with spectators', 'community games']) {
       if (!text.toLowerCase().includes(snippet)) {
         fail(`${label} description should include ${JSON.stringify(snippet)}: ${text}`);
       }
@@ -422,18 +437,23 @@ for (const page of pages) {
     if (canonicals.length !== 1 || canonicals[0] !== site) {
       fail(`${label} canonical should stay ${site}, got ${canonicals.join(', ') || 'none'}`);
     }
-    const h1 = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1]
-      ?.replace(/<[^>]+>/g, '')
-      .replace(/\s+/g, ' ')
-      .trim();
+    const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
+    const h1 = textContent(h1Html);
     if (h1 !== 'Online basketball scoreboard') {
-      fail(`${label} h1 should stay "Online basketball scoreboard", got ${h1 ?? 'none'}`);
+      fail(`${label} h1 should stay "Online basketball scoreboard", got ${h1 || 'none'}`);
     }
     const afterH1 = html.slice(html.search(/<\/h1>/i));
     const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
-    const firstText = firstP.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+    const firstText = textContent(firstP);
     for (const snippet of [
-      'An online basketball scoreboard is a',
+      'An online basketball scoreboard is a live score you run from a phone',
+      'show on a gym screen, and share with spectators',
+      'href="/features"',
+      'href="/about"',
+      'href="/for/schools"',
+      'for a club, school or gym',
+      'controlling the scoreboard from your phone',
+      'covers game day step by step',
       'basketball scoreboard that runs in a web browser',
       'basketball scoreboard website',
       'instead of on dedicated hardware',
@@ -464,8 +484,6 @@ for (const page of pages) {
     }
     for (const phrase of [
       'basketball scoreboard online',
-      'scoreboard online basketball',
-      'online scoreboard basketball',
       'online scoreboard',
       'basketball scoreboard website',
     ]) {
@@ -549,8 +567,8 @@ for (const page of pages) {
           fail(`${label} FAQ JSON-LD should keep "basketball scoreboard online"`);
         }
         const hardware = questions.find((question) => question.name === requiredQuestions[1]);
-        if (hardware && !hardware.acceptedAnswer?.text?.includes('scoreboard online basketball')) {
-          fail(`${label} FAQ JSON-LD should keep "scoreboard online basketball"`);
+        if (hardware && !hardware.acceptedAnswer?.text?.includes('dedicated scoreboard hardware')) {
+          fail(`${label} hardware FAQ should describe dedicated scoreboard hardware`);
         }
         if (hardware && !/shot clock/i.test(hardware.acceptedAnswer?.text ?? '')) {
           fail(`${label} hardware FAQ should say there is no shot clock`);
@@ -560,8 +578,8 @@ for (const page of pages) {
           fail(`${label} TV FAQ should describe the big-screen view`);
         }
         const spectators = questions.find((question) => question.name === requiredQuestions[3]);
-        if (spectators && !spectators.acceptedAnswer?.text?.includes('online scoreboard basketball')) {
-          fail(`${label} FAQ JSON-LD should keep "online scoreboard basketball"`);
+        if (spectators && !spectators.acceptedAnswer?.text?.includes('public page')) {
+          fail(`${label} spectator FAQ should say the link opens the public page`);
         }
         if (spectators && !/without signing in/i.test(spectators.acceptedAnswer?.text ?? '')) {
           fail(`${label} spectator FAQ should say the link opens without signing in`);
