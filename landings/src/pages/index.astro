@@ -2,7 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import HeroScoreboard from "../components/HeroScoreboard.astro";
 import FeatureCard from "../components/FeatureCard.astro";
-import { HOME_DESCRIPTION, HOME_TITLE, homeJsonLd } from "../site-meta";
+import { HOME_DESCRIPTION, HOME_TITLE, SITE, homeJsonLd } from "../site-meta";
 
 const steps = [
   { n: "1", title: "Create a game", text: "Add team names and start a new match in seconds." },
@@ -44,9 +44,48 @@ const features = [
   { icon: "🎨", title: "Team names & colours", description: "Brand each game with your team names and colours." },
   { icon: "📈", title: "Stats, rosters, brackets", description: "Deeper tournament tools are on the roadmap.", badge: "Future" },
 ];
+
+const faqs = [
+  {
+    question: "What is an online basketball scoreboard?",
+    text: "An online basketball scoreboard is a basketball scoreboard that runs in a web browser instead of on dedicated hardware. You run that basketball scoreboard online from a phone. The scorekeeper uses the organizer console on a phone, a television (TV) or projector shows the big-screen view, and spectators open a spectator link. The basketball scoreboard page describes that display.",
+    html: 'An online basketball scoreboard is a basketball scoreboard that runs in a web browser instead of on dedicated hardware. You run that basketball scoreboard online from a phone. The scorekeeper uses the organizer console on a phone, a television (TV) or projector shows the big-screen view, and spectators open a spectator link. The <a href="/basketball-scoreboard">basketball scoreboard</a> page describes that display.',
+  },
+  {
+    question: "Do I need scoreboard hardware?",
+    text: "No. An online scoreboard uses a phone for the organizer console and a television (TV), projector or laptop the venue already has. That is enough to put the scoreboard online for a basketball game, instead of using dedicated scoreboard hardware. Dedicated scoreboard hardware is a fixed display and controller built to show the score. A competition whose rules require an official countdown game clock or a shot clock still uses equipment built for that job. GameBoard.live records the score from the organizer console. It does not show a shot clock, and the game clock does not count down by itself. The guide to a basketball scoreboard website without dedicated hardware sets out that setup.",
+    html: 'No. An online scoreboard uses a phone for the organizer console and a television (TV), projector or laptop the venue already has. That is enough to put the scoreboard online for a basketball game, instead of using dedicated scoreboard hardware. Dedicated scoreboard hardware is a fixed display and controller built to show the score. A competition whose rules require an official countdown game clock or a shot clock still uses equipment built for that job. GameBoard.live records the score from the organizer console. It does not show a shot clock, and the game clock does not count down by itself. The guide to a <a href="/guides/scoreboard-without-hardware">basketball scoreboard website</a> without dedicated hardware sets out that setup.',
+  },
+  {
+    question: "Can I show the scoreboard on a TV or projector?",
+    text: "Yes. Open the public live scoreboard in the big-screen view by adding ?display=big to the game address. A television (TV) with a browser can open that page. A projector, or a television without a browser, can use a computer connected to it. The scorekeeper records the score from the signed-in organizer console on a phone. Showing a basketball scoreboard on a television (TV) or projector walks through that display.",
+    html: 'Yes. Open the public live scoreboard in the big-screen view by adding <code>?display=big</code> to the game address. A television (TV) with a browser can open that page. A projector, or a television without a browser, can use a computer connected to it. The scorekeeper records the score from the signed-in organizer console on a phone. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a television (TV) or projector</a> walks through that display.',
+  },
+  {
+    question: "Can spectators follow the score online?",
+    text: "Yes. The spectator link opens the public page for the game, and spectators follow the score there. Anyone with the link can follow the score on their own phone without signing in. After the game, the recap shows the final score. How to share a live basketball score covers copying that link and testing it on a second phone.",
+    html: 'Yes. The spectator link opens the public page for the game, and spectators follow the score there. Anyone with the link can follow the score on their own phone without signing in. After the game, the recap shows the final score. <a href="/guides/share-live-scores">How to share a live basketball score</a> covers copying that link and testing it on a second phone.',
+  },
+];
+
+const jsonLd = {
+  ...homeJsonLd,
+  "@graph": [
+    ...homeJsonLd["@graph"],
+    {
+      "@type": "FAQPage",
+      "@id": `${SITE}/#faq`,
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.text },
+      })),
+    },
+  ],
+};
 ---
 
-<BaseLayout title={HOME_TITLE} description={HOME_DESCRIPTION} jsonLd={homeJsonLd}>
+<BaseLayout title={HOME_TITLE} description={HOME_DESCRIPTION} jsonLd={jsonLd}>
   <!-- Hero -->
   <section class="hero section">
     <div class="container hero-grid">
@@ -55,7 +94,10 @@ const features = [
         <h1>Online basketball scoreboard</h1>
         <p class="lede">
           An online basketball scoreboard is a live score you run from a phone,
-          show on a gym screen, and share with spectators. See the <a href="/features">phone-controlled scoreboard</a> built for <a href="/about">clubs</a> and <a href="/for/schools">schools</a>, and the <a href="/basketball-scoreboard">basketball scoreboard</a> for a club, school or gym. The guide to <a href="/guides/phone-controlled-scoreboard">controlling the scoreboard from your phone</a> covers game day step by step.
+          show on a gym screen, and share with spectators: a <a href="/basketball-scoreboard">basketball scoreboard</a> that runs in a web browser on a <a href="/guides/scoreboard-without-hardware">basketball scoreboard website</a>, instead of on dedicated hardware. See the <a href="/features">phone-controlled scoreboard</a> built for <a href="/about">clubs</a> and <a href="/for/schools">schools</a>, and the <a href="/basketball-scoreboard">basketball scoreboard</a> for a club, school or gym. The guide to <a href="/guides/phone-controlled-scoreboard">controlling the scoreboard from your phone</a> covers game day step by step.
+          The <a href="/guides/phone-controlled-scoreboard">organizer console</a> is the phone screen the scorekeeper uses.
+          The big-screen view is the scoreboard shown on a <a href="/guides/tv-projector-scoreboard">television (TV) or projector</a>.
+          A spectator link is the public web address spectators open to follow the live score, and <a href="/guides/share-live-scores">how to share a live basketball score</a> explains that link.
         </p>
         <div class="hero-actions">
           <a href="/game-invites/new" class="btn btn-primary">Organize a team game</a>
@@ -145,6 +187,23 @@ const features = [
     </div>
   </section>
 
+  <section id="faq" class="section">
+    <div class="container faq">
+      <div class="text-center section-head">
+        <p class="eyebrow">Questions</p>
+        <h2>Frequently asked questions</h2>
+      </div>
+      {
+        faqs.map((faq) => (
+          <>
+            <h3>{faq.question}</h3>
+            <p set:html={faq.html} />
+          </>
+        ))
+      }
+    </div>
+  </section>
+
   <!-- Early access form -->
   <section id="early-access" class="section alt">
     <div class="container form-wrap text-center">
@@ -185,6 +244,13 @@ const features = [
   .lede {
     font-size: 1.15rem;
     max-width: 48ch;
+  }
+  .faq {
+    max-width: 720px;
+  }
+  .faq h3 {
+    font-size: 1.15rem;
+    margin-top: var(--space-3);
   }
   .hero-actions {
     display: flex;
