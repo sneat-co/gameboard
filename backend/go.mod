@@ -11,7 +11,7 @@ require (
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
 	github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
-	github.com/sneat-co/sneat-go-core v0.91.4
+	github.com/sneat-co/sneat-go-core v0.91.5
 	github.com/strongo/logus v0.4.10
 	github.com/strongo/strongoapp v0.31.77
 	google.golang.org/api v0.317.0
@@ -35,7 +35,7 @@ require (
 	github.com/googleapis/gax-go/v2 v2.27.0 // indirect
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
-	github.com/strongo/analytics v0.2.14 // indirect
+	github.com/strongo/analytics v0.2.15 // indirect
 	github.com/strongo/decimal v0.1.5 // indirect
 	github.com/strongo/random v0.0.3 // indirect
 	github.com/strongo/slice v0.3.17 // indirect
