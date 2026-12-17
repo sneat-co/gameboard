@@ -9,7 +9,7 @@ require (
 	github.com/dal-go/dalgo v0.105.3
 	github.com/dal-go/dalgo2firestore v0.11.7
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
-	github.com/sneat-co/sneat-ext-contracts/calendarius v0.29.0
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.30.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
 	github.com/sneat-co/sneat-go-core v0.91.5
 	github.com/strongo/logus v0.4.10
@@ -36,7 +36,7 @@ require (
 	github.com/mschoch/smat v0.2.0 // indirect
 	github.com/pkg/errors v0.9.1 // indirect
 	github.com/strongo/analytics v0.2.15 // indirect
-	github.com/strongo/decimal v0.1.5 // indirect
+	github.com/strongo/decimal v0.2.0 // indirect
 	github.com/strongo/random v0.0.3 // indirect
 	github.com/strongo/slice v0.3.17 // indirect
 	github.com/strongo/validation v0.0.20 // indirect
