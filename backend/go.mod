@@ -9,7 +9,7 @@ require (
 	github.com/dal-go/dalgo v0.105.3
 	github.com/dal-go/dalgo2firestore v0.11.7
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
-	github.com/sneat-co/sneat-ext-contracts/calendarius v0.30.0
+	github.com/sneat-co/sneat-ext-contracts/calendarius v0.31.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
 	github.com/sneat-co/sneat-go-core v0.91.5
 	github.com/strongo/logus v0.4.10
