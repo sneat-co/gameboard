@@ -86,6 +86,7 @@ const pages = [
     file: 'features.html',
     path: '/features',
     indexable: true,
+    jsonLd: ['WebPage', 'BreadcrumbList'],
     titleIncludes: 'phone-controlled scoreboard',
     descriptionIncludes: 'phone-controlled scoreboard',
   },
@@ -93,6 +94,7 @@ const pages = [
     file: 'about.html',
     path: '/about',
     indexable: true,
+    jsonLd: ['AboutPage', 'Organization', 'BreadcrumbList'],
     titleIncludes: 'basketball scoreboard for clubs',
     descriptionIncludes: 'basketball scoreboard for clubs',
   },
@@ -108,6 +110,7 @@ const pages = [
     file: 'pricing.html',
     path: '/pricing',
     indexable: true,
+    jsonLd: ['WebPage', 'BreadcrumbList'],
     titleIncludes: 'basketball scoreboard',
     descriptionIncludes: 'basketball scoreboard for schools',
   },
@@ -115,6 +118,7 @@ const pages = [
     file: 'contact.html',
     path: '/contact',
     indexable: true,
+    jsonLd: ['ContactPage', 'BreadcrumbList'],
     titleIncludes: 'basketball scoreboard',
     descriptionIncludes: 'phone-controlled scoreboard',
   },
@@ -262,6 +266,65 @@ for (const file of htmlFiles(dist)) {
 
 const titles = new Map();
 const descriptions = new Map();
+
+const liveFeatures = [
+  'Live scoreboard controlled from a phone',
+  'Big-screen display for a TV or projector',
+  'Score and key game events recorded from a phone',
+  'Team names when creating a game',
+  'Shareable spectator link',
+  'Public post-game recap',
+  'Organizer console (sign-in required)',
+  'Basketball game invites and parent RSVP',
+  'Chess board (pass-and-play, computer, over-the-board clock)',
+];
+
+const siteUrlKeys = new Set(['url', 'item', '@id', 'mainEntityOfPage', 'image', 'logo']);
+
+function graphNode(data, type) {
+  return (data?.['@graph'] ?? []).find((node) => node['@type'] === type);
+}
+
+/** Organization nodes name Sneat Co., and on-site URLs stay canonical and extensionless. */
+function assertJsonLdLocations(label, value) {
+  if (Array.isArray(value)) {
+    for (const item of value) assertJsonLdLocations(label, item);
+    return;
+  }
+  if (!value || typeof value !== 'object') return;
+  if (value['@type'] === 'Organization') {
+    if (value.name !== 'Sneat Co.') {
+      fail(`${label} Organization name should be Sneat Co., got ${value.name ?? 'none'}`);
+    }
+    if (value['@id'] !== `${site}/#organization`) {
+      fail(`${label} Organization @id should be ${site}/#organization, got ${value['@id'] ?? 'none'}`);
+    }
+  }
+  for (const [key, child] of Object.entries(value)) {
+    if ((key === 'publisher' || key === 'author') && child && typeof child === 'object' && !Array.isArray(child)) {
+      if (child['@id'] !== `${site}/#organization`) {
+        fail(`${label} JSON-LD ${key} should reference ${site}/#organization`);
+      }
+    }
+    if (siteUrlKeys.has(key) && typeof child === 'string') {
+      if (!child.startsWith(`${site}/`) && child !== site) {
+        fail(`${label} JSON-LD ${key} should stay on ${site}, got ${child}`);
+      }
+      if (child.includes('.html')) {
+        fail(`${label} JSON-LD ${key} should be extensionless, got ${child}`);
+      }
+    } else {
+      assertJsonLdLocations(label, child);
+    }
+  }
+}
+
+const marketingCrumbs = {
+  '/features': 'Features',
+  '/about': 'About',
+  '/pricing': 'Pricing',
+  '/contact': 'Contact',
+};
 
 for (const page of pages) {
   const html = read(join(dist, page.file));
@@ -523,10 +586,39 @@ for (const page of pages) {
       for (const type of page.jsonLd) {
         if (!types.includes(type)) fail(`${label} JSON-LD is missing ${type}`);
       }
+      if (data && JSON.stringify(data).includes('Alexander')) {
+        fail(`${label} JSON-LD must not use a personal name for the organization`);
+      }
+      if (data) assertJsonLdLocations(label, data);
       if (page.path === '/') {
-        const org = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Organization');
+        const org = graphNode(data, 'Organization');
+        if (org?.name !== 'Sneat Co.') fail(`${label} Organization name should be Sneat Co., got ${org?.name ?? 'none'}`);
         if (org?.email !== 'hello@gameboard.live') fail(`${label} Organization email is missing`);
         if (org?.url !== `${site}/`) fail(`${label} Organization url is missing`);
+        const website = graphNode(data, 'WebSite');
+        if (website?.name !== 'GameBoard.live') fail(`${label} WebSite name should stay GameBoard.live`);
+        const app = graphNode(data, 'SoftwareApplication');
+        if (app?.name !== 'GameBoard.live') {
+          fail(`${label} SoftwareApplication name should stay GameBoard.live`);
+        }
+        const offer = app?.offers;
+        const offerKeys = offer && !Array.isArray(offer) ? Object.keys(offer).sort() : [];
+        if (
+          Array.isArray(offer) ||
+          offer?.['@type'] !== 'Offer' ||
+          offer?.price !== '0' ||
+          offer?.priceCurrency !== 'USD' ||
+          offerKeys.join(',') !== '@type,price,priceCurrency'
+        ) {
+          fail(`${label} SoftwareApplication should offer only the live free tier at 0 USD`);
+        }
+        const listed = Array.isArray(app?.featureList) ? app.featureList : [];
+        if (
+          listed.length !== liveFeatures.length ||
+          liveFeatures.some((feature, index) => listed[index] !== feature)
+        ) {
+          fail(`${label} SoftwareApplication featureList should stay the live features`);
+        }
         const faq = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'FAQPage');
         const questions = faq?.mainEntity ?? [];
         const requiredQuestions = [
@@ -583,6 +675,57 @@ for (const page of pages) {
         }
         if (spectators && !/without signing in/i.test(spectators.acceptedAnswer?.text ?? '')) {
           fail(`${label} spectator FAQ should say the link opens without signing in`);
+        }
+      }
+      if (marketingCrumbs[page.path]) {
+        const pageType = page.path === '/about' ? 'AboutPage' : page.path === '/contact' ? 'ContactPage' : 'WebPage';
+        const node = graphNode(data, pageType);
+        const pageUrl = `${site}${page.path}`;
+        if (node?.url !== pageUrl) {
+          fail(`${label} JSON-LD ${pageType} url should be ${pageUrl}, got ${node?.url ?? 'none'}`);
+        }
+        if (node?.name !== title) fail(`${label} JSON-LD ${pageType} name should match the title`);
+        if (node?.['@id'] !== `${pageUrl}#webpage`) {
+          fail(`${label} JSON-LD ${pageType} @id should be ${pageUrl}#webpage`);
+        }
+        if (node?.isPartOf?.['@id'] !== `${site}/#website`) {
+          fail(`${label} JSON-LD should belong to ${site}/#website`);
+        }
+        const crumbs = graphNode(data, 'BreadcrumbList')?.itemListElement ?? [];
+        const expectedCrumbs = [
+          { name: 'Home', item: `${site}/` },
+          { name: marketingCrumbs[page.path], item: pageUrl },
+        ];
+        if (crumbs.length !== expectedCrumbs.length) {
+          fail(`${label} BreadcrumbList should have ${expectedCrumbs.length} items, found ${crumbs.length}`);
+        } else {
+          expectedCrumbs.forEach((crumb, index) => {
+            const item = crumbs[index];
+            if (
+              item?.['@type'] !== 'ListItem' ||
+              item.position !== index + 1 ||
+              item.name !== crumb.name ||
+              item.item !== crumb.item
+            ) {
+              fail(`${label} breadcrumb ${index + 1} should be ${crumb.name} → ${crumb.item}`);
+            }
+          });
+        }
+        if (page.path !== '/about' && types.includes('FAQPage')) {
+          fail(`${label} should not add FAQPage without a visible FAQ`);
+        }
+        if (page.path === '/pricing' && types.includes('Offer')) {
+          fail(`${label} JSON-LD must not invent offers for unfinished tiers`);
+        }
+        if (page.path === '/about') {
+          const aboutOrg = graphNode(data, 'Organization');
+          if (
+            aboutOrg?.name !== 'Sneat Co.' ||
+            aboutOrg?.url !== `${site}/` ||
+            aboutOrg?.email !== 'hello@gameboard.live'
+          ) {
+            fail(`${label} Organization should be Sneat Co. at ${site}/`);
+          }
         }
       }
       if (page.path === '/basketball-scoreboard') {

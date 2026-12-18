@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { PAGE_META, SITE } from "../site-meta";
+import { PAGE_META, SITE, WEBSITE_ID } from "../site-meta";
 
 const { title, description } = PAGE_META.basketballScoreboard;
 const path = "/basketball-scoreboard";
@@ -30,7 +30,7 @@ const jsonLd = {
       name: title,
       description,
       url,
-      isPartOf: { "@id": `${SITE}/#website` },
+      isPartOf: { "@id": WEBSITE_ID },
     },
     {
       "@type": "BreadcrumbList",

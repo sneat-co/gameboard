@@ -1,10 +1,19 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CTASection from "../components/CTASection.astro";
-import { PAGE_META } from "../site-meta";
+import { PAGE_META, marketingPageJsonLd } from "../site-meta";
+
+const jsonLd = marketingPageJsonLd({
+  type: "AboutPage",
+  name: PAGE_META.about.title,
+  description: PAGE_META.about.description,
+  path: "/about",
+  breadcrumbName: "About",
+  includeOrganization: true,
+});
 ---
 
-<BaseLayout title={PAGE_META.about.title} description={PAGE_META.about.description}>
+<BaseLayout title={PAGE_META.about.title} description={PAGE_META.about.description} jsonLd={jsonLd}>
   <section class="section">
     <div class="container prose">
       <p class="eyebrow">About</p>

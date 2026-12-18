@@ -9,7 +9,7 @@
  * Canonical, OG and Twitter tags come from BaseLayout and reuse /og.png.
  */
 import BaseLayout from "./BaseLayout.astro";
-import { SITE } from "../site-meta";
+import { ORGANIZATION_ID, SITE, WEBSITE_ID } from "../site-meta";
 
 export interface Crumb {
   name: string;
@@ -73,8 +73,8 @@ const page =
         name: heading,
         description,
         url,
-        isPartOf: { "@id": `${SITE}/#website` },
-        publisher: { "@id": `${SITE}/#organization` },
+        isPartOf: { "@id": WEBSITE_ID },
+        publisher: { "@id": ORGANIZATION_ID },
       }
     : {
         "@type": "Article",
@@ -86,8 +86,8 @@ const page =
         image: `${SITE}/og.png`,
         datePublished,
         dateModified: dateModified ?? datePublished,
-        author: { "@id": `${SITE}/#organization` },
-        publisher: { "@id": `${SITE}/#organization` },
+        author: { "@id": ORGANIZATION_ID },
+        publisher: { "@id": ORGANIZATION_ID },
         isPartOf: { "@id": `${SITE}${collectionPath}#webpage` },
       };
 

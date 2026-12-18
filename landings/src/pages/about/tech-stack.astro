@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { ORGANIZATION_ID, WEBSITE_ID } from '../../site-meta';
 
 const url = 'https://gameboard.live/about/tech-stack';
 const title = 'Basketball scoreboard tech stack — GameBoard.live';
@@ -7,7 +8,14 @@ const description = 'See how GameBoard.live builds its phone-controlled basketba
 const jsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'AboutPage', name: title, description, url },
+    {
+      '@type': 'AboutPage',
+      name: title,
+      description,
+      url,
+      isPartOf: { '@id': WEBSITE_ID },
+      publisher: { '@id': ORGANIZATION_ID },
+    },
     { '@type': 'BreadcrumbList', itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://gameboard.live/' },
       { '@type': 'ListItem', position: 2, name: 'About', item: 'https://gameboard.live/about' },
