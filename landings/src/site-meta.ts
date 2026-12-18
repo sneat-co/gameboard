@@ -66,6 +66,25 @@ export const PAGE_META = {
   },
 } as const;
 
+/** Publisher node shared by every page that names the organization. */
+export const ORGANIZATION_ID = `${SITE}/#organization`;
+
+export const WEBSITE_ID = `${SITE}/#website`;
+
+export const organizationJsonLd = {
+  '@type': 'Organization',
+  '@id': ORGANIZATION_ID,
+  name: 'Sneat Co.',
+  url: `${SITE}/`,
+  logo: `${SITE}/favicon.svg`,
+  email: 'hello@gameboard.live',
+};
+
+/**
+ * Features that are implemented in the app today. Season stats, brackets and
+ * tournament tools are labelled Future on the marketing pages and stay off
+ * this list.
+ */
 const featureList = [
   'Live scoreboard controlled from a phone',
   'Big-screen display for a TV or projector',
@@ -81,21 +100,14 @@ const featureList = [
 export const homeJsonLd = {
   '@context': 'https://schema.org',
   '@graph': [
-    {
-      '@type': 'Organization',
-      '@id': `${SITE}/#organization`,
-      name: 'GameBoard.live',
-      url: `${SITE}/`,
-      logo: `${SITE}/favicon.svg`,
-      email: 'hello@gameboard.live',
-    },
+    organizationJsonLd,
     {
       '@type': 'WebSite',
-      '@id': `${SITE}/#website`,
+      '@id': WEBSITE_ID,
       name: 'GameBoard.live',
       url: `${SITE}/`,
       description: HOME_DESCRIPTION,
-      publisher: { '@id': `${SITE}/#organization` },
+      publisher: { '@id': ORGANIZATION_ID },
     },
     {
       '@type': 'SoftwareApplication',
@@ -108,7 +120,59 @@ export const homeJsonLd = {
       description:
         'An online basketball scoreboard for clubs, schools and community games. Run the score from a phone, show it on a big screen, and share a live link.',
       featureList,
-      publisher: { '@id': `${SITE}/#organization` },
+      // /pricing lists Free at $0, and the app has no paid gate. Club and
+      // Tournament stay marked TBC, so they are not offers.
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      publisher: { '@id': ORGANIZATION_ID },
     },
   ],
 };
+
+export function breadcrumbListJsonLd(crumbs: readonly { name: string; item: string }[]) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((crumb, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: crumb.name,
+      item: crumb.item,
+    })),
+  };
+}
+
+/** One marketing page, a Home breadcrumb, and the shared organization when asked. */
+export function marketingPageJsonLd(options: {
+  type: 'WebPage' | 'AboutPage' | 'ContactPage';
+  name: string;
+  description: string;
+  /** Extensionless site path, e.g. "/features". */
+  path: string;
+  breadcrumbName: string;
+  includeOrganization?: boolean;
+}) {
+  const url = `${SITE}${options.path}`;
+  const page = {
+    '@type': options.type,
+    '@id': `${url}#webpage`,
+    name: options.name,
+    description: options.description,
+    url,
+    isPartOf: { '@id': WEBSITE_ID },
+    publisher: { '@id': ORGANIZATION_ID },
+  };
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      page,
+      ...(options.includeOrganization ? [organizationJsonLd] : []),
+      breadcrumbListJsonLd([
+        { name: 'Home', item: `${SITE}/` },
+        { name: options.breadcrumbName, item: url },
+      ]),
+    ],
+  };
+}

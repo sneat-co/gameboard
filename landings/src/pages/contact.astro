@@ -1,9 +1,17 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { PAGE_META } from "../site-meta";
+import { PAGE_META, marketingPageJsonLd } from "../site-meta";
+
+const jsonLd = marketingPageJsonLd({
+  type: "ContactPage",
+  name: PAGE_META.contact.title,
+  description: PAGE_META.contact.description,
+  path: "/contact",
+  breadcrumbName: "Contact",
+});
 ---
 
-<BaseLayout title={PAGE_META.contact.title} description={PAGE_META.contact.description}>
+<BaseLayout title={PAGE_META.contact.title} description={PAGE_META.contact.description} jsonLd={jsonLd}>
   <section class="section">
     <div class="container contact-grid">
       <div>
