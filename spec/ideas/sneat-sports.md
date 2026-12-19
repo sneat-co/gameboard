@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/idea-specification
+format: https://specscore.org/idea-specification
 status: Specified
 ---
 
@@ -116,4 +116,4 @@ Treat Sneat Sports as an **Eventus channel** and prove the full loop on **one sp
 - **Multi-sport generalisation.** What is basketball-specific (periods, clock rules) vs reusable across sports.
 
 ---
-*This document follows the https://specscore.md/idea-specification*
+*This document follows the https://specscore.org/idea-specification*

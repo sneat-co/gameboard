@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Stable
 ---
 
 # Feature: Coach parent live journey
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/coach-parent-live-journey?op=request-change) |
 **Status:** Stable
 **Source Ideas:** —
 
@@ -75,4 +75,4 @@ payloads exposed information a targeted family link must not reveal.
   webhook ownership remain with the Sneat-Go/Sneat-Bots deployment lane.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

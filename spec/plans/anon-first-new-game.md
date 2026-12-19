@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/plan-specification
+format: https://specscore.org/plan-specification
 status: Implemented
 ---
 # Plan: Anon First New Game
@@ -57,4 +57,4 @@ Gate the "create game" action on authentication: when signed-out, route the user
 - Should Task 4 clear the `localStorage` draft after a game is successfully created (vs. leaving it for a follow-up game)? Carried from the source Feature; resolve during Task 4 implementation.
 
 ---
-*This document follows the https://specscore.md/plan-specification*
+*This document follows the https://specscore.org/plan-specification*

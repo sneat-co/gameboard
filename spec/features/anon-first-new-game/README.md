@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Approved
 ---
 
 # Feature: Anonymous-first new game with sign-in at any moment
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/anon-first-new-game?op=request-change) |
 **Status:** Approved
 **Source Ideas:** anon-first-new-game
 
@@ -142,4 +142,4 @@ From the source Idea, the following must-validate assumptions remain in force an
 - Should the `localStorage` draft be cleared after a game is successfully created, and is single-device drafting acceptable for the target user?
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*
