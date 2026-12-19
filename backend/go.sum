@@ -20,8 +20,8 @@ github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2 h1:aBangftG7EVZoUb69Os
 github.com/cncf/xds/go v0.0.0-20260202195803-dba9d589def2/go.mod h1:qwXFYgsP6T7XnJtbKlf1HP8AjxZZyzxMmc+Lq5GjlU4=
 github.com/crediterra/money v0.4.3 h1:OT5ca1CGjLydw3oNE06QFCJ4LkzkOdNnkoT11hWhyDU=
 github.com/crediterra/money v0.4.3/go.mod h1:v1LjiUrGIVmK0L070iz4ghVDhqVGiyd9vNX0XJOLGak=
-github.com/dal-go/dalgo v0.105.3 h1:VCT5FEGSApN20im7z7nueFXCD6/z4Ip627wzAhtt4SE=
-github.com/dal-go/dalgo v0.105.3/go.mod h1:Lc+JKU7mvKagKBp5VvPZYcTBVbMYZcQarHK27OsLFI0=
+github.com/dal-go/dalgo v0.105.4 h1:7A2UewiW5QQBCzpTqugC6LeyMUAQXUrk2C0VuRyJfDU=
+github.com/dal-go/dalgo v0.105.4/go.mod h1:Lc+JKU7mvKagKBp5VvPZYcTBVbMYZcQarHK27OsLFI0=
 github.com/dal-go/dalgo2firestore v0.11.7 h1:skCrInw1DqUGy/pzEHl0Y1xBmYachMEYjMoszD67gek=
 github.com/dal-go/dalgo2firestore v0.11.7/go.mod h1:mkNW566rrqfCINDhAYETFEsvUpqJtW3XJu+faoHkocM=
 github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a h1:2Nx+YDFp67QSudMeLX/W/G5tWrP1tk5+H7ANR4pdK3E=
@@ -66,12 +66,12 @@ github.com/sneat-co/sneat-ext-contracts/calendarius v0.31.0 h1:YVTRJ+OFAZsDnKKxc
 github.com/sneat-co/sneat-ext-contracts/calendarius v0.31.0/go.mod h1:degAJ8WmLSntHnXadb+9HRVq6mgfFfwW7s8ZFDZtQ4I=
 github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3 h1:yPn7nJKh6g37S4FDTVjqe/Tke4xGo54BTGoW7fKhxPs=
 github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3/go.mod h1:8v6t7IHK/YjNrGe4q2tB1/WOmGJXVNgiCKJG2e1rISk=
-github.com/sneat-co/sneat-go-core v0.91.5 h1:4XE4Ow9lnL1YKNLUnbCBoE9XfDnLGoUWoH+5ts3fkOM=
-github.com/sneat-co/sneat-go-core v0.91.5/go.mod h1:xN1jnzlnmt11Z651YQFhv4qdegCcTCVj7/5AW3tKJiA=
+github.com/sneat-co/sneat-go-core v0.91.6 h1:TYzOevWX6NKSTS/YQ2pQva3f++nNRbrJBYMoIqRe6Go=
+github.com/sneat-co/sneat-go-core v0.91.6/go.mod h1:mKOc6Pg14W2li9yuD59PJ0Lnwc+M5kn3wfb0KMN0bcw=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
-github.com/strongo/analytics v0.2.15 h1:DteO2gCATm/84Kjtel49TuTCZ35+TXCteerbnuwvs6M=
-github.com/strongo/analytics v0.2.15/go.mod h1:/yn3X1wOe28ggXURijM4gpudgn4S3r3noqiwCbHohk0=
+github.com/strongo/analytics v0.2.16 h1:Rx84/a5Z6JRP4V0zER9NNTubgmPmsYqDkLhCEbqBoIk=
+github.com/strongo/analytics v0.2.16/go.mod h1:/yn3X1wOe28ggXURijM4gpudgn4S3r3noqiwCbHohk0=
 github.com/strongo/decimal v0.2.0 h1:IIaDNduyZSkIHB8n5/YVnmPjFVwXefc8ZDnBM9rPbWs=
 github.com/strongo/decimal v0.2.0/go.mod h1:33ctX4SHxjNeeDLdihA6Yyu/Wf6mSFvZ9NbfOr0sVzU=
 github.com/strongo/logus v0.4.10 h1:OldDBPaluH2P+X+8k7CUxrF1RRt0MvR8DBrKELdEdcc=
