@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/plan-specification
+format: https://specscore.org/plan-specification
 status: Approved
 ---
 # Plan: Gameboard Scoreboard
@@ -106,4 +106,4 @@ Add the anonymous share CTA (link + QR via the `invitus` `link` channel), the ac
 None at this time.
 
 ---
-*This document follows the https://specscore.md/plan-specification*
+*This document follows the https://specscore.org/plan-specification*

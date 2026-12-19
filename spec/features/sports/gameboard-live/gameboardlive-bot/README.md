@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Approved
 ---
 
 # Feature: GameBoardLiveBot
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/sports/gameboard-live/gameboardlive-bot?op=request-change) |
 **Status:** Approved
 **Date:** 2026-06-23
 **Owner:** alex
@@ -140,4 +140,4 @@ The following open questions were resolved by the owner (alex) on 2026-07-16 and
 5. **Minor safety rule (structural enforcement).** THE BOT NEVER RENDERS MORE THAN THE PUBLIC SCOREBOARD ALREADY SHOWS (bot output ⊆ public scoreboard content). Enforced structurally: `RenderGameNotification` in `backend/gameboard/chatdelivery/chatdelivery.go` is a pure function over `GameNotification.PublicState` (the public folded state) only. No private player data (DoB, roster details) is ever accessed by the render path.
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*

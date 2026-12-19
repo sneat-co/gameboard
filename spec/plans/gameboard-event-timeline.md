@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/plan-specification
+format: https://specscore.org/plan-specification
 status: Executing
 ---
 # Plan: Gameboard Event Timeline
@@ -87,4 +87,4 @@ Emit the log two ways — a live ordered stream for in-game consumers and a comp
 None at this time. *(The Feature's "sequence number" wording is reconciled — its Architecture now notes the plan-time realization: random `eventID` doc key + server wall-clock ordering, ties broken by `eventID`.)*
 
 ---
-*This document follows the https://specscore.md/plan-specification*
+*This document follows the https://specscore.org/plan-specification*

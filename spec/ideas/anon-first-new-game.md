@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/idea-specification
+format: https://specscore.org/idea-specification
 status: Specified
 ---
 
@@ -63,3 +63,6 @@ A thin vertical slice: (1) make /new-game reachable while unauthenticated (remov
 - If an anonymous user fills the form, signs in, and *already* has the team they typed registered in sneat.team, do we offer to reconcile the ad-hoc name with the registered space (populate `spaceID`), or keep them separate?
 - When does a local-only anonymous game get persisted to the backend — automatically on first sign-in, or only on an explicit "save"?
 - Should the localStorage draft expire/clear (e.g. after the game is created or after N days), and is a single most-recent draft enough or do we need multiple?
+
+---
+*This document follows the https://specscore.org/idea-specification*

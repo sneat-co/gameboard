@@ -1,5 +1,5 @@
 ---
-format: https://specscore.md/plan-specification
+format: https://specscore.org/plan-specification
 status: Approved
 ---
 # Plan: Gameboard Timekeeper Console
@@ -76,4 +76,4 @@ The optional **Team A · dead-ball · Team B** control starts/switches a per-tea
 None at this time.
 
 ---
-*This document follows the https://specscore.md/plan-specification*
+*This document follows the https://specscore.org/plan-specification*

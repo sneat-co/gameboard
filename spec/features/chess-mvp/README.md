@@ -1,11 +1,11 @@
 ---
-format: https://specscore.md/feature-specification
+format: https://specscore.org/feature-specification
 status: Implementing
 ---
 
 # Feature: Chess MVP — board, clock, OTB record
 
-> [SpecScore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=request-change) |
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/chess-mvp?op=request-change) |
 **Status:** Implementing
 **Source Ideas:** —
 
@@ -211,4 +211,4 @@ None — this Feature has no source Idea.
 - When online real-time play (Phase 2) lands, does the local game-record interface get a Firestore-backed implementation dropped straight in, or does the schema need to change to support concurrent-writer conflict resolution?
 
 ---
-*This document follows the https://specscore.md/feature-specification*
+*This document follows the https://specscore.org/feature-specification*
