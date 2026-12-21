@@ -12,7 +12,7 @@ const steps = [
     title: "Display on TV/projector",
     text: "Open big screen mode on any display in the venue.",
     href: "/guides/tv-projector-scoreboard",
-    linkLabel: "Show a basketball scoreboard on a TV or projector.",
+    linkLabel: "Show the live board on a television (TV) or projector.",
   },
   { n: "4", title: "Share live link", text: "Send spectators a link to follow the score live." },
 ];
@@ -37,7 +37,7 @@ const features = [
     title: "Big screen mode",
     description: "Full-screen display tuned for TVs and projectors.",
     href: "/guides/tv-projector-scoreboard",
-    linkLabel: "Show a basketball scoreboard on a TV or projector.",
+    linkLabel: "Show the live board on a television (TV) or projector.",
   },
   { icon: "📱", title: "Mobile spectator view", description: "Spectators follow the score on their own phones." },
   { icon: "⏱️", title: "Game clock", description: "Start, stop and adjust the clock with one hand." },
@@ -48,8 +48,8 @@ const features = [
 const faqs = [
   {
     question: "What is an online basketball scoreboard?",
-    text: "An online basketball scoreboard is a basketball scoreboard that runs in a web browser instead of on dedicated hardware. You run that basketball scoreboard online from a phone. The scorekeeper uses the organizer console on a phone, a television (TV) or projector shows the big-screen view, and spectators open a spectator link. The basketball scoreboard page describes that display.",
-    html: 'An online basketball scoreboard is a basketball scoreboard that runs in a web browser instead of on dedicated hardware. You run that basketball scoreboard online from a phone. The scorekeeper uses the organizer console on a phone, a television (TV) or projector shows the big-screen view, and spectators open a spectator link. The <a href="/basketball-scoreboard">basketball scoreboard</a> page describes that display.',
+    text: "An online basketball scoreboard is a live score that runs in a web browser instead of on dedicated hardware. You run that basketball scoreboard online from a phone. The scorekeeper uses the organizer console on a phone, a television (TV) or projector shows the big-screen view, and spectators open a spectator link. What a basketball scoreboard shows during a game is on its own page.",
+    html: 'An online basketball scoreboard is a live score that runs in a web browser instead of on dedicated hardware. You run that basketball scoreboard online from a phone. The scorekeeper uses the organizer console on a phone, a television (TV) or projector shows the big-screen view, and spectators open a spectator link. <a href="/basketball-scoreboard">What a basketball scoreboard shows</a> during a game is on its own page.',
   },
   {
     question: "Do I need scoreboard hardware?",
@@ -58,8 +58,8 @@ const faqs = [
   },
   {
     question: "Can I show the scoreboard on a TV or projector?",
-    text: "Yes. Open the public live scoreboard in the big-screen view by adding ?display=big to the game address. A television (TV) with a browser can open that page. A projector, or a television without a browser, can use a computer connected to it. The scorekeeper records the score from the signed-in organizer console on a phone. Showing a basketball scoreboard on a television (TV) or projector walks through that display.",
-    html: 'Yes. Open the public live scoreboard in the big-screen view by adding <code>?display=big</code> to the game address. A television (TV) with a browser can open that page. A projector, or a television without a browser, can use a computer connected to it. The scorekeeper records the score from the signed-in organizer console on a phone. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a television (TV) or projector</a> walks through that display.',
+    text: "Yes. Open the public live scoreboard in the big-screen view by adding ?display=big to the game address. A television (TV) with a browser can open that page. A projector, or a television without a browser, can use a computer connected to it. The scorekeeper records the score from the signed-in organizer console on a phone. Showing the live board on a television (TV) or projector walks through that display.",
+    html: 'Yes. Open the public live scoreboard in the big-screen view by adding <code>?display=big</code> to the game address. A television (TV) with a browser can open that page. A projector, or a television without a browser, can use a computer connected to it. The scorekeeper records the score from the signed-in organizer console on a phone. <a href="/guides/tv-projector-scoreboard">Showing the live board on a television (TV) or projector</a> walks through that display.',
   },
   {
     question: "Can spectators follow the score online?",
@@ -94,7 +94,10 @@ const jsonLd = {
         <h1>Online basketball scoreboard</h1>
         <p class="lede">
           An online basketball scoreboard is a live score you run from a phone,
-          show on a gym screen, and share with spectators: a <a href="/basketball-scoreboard">basketball scoreboard</a> that runs in a web browser on a <a href="/guides/scoreboard-without-hardware">basketball scoreboard website</a>, instead of on dedicated hardware. See the <a href="/features">phone-controlled scoreboard</a> built for <a href="/about">clubs</a> and <a href="/for/schools">schools</a>, and the <a href="/basketball-scoreboard">basketball scoreboard</a> for a club, school or gym. The guide to <a href="/guides/phone-controlled-scoreboard">controlling the scoreboard from your phone</a> covers game day step by step.
+          show on a gym screen, and share with spectators. GameBoard.live runs that
+          online basketball scoreboard in a web browser on a <a href="/guides/scoreboard-without-hardware">basketball scoreboard website</a>, instead of on dedicated hardware. See the <a href="/features">phone-controlled scoreboard</a> built for <a href="/about">clubs</a> and <a href="/for/schools">schools</a>.
+          To see the display used in a game, read <a href="/basketball-scoreboard">what a basketball scoreboard shows</a>.
+          The guide to <a href="/guides/phone-controlled-scoreboard">controlling the scoreboard from your phone</a> covers game day step by step.
           The <a href="/guides/phone-controlled-scoreboard">organizer console</a> is the phone screen the scorekeeper uses.
           The big-screen view is the scoreboard shown on a <a href="/guides/tv-projector-scoreboard">television (TV) or projector</a>.
           A spectator link is the public web address spectators open to follow the live score, and <a href="/guides/share-live-scores">how to share a live basketball score</a> explains that link.
