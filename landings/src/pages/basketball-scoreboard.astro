@@ -5,7 +5,7 @@ import { PAGE_META, SITE, WEBSITE_ID } from "../site-meta";
 const { title, description } = PAGE_META.basketballScoreboard;
 const path = "/basketball-scoreboard";
 const url = `${SITE}${path}`;
-const heading = "Basketball scoreboard for clubs, schools and gyms";
+const heading = "Basketball scoreboard for a basketball game";
 
 const fibaRules =
   "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
@@ -55,48 +55,92 @@ const jsonLd = {
       <p class="eyebrow">Basketball scoreboard</p>
       <h1>{heading}</h1>
       <p>
-        A basketball scoreboard is the display showing both teams' scores, the
-        period and the game clock to players and spectators.
+        A basketball scoreboard is the display that shows both teams' scores, the
+        period and the game clock to players and spectators during a game.
         <a href="/guides/how-to-read-a-basketball-scoreboard">How to read a basketball scoreboard</a>
-        explains each number on that display. GameBoard.live is
-        that basketball scoreboard for a club, school or gym: one person records
+        explains each number on that display. The
+        <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>
+        guide explains the two clocks, and the
+        <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide
+        covers how long the team with the ball has to attempt a shot.
+        <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a television (TV) or projector</a>
+        covers the gym display. A physical education (PE) lesson can start from
+        the <a href="/for/schools">school basketball scoreboard</a> page.
+        GameBoard.live is that board for a club, school or gym: one person records
         the score from a phone, and the same board is what the gym and the
         stands see. When the game is on the web, it is this site's <a href="/">online basketball scoreboard</a>. A volunteer can follow <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>, including <a href="/guides/how-to-keep-score-basketball#how-to-fill-out-a-basketball-scorebook">how to fill out a basketball scorebook</a>.
-        The <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a> guide explains the two clocks. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a television (TV) or projector</a> covers the gym display, and <a href="/guides/phone-controlled-scoreboard">controlling a basketball scoreboard from a phone</a> covers the console. A paper <a href="/resources/basketball-score-sheet">basketball score sheet</a> is the written backup. A physical education (PE) lesson can start from
-        the <a href="/for/schools">school basketball scoreboard</a> page.
+        <a href="/guides/phone-controlled-scoreboard">Controlling a basketball scoreboard from a phone</a> covers the console. A paper <a href="/resources/basketball-score-sheet">basketball score sheet</a> is the written backup.
       </p>
 
-      <h2>What a basketball scoreboard shows</h2>
+      <h2>Scoreboard for a basketball game</h2>
       <p>
-        A scoreboard for basketball is that same display, used as the basketball
-        game scoreboard while the game is being played. The game clock is the
-        official visible timepiece that shows how much playing time remains in
-        the current period. A period is a quarter or a half, depending on the
-        rules. In the <a href={fibaRules} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026</a> (the International Basketball Federation; v1.1, valid as of 1 October
-        2026), Article 8.1 says the game consists of four quarters of 10 minutes.
-        The <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">Official NBA Playing Rules 2026-27</a> use 12-minute periods of regulation play (Rule No. 5, Section II; the
-        NBA is the National Basketball Association). NFHS (National Federation
-        of State High School Associations) games for teams of high school age
-        use four 8-minute quarters, as the <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">2026-27 Basketball Timer instructions</a> state.
+        A scoreboard for a basketball game is the board players and spectators
+        read while the game is being played. A basketball game scoreboard is
+        that same display. Official rules describe what a competition board is
+        there to show. GameBoard.live shows a shorter live list, set out below.
       </p>
+      <ul>
+        <li>
+          <strong>Team scores.</strong> The points each team has scored so far.
+          The <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">FIBA Basketball Equipment</a> appendix (the International Basketball Federation; valid as of 1 October
+          2026) requires the scoreboard to show the points scored by each team
+          (section 3.3).
+        </li>
+        <li>
+          <strong>Period or quarter.</strong> A period is a quarter or a half,
+          depending on the rules. In the <a href={fibaRules} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026</a> (v1.1, valid as of 1 October 2026), Article 8.1 says the game consists
+          of four quarters of 10 minutes. The <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">Official NBA Playing Rules 2026-27</a> use 12-minute periods of regulation play (Rule No. 5, Section II; the
+          NBA is the National Basketball Association). NFHS (National Federation
+          of State High School Associations) games for teams of high school age
+          use four 8-minute quarters, as the <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">2026-27 Basketball Timer instructions</a> state.
+        </li>
+        <li>
+          <strong>Game clock.</strong> The official visible timepiece that shows
+          how much playing time remains in the current period. For a FIBA Level 1
+          competition, the <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">FIBA Basketball Equipment</a> appendix (valid as of 1 October 2026) includes a digital countdown game
+          clock on the scoreboard (section 3.3).
+        </li>
+        <li>
+          <strong>Shot clock.</strong> A separate visible timepiece for how long
+          the team with the ball has to attempt a shot. The
+          <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">FIBA Basketball Equipment</a> appendix gives the shot clock its own display (section 5.1). How long a
+          <a href="/guides/basketball-shot-clock">basketball shot clock</a> is,
+          and when it resets, is in that guide.
+        </li>
+        <li>
+          <strong>Team fouls.</strong> Fouls charged to a team in the current
+          period. The scorer records them: under FIBA Article 49 the scorer is
+          provided with a scoresheet, and Article 49.1 includes fouls on that
+          sheet.
+        </li>
+        <li>
+          <strong>Timeouts.</strong> Stoppages a coach requests, written
+          <em>time-outs</em> in the FIBA book. Article 49.1 also includes
+          time-outs on the scoresheet.
+        </li>
+        <li>
+          <strong>Possession arrow.</strong> In a FIBA game the alternating-possession
+          arrow is a separate device at the scorer's table, operated by the
+          scorer (Article 49.1 and
+          <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">equipment section 9</a>). It shows which team
+          takes the next throw-in when the rules call for one instead of a jump
+          ball. The <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">NBA Official rulebook</a> starts periods and settles a held ball with a jump ball
+          and has no possession arrow (Rule No. 6). The
+          <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">NFHS scorer instructions</a> make the scorers responsible for the alternating-possession arrow.
+        </li>
+      </ul>
       <p>
-        The scorer also records fouls and time-outs. Under Article 49, the scorer
-        is provided with a scoresheet and keeps a running record of the game on
-        it. Article 49.1 includes fouls and time-outs on that sheet. A shot
-        clock is a separate visible timepiece for how long the team with the
-        ball has to attempt a shot. For a FIBA Level 1 competition, the <a href={fibaEquipment} target="_blank" rel="noopener noreferrer">FIBA Basketball Equipment</a> appendix (valid as of 1 October 2026) includes a digital countdown game
-        clock on the scoreboard (section 3.3) and a shot clock with its own
-        display (section 5.1). GameBoard.live does not show a shot clock. How long
-        a <a href="/guides/basketball-shot-clock">basketball shot clock</a> is, and when it resets, is in that guide.
-      </p>
-      <p>
-        On GameBoard.live the board shows the home and away score, the game
+        On GameBoard.live the live board shows the home and away score, the game
         status, the period, the game clock value and whether it is marked
-        running, team fouls, timeouts used, and which team has possession. The
-        console records the score and key game events. <em>Start clock</em> shows 10:00 and a play mark. <em>Stop clock</em> shows 9:00 and a pause mark. The number stays until the next clock tap.
-        It does not count down by itself, and there is no shot clock. A league
-        that needs an official countdown or a shot clock still uses equipment
-        built for that job. The same board appears in three places:
+        running, team fouls, timeouts used, and possession as the word home or
+        away, or a dash when it is empty. That possession mark is not a
+        physical possession arrow. The board has no shot clock. The console
+        records the score and key game events. <em>Start clock</em> shows 10:00
+        and a play mark. <em>Stop clock</em> shows 9:00 and a pause mark. The
+        number stays until the next clock tap. It does not count down by itself.
+        A league that needs an official countdown, a shot clock or a possession
+        arrow still uses equipment built for that job. The same board appears in
+        three places:
       </p>
       <ul>
         <li><strong>The organizer console</strong> on the scorekeeper's phone, with the controls underneath.</li>
@@ -108,6 +152,16 @@ const jsonLd = {
         the board, and the difference is not resolved, FIBA Article 49.2 says
         the scoresheet takes precedence and the scoreboard is corrected to match
         it. Keep the paper <a href="/resources/basketball-score-sheet">basketball score sheet</a> as that record.
+      </p>
+
+      <h2>Community and pickup games</h2>
+      <p>
+        A club or school game usually has a roster. A pickup game is an informal
+        game where whoever turns up at the court splits into teams. Need players
+        for a weekly pickup game? Organise it on
+        <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
+        When that gathering becomes a match, GameBoard.live can show the live
+        score on a phone, a gym screen and a spectator link.
       </p>
 
       <h2>What you need on game day</h2>

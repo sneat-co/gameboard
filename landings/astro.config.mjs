@@ -20,6 +20,13 @@ export default defineConfig({
         const path = new URL(page).pathname;
         return path !== "/404" && path !== "/404/";
       },
+      serialize(item) {
+        const path = new URL(item.url).pathname.replace(/\/$/, "") || "/";
+        if (path === "/" || path === "/basketball-scoreboard") {
+          item.lastmod = "2026-12-21";
+        }
+        return item;
+      },
     }),
   ],
   vite: {

@@ -514,10 +514,10 @@ for (const page of pages) {
       'href="/features"',
       'href="/about"',
       'href="/for/schools"',
-      'for a club, school or gym',
+      'what a basketball scoreboard shows',
       'controlling the scoreboard from your phone',
       'covers game day step by step',
-      'basketball scoreboard that runs in a web browser',
+      'online basketball scoreboard in a web browser',
       'basketball scoreboard website',
       'instead of on dedicated hardware',
       'The organizer console is the phone screen the scorekeeper uses',
@@ -655,6 +655,9 @@ for (const page of pages) {
         if (what && !what.acceptedAnswer?.text?.includes('web browser')) {
           fail(`${label} FAQ JSON-LD should define an online basketball scoreboard as a browser board`);
         }
+        if (what && /is a basketball scoreboard that runs/i.test(what.acceptedAnswer?.text ?? '')) {
+          fail(`${label} FAQ JSON-LD should not redefine the homepage as a bare basketball scoreboard`);
+        }
         if (what && !what.acceptedAnswer?.text?.includes('basketball scoreboard online')) {
           fail(`${label} FAQ JSON-LD should keep "basketball scoreboard online"`);
         }
@@ -732,6 +735,68 @@ for (const page of pages) {
         const webPage = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'WebPage');
         if (webPage?.name !== title) {
           fail(`${label} JSON-LD WebPage name should match the title, got ${webPage?.name ?? 'none'}`);
+        }
+        const boardCanonical = `${site}/basketball-scoreboard`;
+        if (canonicals.length !== 1 || canonicals[0] !== boardCanonical) {
+          fail(`${label} canonical should stay ${boardCanonical}, got ${canonicals.join(', ') || 'none'}`);
+        }
+        if (!title.startsWith('Basketball scoreboard')) {
+          fail(`${label} title should start with "Basketball scoreboard": ${title}`);
+        }
+        const titleLen = [...title].length;
+        if (titleLen < 55 || titleLen > 60) {
+          fail(`${label} title should be 55–60 chars, got ${titleLen}: ${title}`);
+        }
+        const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
+        const h1 = textContent(h1Html);
+        if (!/^Basketball scoreboard\b/.test(h1)) {
+          fail(`${label} h1 should start with "Basketball scoreboard", got ${h1 || 'none'}`);
+        }
+        const afterH1 = html.slice(html.search(/<\/h1>/i));
+        const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
+        const firstText = textContent(firstP);
+        if (!/^A basketball scoreboard is\b/.test(firstText)) {
+          fail(`${label} first paragraph should define a basketball scoreboard: ${firstText}`);
+        }
+        for (const snippet of [
+          'href="/guides/how-to-read-a-basketball-scoreboard"',
+          'href="/guides/basketball-shot-clock"',
+          'href="/guides/game-clock-vs-shot-clock"',
+          'href="/guides/tv-projector-scoreboard"',
+          'href="/for/schools"',
+          'television (TV)',
+          'physical education (PE)',
+        ]) {
+          const haystack = snippet.startsWith('href=') ? firstP : firstText;
+          if (!haystack.includes(snippet)) {
+            fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
+          }
+        }
+        if (/\bTV\b/.test(firstText) && !firstText.includes('television (TV)')) {
+          fail(`${label} first paragraph should expand TV as television (TV)`);
+        }
+        if (/\bPE\b/.test(firstText) && !firstText.includes('physical education (PE)')) {
+          fail(`${label} first paragraph should expand PE as physical education (PE)`);
+        }
+        for (const snippet of [
+          'Scoreboard for a basketball game',
+          'Team scores',
+          'Period or quarter',
+          'Game clock',
+          'Shot clock',
+          'Team fouls',
+          'Timeouts',
+          'Possession arrow',
+          'International Basketball Federation',
+          'National Basketball Association',
+          'National Federation of State High School Associations',
+          'https://togethered.app/en/activities/basketball/',
+          'Need players for a weekly pickup game?',
+        ]) {
+          if (!html.includes(snippet)) fail(`${label} should include ${JSON.stringify(snippet)}`);
+        }
+        if (/coming soon|not[- ]ready|pre-launch/i.test(html)) {
+          fail(`${label} should not use not-ready, coming-soon or pre-launch wording`);
         }
       }
       if (page.path === '/guides/how-to-read-a-basketball-scoreboard') {
@@ -930,6 +995,60 @@ if (sitemap) {
 }
 
 if (sitemap && !sitemap.includes(`<loc>${site}/guides</loc>`)) fail('sitemap is missing /guides');
+if (sitemap) {
+  const lastmods = [...sitemap.matchAll(/<url>([\s\S]*?)<\/url>/g)].map((match) => {
+    const block = match[1];
+    const loc = (block.match(/<loc>([^<]+)<\/loc>/) ?? [])[1] ?? '';
+    const lastmod = (block.match(/<lastmod>([^<]+)<\/lastmod>/) ?? [])[1] ?? '';
+    return { loc: loc === `${site}/` ? site : loc, lastmod };
+  });
+  for (const url of [site, `${site}/basketball-scoreboard`]) {
+    const entry = lastmods.find((item) => item.loc === url);
+    if (!entry?.lastmod) fail(`sitemap should set lastmod for ${url}`);
+    else if (!entry.lastmod.startsWith('2026-12-21')) {
+      fail(`sitemap lastmod for ${url} should be 2026-12-21, got ${entry.lastmod}`);
+    }
+  }
+}
+
+{
+  const homeHtml = read(join(dist, 'index.html'));
+  const boardHtml = read(join(dist, 'basketball-scoreboard.html'));
+  if (homeHtml && boardHtml) {
+    const homeTitle = (homeHtml.match(/<title>([^<]*)<\/title>/i) ?? [])[1]?.trim() ?? '';
+    const boardTitle = (boardHtml.match(/<title>([^<]*)<\/title>/i) ?? [])[1]?.trim() ?? '';
+    const homeDesc = metaContent(homeHtml, 'name', 'description')[0] ?? '';
+    const boardDesc = metaContent(boardHtml, 'name', 'description')[0] ?? '';
+    const homeH1 = textContent((homeHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '');
+    const boardH1 = textContent((boardHtml.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '');
+    const homeCanonical = tags(homeHtml, 'link')
+      .filter((tag) => attr(tag, 'rel') === 'canonical')
+      .map((tag) => attr(tag, 'href'));
+    const boardCanonical = tags(boardHtml, 'link')
+      .filter((tag) => attr(tag, 'rel') === 'canonical')
+      .map((tag) => attr(tag, 'href'));
+    if (!homeTitle || homeTitle === boardTitle) {
+      fail(`/ and /basketball-scoreboard should have distinct titles: ${homeTitle} / ${boardTitle}`);
+    }
+    if (!homeH1 || homeH1 === boardH1) {
+      fail(`/ and /basketball-scoreboard should have distinct H1s: ${homeH1} / ${boardH1}`);
+    }
+    if (!homeDesc || homeDesc === boardDesc) {
+      fail(`/ and /basketball-scoreboard should have distinct meta descriptions`);
+    }
+    if (homeCanonical.length !== 1 || homeCanonical[0] !== site) {
+      fail(`/ canonical should stay ${site}, got ${homeCanonical.join(', ') || 'none'}`);
+    }
+    if (boardCanonical.length !== 1 || boardCanonical[0] !== `${site}/basketball-scoreboard`) {
+      fail(`/basketball-scoreboard canonical should stay ${site}/basketball-scoreboard, got ${boardCanonical.join(', ') || 'none'}`);
+    }
+    const homeMain = (homeHtml.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) ?? [])[1] ?? homeHtml;
+    const homeBoardLinks = [...homeMain.matchAll(/<a\b[^>]*href="\/basketball-scoreboard"[^>]*>([\s\S]*?)<\/a>/gi)];
+    if (homeBoardLinks.length < 1 || homeBoardLinks.length > 2) {
+      fail(`/ should keep 1–2 contextual links to /basketball-scoreboard, found ${homeBoardLinks.length}`);
+    }
+  }
+}
 
 const redirectFile = read(join(dist, '_redirects'));
 if (redirectFile && !/^\/sitemap\.xml\s+\/sitemap-index\.xml\s+301$/m.test(redirectFile)) {
