@@ -33,7 +33,7 @@ static site and deployed to GitHub Pages on the custom domain
 │   │   └── CTASection.astro
 │   ├── layouts/
 │   │   ├── BaseLayout.astro # SEO, OpenGraph, Twitter meta + header/footer
-│   │   └── GuideLayout.astro # /guides hub + guide articles: breadcrumbs, BreadcrumbList + CollectionPage/Article JSON-LD
+│   │   └── GuideLayout.astro # /guides hub + guide articles: breadcrumbs, BreadcrumbList + CollectionPage/Article JSON-LD, optional FAQPage
 │   ├── pages/              # One file per route
 │   │   ├── index.astro     # Landing page
 │   │   ├── features.astro
