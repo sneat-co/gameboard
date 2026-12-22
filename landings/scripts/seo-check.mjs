@@ -915,7 +915,10 @@ for (const page of pages) {
             fail(`${label} FAQ JSON-LD answer should match the visible text for ${question.name}`);
           }
         }
-        if (!html.includes('https://togethered.app/en/activities/basketball/')) {
+        if (
+          !html.includes('togethered.app/en/activities/basketball/') ||
+          !html.includes('>ToGethered</a>')
+        ) {
           fail(`${label} should include the ToGethered basketball cross-link`);
         }
       }
