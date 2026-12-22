@@ -158,7 +158,7 @@ const pages = [
     file: 'guides/basketball-shot-clock.html',
     path: '/guides/basketball-shot-clock',
     indexable: true,
-    jsonLd: ['Article', 'BreadcrumbList'],
+    jsonLd: ['Article', 'BreadcrumbList', 'FAQPage'],
     titleIncludes: 'shot clock',
     descriptionIncludes: 'basketball shot clock',
   },
@@ -433,6 +433,11 @@ for (const page of pages) {
     !html.toLowerCase().includes('basketball shot clock')
   ) {
     fail(`${label} should contain the basketball shot clock keyword`);
+  }
+  if (page.path === '/guides') {
+    if (!html.includes('>Shot clock rules</a>')) {
+      fail(`${label} should link the shot clock guide with anchor "Shot clock rules"`);
+    }
   }
   if (
     page.path === '/' ||
@@ -797,6 +802,124 @@ for (const page of pages) {
         }
         if (/coming soon|not[- ]ready|pre-launch/i.test(html)) {
           fail(`${label} should not use not-ready, coming-soon or pre-launch wording`);
+        }
+      }
+      if (page.path === '/guides/basketball-shot-clock') {
+        if (!title.startsWith('Shot clock')) {
+          fail(`${label} title should start with "Shot clock": ${title}`);
+        }
+        if (!title.includes('24, 30 or 35')) {
+          fail(`${label} title should state the 24, 30 or 35 second lengths: ${title}`);
+        }
+        const shotCanonical = `${site}/guides/basketball-shot-clock`;
+        if (canonicals.length !== 1 || canonicals[0] !== shotCanonical) {
+          fail(`${label} canonical should stay ${shotCanonical}, got ${canonicals.join(', ') || 'none'}`);
+        }
+        for (const snippet of ['24 seconds', '30', '35', 'shot clock violation']) {
+          if (!text.toLowerCase().includes(snippet.toLowerCase())) {
+            fail(`${label} description should include ${JSON.stringify(snippet)}: ${text}`);
+          }
+        }
+        const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
+        const h1 = textContent(h1Html);
+        if (!/^Shot clock\b/.test(h1) || !/basketball/i.test(h1)) {
+          fail(`${label} h1 should start with "Shot clock" and keep basketball, got ${h1 || 'none'}`);
+        }
+        const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
+        if (article?.headline !== h1) {
+          fail(`${label} JSON-LD headline should match the h1, got ${article?.headline ?? 'none'}`);
+        }
+        if (article?.datePublished !== '2026-12-07') {
+          fail(`${label} JSON-LD datePublished should stay 2026-12-07, got ${article?.datePublished ?? 'none'}`);
+        }
+        if (article?.dateModified !== '2026-12-22') {
+          fail(`${label} JSON-LD dateModified should be 2026-12-22, got ${article?.dateModified ?? 'none'}`);
+        }
+        if (article?.mainEntityOfPage !== shotCanonical) {
+          fail(`${label} JSON-LD mainEntityOfPage should stay ${shotCanonical}`);
+        }
+        const crumbs = graphNode(data, 'BreadcrumbList')?.itemListElement ?? [];
+        const lastCrumb = crumbs[crumbs.length - 1];
+        if (lastCrumb?.name !== 'Shot clock in basketball') {
+          fail(`${label} last breadcrumb should be "Shot clock in basketball", got ${lastCrumb?.name ?? 'none'}`);
+        }
+        const afterH1 = html.slice(html.search(/<\/h1>/i));
+        const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
+        const firstText = textContent(firstP);
+        for (const snippet of [
+          'A shot clock is',
+          'A game clock is',
+          'Possession is',
+          'A violation is',
+          'International Basketball Federation',
+          'National Basketball Association',
+          'National Collegiate Athletic Association',
+          'National Federation of State High School Associations',
+        ]) {
+          if (!firstText.includes(snippet)) {
+            fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
+          }
+        }
+        for (const href of [
+          'href="/guides/game-clock-vs-shot-clock"',
+          'href="/guides/how-to-read-a-basketball-scoreboard"',
+          'href="/guides/how-to-keep-score-basketball"',
+        ]) {
+          if (!firstP.includes(href)) {
+            fail(`${label} first paragraph should include ${href}`);
+          }
+        }
+        const secondP = [...afterH1.matchAll(/<p\b[^>]*>([\s\S]*?)<\/p>/gi)][1]?.[1] ?? '';
+        const secondText = textContent(secondP);
+        if (!/^Quick answer:/.test(secondText)) {
+          fail(`${label} second paragraph should be the Quick answer, got ${secondText || 'none'}`);
+        }
+        for (const snippet of ['24 seconds', '30 seconds', '35 seconds', '14 seconds', '20 seconds']) {
+          if (!secondText.includes(snippet)) {
+            fail(`${label} Quick answer should include ${JSON.stringify(snippet)}`);
+          }
+        }
+        const faq = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'FAQPage');
+        const questions = faq?.mainEntity ?? [];
+        const requiredQuestions = [
+          'How long is the shot clock in basketball?',
+          'When does the basketball shot clock reset?',
+          'What happens on a shot clock violation?',
+          'Who operates the shot clock?',
+          'Does every basketball game use a shot clock?',
+        ];
+        const names = questions.map((question) => question.name);
+        for (const question of requiredQuestions) {
+          if (!names.includes(question)) {
+            fail(`${label} FAQ JSON-LD is missing ${JSON.stringify(question)}`);
+          }
+          if (!html.includes(question)) {
+            fail(`${label} should include visible FAQ ${JSON.stringify(question)}`);
+          }
+        }
+        if (faq?.['@id'] !== `${shotCanonical}#faq`) {
+          fail(`${label} FAQ JSON-LD @id should be ${shotCanonical}#faq, got ${faq?.['@id'] ?? 'none'}`);
+        }
+        for (const question of questions) {
+          const answer = question.acceptedAnswer;
+          if (
+            question['@type'] !== 'Question' ||
+            answer?.['@type'] !== 'Answer' ||
+            typeof answer.text !== 'string' ||
+            !answer.text.trim()
+          ) {
+            fail(`${label} FAQ JSON-LD answer is missing for ${question.name ?? 'an entry'}`);
+            continue;
+          }
+          if (!html.includes(answer.text)) {
+            fail(`${label} FAQ JSON-LD answer should match the visible text for ${question.name}`);
+          }
+        }
+        if (
+          !html.includes('togethered.app/en/activities/basketball/') ||
+          !html.includes('>ToGethered</a>')
+        ) {
+          fail(`${label} should include the ToGethered basketball cross-link`);
         }
       }
       if (page.path === '/guides/how-to-read-a-basketball-scoreboard') {

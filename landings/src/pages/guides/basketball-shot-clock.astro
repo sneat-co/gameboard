@@ -1,9 +1,37 @@
 ---
 import GuideLayout from "../../layouts/GuideLayout.astro";
 
-const title = "Basketball shot clock rules — GameBoard.live";
+const title = "Shot clock rules: 24, 30 or 35 seconds? — GameBoard.live";
 const description =
-  "A basketball shot clock limits how long the team with the ball has to shoot. Lengths, resets and violations under current FIBA, NBA, NCAA and NFHS rules.";
+  "A basketball shot clock is 24 seconds in FIBA and the NBA, 30 in NCAA, and 35 in NFHS where a state adopts it. Resets and shot clock violations.";
+const heading = "Shot clock in basketball: 24, 30 or 35 seconds";
+const faqs = [
+  {
+    question: "How long is the shot clock in basketball?",
+    answer:
+      "24 seconds in the FIBA Official Basketball Rules 2026 (v1.1) and in the Official NBA Playing Rules 2026-27. 30 seconds in the NCAA men's 2026-27 rules and the NCAA women's 2025-26 and 2026-27 rules. 35 seconds in an NFHS game only when that state association has adopted a shot clock under Rule 2-14.",
+  },
+  {
+    question: "When does the basketball shot clock reset?",
+    answer:
+      "When the other team gains control after the ball has touched the ring, FIBA and the NBA start 24 seconds and NCAA men's and women's rules start 30 seconds. When the same team regains the ball off the ring, FIBA and the NBA use 14 seconds and the NCAA books use 20 seconds, in the cases each book lists. A FIBA throw-in to the other team is 24 seconds in the backcourt and 14 seconds in the frontcourt (Article 29.2.3). The NFHS guidelines reset to the full 35 seconds when a try hits the ring and either team gains control, unless the state has set a different reset.",
+  },
+  {
+    question: "What happens on a shot clock violation?",
+    answer:
+      "The other team is awarded the ball. FIBA Article 22.2 uses a throw-in nearest the infraction, except directly behind the backboard. The NBA awards the ball on the sideline, no nearer the baseline than the free-throw line extended (Rule No. 7, Section III). NCAA treats it as a violation under Rule 9, Section 11.",
+  },
+  {
+    question: "Who operates the shot clock?",
+    answer:
+      "A shot clock operator at the scorer's table. In a FIBA game that official sits with the scorer, the assistant scorer and the timer (Article 46.2). The scorer records the points and does not run the shot clock.",
+  },
+  {
+    question: "Does every basketball game use a shot clock?",
+    answer:
+      "No. FIBA, NBA and NCAA games do. NFHS leaves it to each state association. Many school, club and community games play with no shot clock.",
+  },
+];
 const fibaRules =
   "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
 const fibaDownloads =
@@ -28,13 +56,15 @@ const nfhsShotClock =
 <GuideLayout
   title={title}
   description={description}
-  heading="Basketball shot clock rules: length, resets and who runs it"
+  heading={heading}
   breadcrumbs={[
     { name: "Guides", href: "/guides" },
-    { name: "Basketball shot clock" },
+    { name: "Shot clock in basketball" },
   ]}
   kind="article"
   datePublished="2026-12-07"
+  dateModified="2026-12-22"
+  faqs={faqs}
 >
   <p>
     A shot clock is the countdown timer that limits how long the team with the
@@ -49,6 +79,13 @@ const nfhsShotClock =
     Associations). How the two clocks differ is in <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>.
     Reading the rest of the board is in <a href="/guides/how-to-read-a-basketball-scoreboard">how to read a basketball scoreboard</a>.
     Recording the points is in <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>.
+  </p>
+  <p class="quick-answer">
+    <strong>Quick answer:</strong> A shot clock is 24 seconds in FIBA and the
+    NBA, 30 seconds in NCAA men's and women's basketball, and 35 seconds in an
+    NFHS game only when that state association has adopted a shot clock. After
+    an offensive rebound off the ring, the shorter reset is 14 seconds in FIBA
+    and the NBA, and 20 seconds in the NCAA books, in the cases each book lists.
   </p>
 
   <h2>How long is the shot clock?</h2>
@@ -360,6 +397,8 @@ const nfhsShotClock =
     clock to each state association, so a high school game in one state can use
     one while a game in the next state does not. If the referee says this game
     has no shot clock, do not add one. Play to the timer the venue is using.
+    Running a regular pickup game and need players? Organise it on
+    <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
   </p>
   <ul>
     <li>
@@ -392,44 +431,14 @@ const nfhsShotClock =
   </p>
 
   <h2>Frequently asked questions</h2>
-  <h3>How long is the shot clock in basketball?</h3>
-  <p>
-    24 seconds in the FIBA Official Basketball Rules 2026 (v1.1) and in the
-    Official NBA Playing Rules 2026-27. 30 seconds in the NCAA men's 2026-27
-    rules and the NCAA women's 2025-26 and 2026-27 rules. 35 seconds in an NFHS
-    game only when that state association has adopted a shot clock under Rule
-    2-14.
-  </p>
-  <h3>When does the basketball shot clock reset?</h3>
-  <p>
-    When the other team gains control after the ball has touched the ring, FIBA
-    and the NBA start 24 seconds and NCAA men's and women's rules start 30
-    seconds. When the same team regains the ball off the ring, FIBA and the NBA
-    use 14 seconds and the NCAA books use 20 seconds, in the cases each book
-    lists. A FIBA throw-in to the other team is 24 seconds in the backcourt and
-    14 seconds in the frontcourt (Article 29.2.3). The NFHS guidelines reset to
-    the full 35 seconds when a try hits the ring and either team gains control,
-    unless the state has set a different reset.
-  </p>
-  <h3>What happens on a shot clock violation?</h3>
-  <p>
-    The other team is awarded the ball. FIBA Article 22.2 uses a throw-in
-    nearest the infraction, except directly behind the backboard. The NBA
-    awards the ball on the sideline, no nearer the baseline than the free-throw
-    line extended (Rule No. 7, Section III). NCAA treats it as a violation
-    under Rule 9, Section 11.
-  </p>
-  <h3>Who operates the shot clock?</h3>
-  <p>
-    A shot clock operator at the scorer's table. In a FIBA game that official
-    sits with the scorer, the assistant scorer and the timer (Article 46.2).
-    The scorer records the points and does not run the shot clock.
-  </p>
-  <h3>Does every basketball game use a shot clock?</h3>
-  <p>
-    No. FIBA, NBA and NCAA games do. NFHS leaves it to each state association.
-    Many school, club and community games play with no shot clock.
-  </p>
+  {
+    faqs.map((faq) => (
+      <>
+        <h3>{faq.question}</h3>
+        <p>{faq.answer}</p>
+      </>
+    ))
+  }
 
   <h2>Official sources</h2>
   <p>
@@ -498,5 +507,12 @@ const nfhsShotClock =
   }
   .table-wrap {
     overflow-x: auto;
+  }
+  .quick-answer {
+    background: var(--color-bg-elevated);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    padding: 0.85rem 1rem;
+    color: var(--color-text);
   }
 </style>

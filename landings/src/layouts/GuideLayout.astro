@@ -4,7 +4,8 @@
  *
  * Renders visible breadcrumbs (Home › Section › Article) and one JSON-LD
  * script with a BreadcrumbList plus either a CollectionPage (the hub) or an
- * Article. Only pass facts that are true: `datePublished` and
+ * Article, plus FAQPage when the article passes visible FAQ entries.
+ * Only pass facts that are true: `datePublished` and
  * `dateModified` are the dates the page itself was published and changed.
  * Canonical, OG and Twitter tags come from BaseLayout and reuse /og.png.
  */
@@ -34,6 +35,11 @@ interface Props {
    * Defaults to /guides. Hubs ignore this and belong to the website.
    */
   collectionPath?: string;
+  /**
+   * Visible FAQ entries. When present, FAQPage JSON-LD is added and the
+   * answers must match the on-page FAQ text verbatim.
+   */
+  faqs?: { question: string; answer: string }[];
 }
 
 const {
@@ -45,6 +51,7 @@ const {
   datePublished,
   dateModified,
   collectionPath = "/guides",
+  faqs,
 } = Astro.props;
 
 if (kind === "article" && !datePublished) {
@@ -91,7 +98,23 @@ const page =
         isPartOf: { "@id": `${SITE}${collectionPath}#webpage` },
       };
 
-const jsonLd = { "@context": "https://schema.org", "@graph": [page, breadcrumbList] };
+const faqPage =
+  faqs && faqs.length
+    ? {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        mainEntity: faqs.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: { "@type": "Answer", text: faq.answer },
+        })),
+      }
+    : null;
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": faqPage ? [page, breadcrumbList, faqPage] : [page, breadcrumbList],
+};
 ---
 
 <BaseLayout title={title} description={description} jsonLd={jsonLd} ogType={kind === "article" ? "article" : "website"}>
