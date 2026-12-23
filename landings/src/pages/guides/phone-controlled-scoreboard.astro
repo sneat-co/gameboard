@@ -6,21 +6,48 @@ import { PAGE_META } from "../../site-meta";
 <GuideLayout
   title={PAGE_META.phoneControlledScoreboard.title}
   description={PAGE_META.phoneControlledScoreboard.description}
-  heading="How to control a basketball scoreboard from your phone"
-  breadcrumbs={[{ name: "Guides", href: "/guides" }, { name: "Phone-controlled scoreboard" }]}
+  heading="How to use your phone as a basketball scoreboard controller"
+  breadcrumbs={[{ name: "Guides", href: "/guides" }, { name: "Phone scoreboard controller" }]}
   kind="article"
   datePublished="2026-11-17"
 >
   <p>
-    A phone-controlled scoreboard is a basketball scoreboard that one person
-    updates by tapping buttons on a phone. The <strong>scoreboard controller</strong> is
-    the page on that phone where the scorekeeper records the score and key
-    game events. The <strong>venue display</strong> is the same scoreboard shown on a
-    television (TV), projector or laptop in the gym. The <strong>spectator link</strong>
-    is the web address parents and fans open to follow the score on their own
-    phones. On <a href="/">GameBoard.live</a> all three show the same live board;
-    the <a href="/features">features page</a> lists what it does and the
+    A scoreboard controller is the device a scorekeeper uses to change the
+    score on a scoreboard; on <a href="/">GameBoard.live</a> it is a page on
+    your phone where you record the score and key game events. The gym display
+    is the screen everyone in the hall reads: a television (TV), projector or
+    laptop showing the same live board in a web browser, as covered in
+    <a href="/guides/tv-projector-scoreboard">showing a basketball scoreboard on a TV or projector</a>.
+    The spectator link is the web address parents and fans open to follow the
+    score on their own phones, explained in
+    <a href="/guides/share-live-scores">how to share a live basketball score</a>.
+    Together they make a phone-controlled basketball scoreboard that needs
+    <a href="/guides/scoreboard-without-hardware">no dedicated scoreboard hardware</a>;
+    <a href="/basketball-scoreboard">what a basketball scoreboard shows</a>
+    covers game day from the gym's side, the
+    <a href="/features">features page</a> lists what it does and the
     <a href="/pricing">pricing page</a> lists the plans.
+  </p>
+
+  <h2>Hardware scoreboard console vs phone scoreboard controller</h2>
+  <p>
+    A hardware scoreboard controller is a tabletop console sold with a fixed,
+    wall-mounted scoreboard. It is linked to that board by a cable or by RF
+    (radio frequency), and it drives the board's LED (light-emitting diode)
+    digits. It only works with the board it was made for.
+  </p>
+  <p>
+    A phone scoreboard controller such as GameBoard.live runs in a web
+    browser. The scoreboard is a web page, so the gym display can be any TV,
+    projector or laptop with a browser, and spectators see the same board on
+    their phones. GameBoard.live does not connect to or control third-party
+    wall-mounted LED scoreboards. If your gym already has one, it keeps its own
+    console; GameBoard.live gives you a second, shareable board on screens you
+    already have.
+  </p>
+  <p>
+    Need players for a weekly pickup game? Organise it on
+    <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
   </p>
 
   <h2>1. Set up the game</h2>
@@ -57,7 +84,7 @@ import { PAGE_META } from "../../site-meta";
     <code>/console</code> and add <code>?display=big</code>:
     <code>gameboard.live/g/your-game-id?display=big</code>. That is the big-screen
     layout: a dark, full-screen version of the scoreboard. The venue display does not need
-    to be signed in. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a TV or projector</a> covers readability in the gym and a wired fallback when Wi-Fi is unreliable.
+    to be signed in. <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a TV or projector</a> covers readability in the gym and a wired fallback when Wi-Fi (the wireless local network) is unreliable.
   </p>
 
   <h2>4. Share the spectator link</h2>

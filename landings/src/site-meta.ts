@@ -40,9 +40,9 @@ export const PAGE_META = {
       'A basketball scoreboard shows team scores, the period, game clock, fouls and timeouts in a basketball game. Clubs, schools and gyms can run one from a phone.',
   },
   phoneControlledScoreboard: {
-    title: 'Control a scoreboard from your phone — GameBoard.live',
+    title: 'Phone scoreboard controller for basketball — GameBoard.live',
     description:
-      'How to run a phone controlled basketball scoreboard: set up a game, open the controller, show the board on a gym TV and share a spectator link.',
+      'Use your phone as a wireless scoreboard controller for basketball: show the board on a gym TV or projector and share a live link with spectators.',
   },
   guides: {
     title: 'Basketball scoreboard guides — GameBoard.live',
