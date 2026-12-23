@@ -207,8 +207,8 @@ const pages = [
     path: '/guides/phone-controlled-scoreboard',
     indexable: true,
     jsonLd: ['Article', 'BreadcrumbList'],
-    titleIncludes: 'scoreboard from your phone',
-    descriptionIncludes: 'phone controlled basketball scoreboard',
+    titleIncludes: 'scoreboard controller',
+    descriptionIncludes: 'scoreboard controller',
   },
   {
     file: 'guides/share-live-scores.html',
