@@ -59,6 +59,11 @@ export const PAGE_META = {
     description:
       'A school basketball scoreboard and classroom scoreboard for PE lessons and school games: an interactive scoreboard on a TV or projector. Share a spectator link.',
   },
+  compareKeepTheScore: {
+    title: 'GameBoard.live vs KeepTheScore: online basketball scoreboard',
+    description:
+      'GameBoard.live vs KeepTheScore compared for an online basketball scoreboard: phone control, gym TV display, spectator links, livestream overlays and pricing.',
+  },
   notFound: {
     title: 'Basketball scoreboard page not found — GameBoard.live',
     description:
