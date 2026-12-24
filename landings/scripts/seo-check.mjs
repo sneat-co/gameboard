@@ -235,6 +235,14 @@ const pages = [
     descriptionIncludes: 'basketball scoreboard on tv',
   },
   {
+    file: 'compare/keepthescore.html',
+    path: '/compare/keepthescore',
+    indexable: true,
+    jsonLd: ['WebPage', 'BreadcrumbList', 'FAQPage'],
+    titleIncludes: 'gameboard.live vs keepthescore',
+    descriptionIncludes: 'online basketball scoreboard',
+  },
+  {
     file: '404.html',
     path: '/404',
     indexable: false,

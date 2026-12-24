@@ -1,0 +1,306 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { PAGE_META, SITE, WEBSITE_ID, ORGANIZATION_ID } from "../../site-meta";
+
+const path = "/compare/keepthescore";
+const url = `${SITE}${path}`;
+const { title, description } = PAGE_META.compareKeepTheScore;
+const heading = "GameBoard.live vs KeepTheScore";
+
+const ktsHome = "https://keepthescore.com/";
+const ktsBasketball = "https://keepthescore.com/basketball-scoreboard/";
+const ktsPricing = "https://keepthescore.com/pricing/";
+
+const faqs = [
+  {
+    question: "What does KeepTheScore cost compared with GameBoard.live?",
+    text: "As of December 2026, KeepTheScore's pricing page lists Free at $0/mo with 2 scoreboards and 10 saved teams, Plus at $14/mo and Pro at $26/mo on the annual subscription, and Enterprise with custom pricing. GameBoard.live's pricing page lists a Free tier at $0, with Club and Tournament prices marked TBC.",
+  },
+  {
+    question: "Can I control both scoreboards from a phone?",
+    text: "Yes. KeepTheScore's basketball page says the board is controlled from your phone. On GameBoard.live the scorekeeper uses the signed-in organizer console on a phone, which records the score and key game events.",
+  },
+  {
+    question: "How do I put either scoreboard on a gym TV or projector?",
+    text: "Both are web pages, so any TV, projector or laptop with a browser can show them. On GameBoard.live, open the game's public scoreboard and add ?display=big for the big-screen layout. KeepTheScore's basketball page describes a large display mode for projectors or TVs.",
+  },
+  {
+    question: "Which one works as a livestream overlay?",
+    text: "KeepTheScore. Its basketball page describes a transparent overlay link that you add to OBS (Open Broadcaster Software) or Streamlabs as a browser source, and it lists Streamlabs, vMix, Wirecast and XSplit too. GameBoard.live has no overlay made for livestreams; its big-screen view is a full-screen scoreboard for a gym display.",
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      name: heading,
+      description,
+      url,
+      isPartOf: { "@id": WEBSITE_ID },
+      publisher: { "@id": ORGANIZATION_ID },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE}/` },
+        { "@type": "ListItem", position: 2, name: "GameBoard.live vs KeepTheScore", item: url },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${url}#faq`,
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.text },
+      })),
+    },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container prose page">
+      <nav aria-label="Breadcrumb" class="breadcrumbs">
+        <ol>
+          <li><a href="/">Home</a></li>
+          <li aria-current="page">GameBoard.live vs KeepTheScore</li>
+        </ol>
+      </nav>
+      <h1>{heading}</h1>
+
+      <p>
+        An online basketball scoreboard is a scoreboard that runs as a web page,
+        so a phone, a gym screen and a spectator's phone can all open it in a
+        browser. A livestream overlay is a score graphic placed on top of a video
+        broadcast, usually added in OBS (Open Broadcaster Software) as a browser
+        source. A spectator link is the web address parents and fans open to
+        follow the score on their own phones. This page compares
+        <a href="/">GameBoard.live</a>, a basketball scoreboard run from a phone,
+        with <a href={ktsHome} target="_blank" rel="noopener noreferrer">KeepTheScore</a>,
+        an online scoreboard for many sports.
+        <a href="/basketball-scoreboard">What a basketball scoreboard shows</a>
+        covers game day in the gym, and
+        <a href="/guides/phone-controlled-scoreboard">how to use your phone as a basketball scoreboard controller</a>
+        walks through the GameBoard.live console step by step.
+      </p>
+
+      <h2>Side-by-side comparison</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>GameBoard.live and KeepTheScore compared, December 2026</caption>
+          <thead>
+            <tr>
+              <th scope="col"></th>
+              <th scope="col">GameBoard.live</th>
+              <th scope="col">KeepTheScore</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">Basketball focus</th>
+              <td>
+                Built around basketball games for clubs, schools and community
+                games. The console records the score and key game events. There
+                is no shot clock.
+              </td>
+              <td>
+                One of many sports on the platform. The basketball scoreboard
+                includes a game clock, a shot clock you can set to 24, 30 or 35
+                seconds, and a buzzer.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Phone control</th>
+              <td>
+                The signed-in organizer console on a phone. Scoring buttons are
+                Home FT, Home +2, Home +3 and Away +2.
+              </td>
+              <td>
+                A controller view for the scorekeeper, controlled from a phone.
+                Scoring controls include +1, +2 and +3, plus score adjustment.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Gym TV or projector display</th>
+              <td>
+                The public live scoreboard in a browser, with a big-screen
+                layout at <code>?display=big</code>.
+              </td>
+              <td>
+                A large display mode for projectors or TVs; the same link works
+                on TVs, projectors and venue displays.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Livestream overlays (OBS)</th>
+              <td>No overlay made for livestreams.</td>
+              <td>
+                A transparent overlay link for OBS, Streamlabs, vMix, Wirecast
+                and XSplit.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Spectator link</th>
+              <td>
+                The public game address. Anyone with the link can follow the
+                score without an account, and the recap shows the final score.
+              </td>
+              <td>
+                A viewer-only link that can be pasted into a group chat or
+                embedded on a school site.
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">Pricing and plans (December 2026)</th>
+              <td>
+                The <a href="/pricing">pricing page</a> lists Free at $0, with
+                Club and Tournament prices marked TBC.
+              </td>
+              <td>
+                Free $0/mo (2 scoreboards, 10 saved teams); Plus $14/mo and Pro
+                $26/mo on the annual subscription; Enterprise custom pricing.
+                Prices in US dollars, excluding taxes.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Choose KeepTheScore if…</h2>
+      <ul>
+        <li>
+          You run more than basketball. KeepTheScore describes itself as an
+          online scoreboard for any sport or competition, with boards for
+          football, soccer, hockey, volleyball, baseball and more.
+        </li>
+        <li>
+          You stream games and want the score on the video. KeepTheScore
+          provides a transparent overlay link for OBS and other streaming
+          software.
+        </li>
+        <li>
+          You need a shot clock, a buzzer, or a timeout clock on the board.
+          KeepTheScore's basketball scoreboard has all three.
+        </li>
+        <li>
+          You want to save teams with names, colours and logos and reuse them
+          next game. KeepTheScore offers team templates, and its plans list
+          saved-team limits.
+        </li>
+        <li>
+          Your school buys by purchase order. KeepTheScore accepts purchase
+          orders and invoices from schools and districts.
+        </li>
+      </ul>
+
+      <h2>Choose GameBoard.live if…</h2>
+      <ul>
+        <li>
+          You want a scoreboard set up around basketball games at a club,
+          school or community gym, without picking a sport first.
+        </li>
+        <li>
+          One volunteer keeps score on a phone and the gym needs the score on a
+          television (TV) or projector it already has. The big-screen view is
+          built for that.
+        </li>
+        <li>
+          Parents want to follow the score on their own phones from a link, and
+          check the final score on the recap afterwards.
+        </li>
+        <li>
+          You also organise the game itself. GameBoard.live has basketball game
+          invites, and parents answer on an invite link.
+        </li>
+      </ul>
+      <p>
+        Need players for the game before anyone sets up a scoreboard? You can
+        organise regular basketball sessions on
+        <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
+      </p>
+
+      <h2>Frequently asked questions</h2>
+      {
+        faqs.map((faq) => (
+          <>
+            <h3>{faq.question}</h3>
+            <p>{faq.text}</p>
+          </>
+        ))
+      }
+
+      <h2>Sources</h2>
+      <p>
+        KeepTheScore facts on this page come from its official pages, checked on
+        24 December 2026:
+        <a href={ktsBasketball} target="_blank" rel="noopener noreferrer">KeepTheScore basketball scoreboard</a>,
+        <a href={ktsPricing} target="_blank" rel="noopener noreferrer">KeepTheScore pricing</a>
+        and the <a href={ktsHome} target="_blank" rel="noopener noreferrer">KeepTheScore home page</a>.
+        Prices and features can change. GameBoard.live facts come from the
+        product as it works today.
+      </p>
+      <p>
+        More setup guides are on the <a href="/guides">guides hub</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .page {
+    max-width: 760px;
+  }
+  .breadcrumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    list-style: none;
+    margin: 0 0 var(--space-2);
+    padding: 0;
+    color: var(--color-text-muted);
+    font-size: 0.9rem;
+  }
+  .breadcrumbs li + li::before {
+    content: "›";
+    margin-right: 0.4rem;
+  }
+  h1 {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+  .page h2 {
+    margin-top: var(--space-4);
+  }
+  .page h3 {
+    margin-top: var(--space-3);
+    font-size: 1.15rem;
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 0.92rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-bg-elevated);
+  }
+</style>
