@@ -163,6 +163,14 @@ const pages = [
     descriptionIncludes: 'basketball shot clock',
   },
   {
+    file: 'guides/basketball-clock-rules.html',
+    path: '/guides/basketball-clock-rules',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList', 'FAQPage'],
+    titleIncludes: 'when does the basketball clock stop',
+    descriptionIncludes: 'when does the basketball clock stop',
+  },
+  {
     file: 'guides/how-to-read-a-basketball-scoreboard.html',
     path: '/guides/how-to-read-a-basketball-scoreboard',
     indexable: true,
@@ -414,6 +422,9 @@ for (const page of pages) {
 
   if (page.path === '/guides' && !html.includes('href="/guides/basketball-shot-clock"')) {
     fail(`${label} should list /guides/basketball-shot-clock`);
+  }
+  if (page.path === '/guides' && !html.includes('href="/guides/basketball-clock-rules"')) {
+    fail(`${label} should list /guides/basketball-clock-rules`);
   }
   if (page.path === '/guides' && !html.includes('href="/guides/how-to-read-a-basketball-scoreboard"')) {
     fail(`${label} should list /guides/how-to-read-a-basketball-scoreboard`);
