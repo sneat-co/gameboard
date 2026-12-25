@@ -6,12 +6,12 @@ toolchain go1.27.5
 
 require (
 	cloud.google.com/go/firestore v1.30.0
-	github.com/dal-go/dalgo v0.105.5
+	github.com/dal-go/dalgo v0.105.6
 	github.com/dal-go/dalgo2firestore v0.11.11
 	github.com/dal-go/record v0.1.6-0.20261201094123-a7001b3b931a
 	github.com/sneat-co/sneat-ext-contracts/calendarius v0.31.0
 	github.com/sneat-co/sneat-ext-contracts/gameboard v0.3.3
-	github.com/sneat-co/sneat-go-core v0.91.13
+	github.com/sneat-co/sneat-go-core v0.91.14
 	github.com/strongo/logus v0.4.11
 	github.com/strongo/strongoapp v0.31.78
 	google.golang.org/api v0.319.0
@@ -23,7 +23,7 @@ require (
 	cloud.google.com/go/auth/oauth2adapt v0.3.1 // indirect
 	cloud.google.com/go/compute/metadata v0.10.0 // indirect
 	cloud.google.com/go/longrunning v1.5.0 // indirect
-	github.com/RoaringBitmap/roaring/v2 v2.34.0 // indirect
+	github.com/RoaringBitmap/roaring/v2 v2.36.0 // indirect
 	github.com/bits-and-blooms/bitset v1.29.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/crediterra/money v0.4.4 // indirect
