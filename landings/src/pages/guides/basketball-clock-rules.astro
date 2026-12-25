@@ -1,0 +1,391 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "When does the basketball clock stop? Rules — GameBoard.live";
+const description =
+  "When does the basketball clock stop? Game clock rules for stopping and restarting the clock, made baskets and running clocks, by FIBA, NFHS, NCAA and NBA.";
+const heading = "When does the basketball game clock stop?";
+
+const faqs = [
+  {
+    question: "When does the basketball clock stop?",
+    answer:
+      "Whenever a referee stops play with the whistle or the stop-clock signal: a foul, a violation, a held ball, a timeout, an injury, or the end of a period. A made basket stops the clock only in the late-game situations each rulebook lists.",
+  },
+  {
+    question: "When does the clock restart after a throw-in?",
+    answer:
+      "When the ball touches or is legally touched by a player on the court, not when the thrower-in releases it. On a jump ball it restarts when a jumper legally taps the ball.",
+  },
+  {
+    question: "Does the clock stop after a made basket?",
+    answer:
+      "Usually no. Under FIBA it stops after a made goal with 2:00 or less in the fourth quarter and each overtime. Under NCAA men's rules it stops after a successful field goal in the last 59.9 seconds of the second half or any extra period; under NCAA women's rules, in the last 59.9 seconds of the fourth quarter or any overtime. Under NBA rules it stops after a successful field goal in the last minute of the first, second and third periods and the last two minutes of the fourth period and overtime.",
+  },
+  {
+    question: "What is a running clock in basketball?",
+    answer:
+      "A running clock keeps going through dead balls that would normally stop it, such as fouls, violations and made baskets. It is used in some youth, recreational and high school games, often under a mercy rule when one team leads by a large margin. What still stops it is set by the league or state association.",
+  },
+  {
+    question: "Does GameBoard.live run the game clock?",
+    answer:
+      "No. GameBoard.live records the score and key game events from the organizer console on a phone and shows the live score on a television (TV), projector or spectator link. It does not run an automatic countdown game clock or a shot clock. A competition that needs an official countdown game clock uses the gym's timing hardware or a separate timer alongside GameBoard.live.",
+  },
+];
+
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaNews =
+  "https://about.fiba.basketball/en/news/fiba-official-basketball-rules-2026-to-take-effect-october-1";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsTimers =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/4d54d9228d/2026-27-nfhs-basketball-scorers-timers-sheets-final.pdf";
+const ncaaMen =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/men/PRMBB_RulesBook.pdf";
+const ncaaWomen =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/women/PRWBB_RulesBook.pdf";
+const nbaPdf =
+  "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf";
+const nbaRule5 = "https://official.nba.com/rule-no-5-scoring-and-timing/";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading={heading}
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "Basketball clock rules" },
+  ]}
+  kind="article"
+  datePublished="2026-12-25"
+  faqs={faqs}
+>
+  <p>
+    The game clock is the clock that counts down the playing time left in each
+    period. A stop clock is a game clock that stops whenever play stops, which
+    is how official games are timed. A running clock is a game clock that keeps
+    going through stoppages that would normally stop it, which some youth,
+    recreational and high school games use. A dead ball is a ball that is out of
+    play, for example after a referee's whistle or a made basket. This guide
+    sets out the basketball game clock rules of FIBA (the International
+    Basketball Federation), NFHS (the National Federation of State High School
+    Associations), the NCAA (the National Collegiate Athletic Association) and
+    the NBA (the National Basketball Association), one rulebook at a time.
+    Local leagues may differ. For how the game clock differs from the shot
+    clock, see <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>;
+    for the scorer's job, see
+    <a href="/guides/how-to-keep-score-basketball">how to keep score in basketball</a>.
+  </p>
+
+  <h2>Quick reference: what stops and starts the game clock</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>Game clock stop and start triggers</caption>
+      <thead>
+        <tr>
+          <th scope="col">Moment</th>
+          <th scope="col">Clock</th>
+          <th scope="col">What the timer watches for</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Referee's whistle while the ball is live</th>
+          <td>Stops</td>
+          <td>The whistle, plus the open-palm stop signal.</td>
+        </tr>
+        <tr>
+          <th scope="row">Foul, violation, held ball</th>
+          <td>Stops</td>
+          <td>The referee's signal for the call.</td>
+        </tr>
+        <tr>
+          <th scope="row">Timeout</th>
+          <td>Stops</td>
+          <td>The timeout signal (a T shape in FIBA).</td>
+        </tr>
+        <tr>
+          <th scope="row">End of a period</th>
+          <td>Stops</td>
+          <td>The clock reaching zero and the horn or red light.</td>
+        </tr>
+        <tr>
+          <th scope="row">Made basket</th>
+          <td>Keeps running, except late in the game</td>
+          <td>The time left and the rulebook in use (see below).</td>
+        </tr>
+        <tr>
+          <th scope="row">Throw-in</th>
+          <td>Starts</td>
+          <td>The ball touching a player on the court.</td>
+        </tr>
+        <tr>
+          <th scope="row">Jump ball</th>
+          <td>Starts</td>
+          <td>A jumper legally tapping the ball.</td>
+        </tr>
+        <tr>
+          <th scope="row">Missed last free throw that stays live</th>
+          <td>Starts</td>
+          <td>The ball touching a player on the court.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>FIBA: stopping and starting the game clock</h2>
+  <p>
+    The <a href={fibaRules} target="_blank" rel="noopener noreferrer">FIBA Official Basketball Rules 2026</a>
+    (v1.1, valid as of 1 October 2026) give the timer's duties in Article 50.
+    Article 50.2 says the timer stops the game clock when:
+  </p>
+  <ul>
+    <li>time expires at the end of a quarter or overtime, if the clock does not stop itself;</li>
+    <li>a referee blows the whistle while the ball is live;</li>
+    <li>a goal is scored against a team that has requested a timeout;</li>
+    <li>a goal is scored when the game clock shows 2:00 or less in the fourth quarter and in each overtime;</li>
+    <li>the shot clock signal sounds while a team is in control of the ball.</li>
+  </ul>
+  <p>
+    The same article starts the game clock when a jumper legally taps the ball
+    on a jump ball, when the ball touches or is touched by a player on the court
+    after an unsuccessful last free throw that stays live, and when the ball
+    touches or is legally touched by a player on the court during a throw-in.
+    Article 10.3 lists when the ball becomes dead, including any made goal or
+    free throw and a referee's whistle. A made basket makes the ball dead, but
+    outside the cases above the game clock keeps running.
+  </p>
+  <p>
+    FIBA's referee signals (Appendix A) show an open palm for "stop the clock",
+    a clenched fist for "stop the clock for a foul", and a chop with the hand
+    for "start the clock".
+  </p>
+
+  <h2>NFHS: high school clock rules</h2>
+  <p>
+    The NFHS 2026-27 Basketball Timer instructions say the timer stops the
+    official timepiece when any period ends and when an official gives a
+    timeout signal. That signal covers a foul, a violation, a jump or held
+    ball, a charged timeout, an official's timeout, and other stoppages an
+    official indicates. The timer starts it when a tossed ball is legally
+    tapped on a jump, when the ball touches a player on the court during a
+    throw-in if the clock has been stopped, after a missed free throw that
+    stays live, and when an official signals "start the clock". The
+    instructions also say the scorer's signal or game horn does not stop the
+    game clock.
+  </p>
+  <p>
+    A 2026-27 change (Rule 5-9-5, on the
+    <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a>
+    page) adds that in the last 59.9 seconds of each quarter or extra period,
+    when play resumes with a throw-in or an unsuccessful free throw, at least
+    0.3 seconds must run off the game clock when the ball is legally touched
+    inbounds. It does not apply when the clock cannot show tenths of a second.
+  </p>
+  <p>
+    Running clocks and mercy rules in high school basketball are set by each
+    state association, not by one national NFHS threshold. Check your state
+    association's basketball rules or the tournament sheet before the game.
+  </p>
+
+  <h2>NCAA: men's and women's made-basket stops</h2>
+  <p>
+    NCAA men's basketball is played in two halves, and NCAA women's basketball
+    in four quarters, so the late-game clock stop falls in a different period
+    in each book.
+  </p>
+  <ul>
+    <li>
+      <strong>NCAA Men's Basketball Rules 2026-27</strong>, Rule 5, Section 11,
+      Article 9: the clock is stopped when an official recognizes each
+      successful field goal in the last 59.9 seconds of the second half or any
+      extra period.
+    </li>
+    <li>
+      <strong>NCAA Women's Basketball Rules 2025-26 and 2026-27</strong>, Rule
+      5, Section 11, Article 9: the same stop applies in the last 59.9 seconds
+      of the fourth quarter or any overtime.
+    </li>
+  </ul>
+  <p>
+    In both books, Rule 5, Section 11 stops the clock when an official signals a
+    foul, a held ball or a violation, at the end of a period, for an injury or
+    blood, and for a granted timeout. Section 10 starts it when an inbounds
+    player legally touches the ball after a throw-in, when a tossed jump ball is
+    legally touched, and when the ball legally touches a player on the court
+    after an unsuccessful free throw that stays live. Both also apply the 0.3
+    second minimum in the last 59.9 seconds.
+  </p>
+
+  <h2>NBA: made-basket stops</h2>
+  <p>
+    The <a href={nbaPdf} target="_blank" rel="noopener noreferrer">Official NBA Playing Rules 2026-27</a>,
+    Rule No. 5, Section V (also on
+    <a href={nbaRule5} target="_blank" rel="noopener noreferrer">NBA Official</a>),
+    stop the timing devices whenever the official's whistle sounds, and:
+  </p>
+  <ul>
+    <li>during the last minute of the first, second and third periods, after a successful field goal attempt;</li>
+    <li>during the last two minutes of regulation play and the last two minutes of overtime, after a successful field goal attempt.</li>
+  </ul>
+  <p>
+    Rule No. 5, Section VIII (Time-In) starts the game clock when the ball is legally
+    tapped on a jump ball, or legally touched by a player on the court after a
+    throw-in.
+  </p>
+
+  <h2>Made baskets by rulebook</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>When a made field goal stops the game clock</caption>
+      <thead>
+        <tr>
+          <th scope="col">Rulebook</th>
+          <th scope="col">Made field goal stops the clock</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">FIBA 2026 (v1.1)</th>
+          <td>With 2:00 or less in the fourth quarter and each overtime (Article 50.2); also a goal against a team that requested a timeout.</td>
+        </tr>
+        <tr>
+          <th scope="row">NFHS 2026-27</th>
+          <td>The timer instructions do not list a made basket as a stop; the clock stops on an official's timeout signal.</td>
+        </tr>
+        <tr>
+          <th scope="row">NCAA men 2026-27</th>
+          <td>Last 59.9 seconds of the second half or any extra period.</td>
+        </tr>
+        <tr>
+          <th scope="row">NCAA women 2025-26 and 2026-27</th>
+          <td>Last 59.9 seconds of the fourth quarter or any overtime.</td>
+        </tr>
+        <tr>
+          <th scope="row">NBA 2026-27</th>
+          <td>Last minute of the first, second and third periods; last two minutes of the fourth period and overtime.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Stop clock vs running clock</h2>
+  <p>
+    With a stop clock, the timer stops the clock on every whistle and restarts
+    it on the next legal touch. With a running clock, the clock keeps going
+    through some or all of those dead balls, so a game finishes closer to its
+    scheduled time. Youth leagues, recreational leagues and tournaments often
+    use a running clock, sometimes only after a large lead under a mercy rule,
+    and some state associations adopt one for high school games.
+  </p>
+  <p>
+    There is no single running-clock rule. The point margin that triggers it,
+    the part of the game it applies to, whether it goes back to a stop clock if
+    the lead shrinks, and what still stops it all come from the league, the
+    tournament or the state association. Timeouts and injuries are commonly
+    still stopped, but read the competition's own sheet before tip-off and
+    agree it with the referee.
+  </p>
+  <p>
+    Community groups that run regular basketball sessions or scrimmages can
+    organise them on
+    <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
+  </p>
+
+  <h2>Checklist for a volunteer timer</h2>
+  <ul>
+    <li>Before tip-off, confirm the rulebook, the period length, and whether the game uses a stop clock or a running clock.</li>
+    <li>Watch the referee, not only the ball. In FIBA, an open palm means stop the clock, a clenched fist means stop for a foul, and a hand chop means start the clock.</li>
+    <li>Stop on the whistle for fouls, violations, held balls and timeouts, and at the end of each period.</li>
+    <li>Start only when the ball is legally touched on the court after a throw-in, or legally tapped on a jump ball.</li>
+    <li>Know your rulebook's made-basket rule and keep an eye on the time left late in the game.</li>
+    <li>If you think the clock was started or stopped wrongly, tell an official at the next dead ball. Each rulebook has its own window for correcting timing mistakes.</li>
+    <li>Keep a backup stopwatch in case the main clock fails.</li>
+  </ul>
+
+  <h2>Game clocks and GameBoard.live</h2>
+  <p>
+    <a href="/">GameBoard.live</a> records the score and key game events from
+    the organizer console on a phone, and shows the live score on a television
+    (TV) or projector in the big-screen view (<code>?display=big</code>) or on
+    the spectator link. It does not run an automatic countdown game clock or a
+    shot clock. A competition whose rules need an official countdown game clock
+    uses the gym's timing hardware or a separate timer alongside GameBoard.live.
+    Clubs, schools and scrimmages use GameBoard.live to keep the live score
+    visible on any screen. See
+    <a href="/guides/scoreboard-without-hardware">running a scoreboard website without dedicated hardware</a>
+    and <a href="/guides/how-to-read-a-basketball-scoreboard">how to read a basketball scoreboard</a>.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  {
+    faqs.map((faq) => (
+      <>
+        <h3>{faq.question}</h3>
+        <p>{faq.answer}</p>
+      </>
+    ))
+  }
+
+  <h2>Official sources</h2>
+  <p>Rules facts on this page come from the official publications below, checked on 25 December 2026. Local leagues may differ.</p>
+  <ul>
+    <li>
+      FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026:
+      <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules PDF</a>;
+      <a href={fibaNews} target="_blank" rel="noopener noreferrer">FIBA announcement</a>.
+    </li>
+    <li>
+      NFHS basketball rules (2026-27):
+      <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a> and the
+      <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">2026-27 Basketball Scorer and Timer instructions</a>.
+    </li>
+    <li>
+      NCAA Men's Basketball Rules 2026-27:
+      <a href={ncaaMen} target="_blank" rel="noopener noreferrer">rules PDF</a>.
+    </li>
+    <li>
+      NCAA Women's Basketball Rules 2025-26 and 2026-27 (updated 5 November 2026):
+      <a href={ncaaWomen} target="_blank" rel="noopener noreferrer">rules PDF</a>.
+    </li>
+    <li>
+      Official NBA Playing Rules 2026-27:
+      <a href={nbaPdf} target="_blank" rel="noopener noreferrer">rules PDF</a> and
+      <a href={nbaRule5} target="_blank" rel="noopener noreferrer">Rule No. 5</a>.
+    </li>
+  </ul>
+  <p>
+    Shot clock length and resets are in the
+    <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide.
+    More guides are on the <a href="/guides">guides hub</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 0.92rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-bg-elevated);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+</style>
