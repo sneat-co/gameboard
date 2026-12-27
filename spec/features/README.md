@@ -15,6 +15,7 @@ Feature specifications — one per sub-system. Each Feature is a lint-clean spec
 | [Chess MVP — board, clock, OTB record](chess-mvp/README.md) | Implementing | — |
 | [Coach parent live journey](coach-parent-live-journey/README.md) | Stable | — |
 | [Hextlers Space defaults](hextlers-space-defaults/README.md) | Implementing | — |
+| [Hextlers TEST game reservations](hextlers-test-reservations/README.md) | Draft | — |
 
 ## Open Questions
 
