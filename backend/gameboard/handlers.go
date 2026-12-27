@@ -69,6 +69,8 @@ func (h *Handler) requireUser(w http.ResponseWriter, r *http.Request) (string, b
 // above: a GameInviteRecord is a coach's own team's game/practice + roster +
 // RSVPs, not a live-scored two-team match.
 func (h *Handler) Register(mux *http.ServeMux) {
+	mux.HandleFunc("GET /v0/api4gameboard/spaces/{spaceID}/hextlers", h.hextlers)
+	mux.HandleFunc("PUT /v0/api4gameboard/spaces/{spaceID}/hextlers", h.hextlers)
 	mux.HandleFunc("POST /v0/api4gameboard/games", h.createGame)
 	mux.HandleFunc("GET /v0/api4gameboard/games/{gameID}", h.getGame)
 	mux.HandleFunc("PUT /v0/api4gameboard/games/{gameID}", h.updateGame)

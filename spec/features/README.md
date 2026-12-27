@@ -14,6 +14,7 @@ Feature specifications — one per sub-system. Each Feature is a lint-clean spec
 | [Sports](sports/README.md) | Approved | [sneat-sports](../ideas/sneat-sports.md) |
 | [Chess MVP — board, clock, OTB record](chess-mvp/README.md) | Implementing | — |
 | [Coach parent live journey](coach-parent-live-journey/README.md) | Stable | — |
+| [Hextlers Space defaults](hextlers-space-defaults/README.md) | Implementing | — |
 
 ## Open Questions
 
