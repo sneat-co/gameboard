@@ -1,0 +1,72 @@
+---
+format: https://specscore.org/feature-specification
+status: Draft
+---
+
+# Feature: Hextlers TEST game reservations
+
+> [SpecsCore.**Studio**](https://specscore.studio): | [Explore](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/hextlers-test-reservations?op=explore) | [Edit](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/hextlers-test-reservations?op=edit) | [Ask question](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/hextlers-test-reservations?op=ask) | [Request change](https://specscore.studio/app/github.com/sneat-co/gameboard/spec/features/hextlers-test-reservations?op=request-change) |
+**Status:** Draft
+**Source Ideas:** —
+
+## Summary
+
+A verified host can recover the same private game after a lost reply. Simultaneous attempts share a single pending choice across channels.
+
+## Problem
+
+A host can confirm from two devices or lose a reply after admission. The server must distinguish an exact retry from a different game or price. A lost reply must never allow a replacement purchase.
+
+## Behavior
+
+#### REQ: reserve
+
+The host verifies a registered Sneat account, its Telegram payer and bot, the original Personal Space, seat one and the frozen ready roster. It supplies the trusted deployment, snapshot time and room evidence. Only the server can call this adapter. Require explicit TEST configuration. Keep it disconnected from HTTP and production startup.
+
+On 2026-12-27 the owner said “Approve the full TEST storage design”. The [shared design](https://github.com/sneat-games/hextlers/blob/50947210803b10366c5a5d9944642ddfb1ceb888/spec/plans/paid-hosting/README.md) applies to new TEST orders only. Under `spaces/{personalSpaceID}/ext/gameboard/` use two private records.
+
+| Record | Purpose |
+| --- | --- |
+| `gameboardHostingProducts/hextlers-test` | One unresolved game ID per payer's Personal Space across channels, bots and deployments. |
+| `gameboardHostedGames/{gameID}` | Immutable order, acceptance time in Unix milliseconds, opaque Paymentus invoice ID and reserved decision. The game ID is also the order reference. Store the buyer, linked Telegram payer, bot, deployment, host binding, frozen roster digest and revision, human count, expiry, SKU, amount, XTR currency and consent version. Keep credentials and provider links out. |
+
+Verify current Personal Space ownership in the caller's serializable transaction. Read the pointer and game by key before staging writes. An empty pair permits creation only with more than three minutes before expiry at the snapshot. Hextlers must validate the current selection, consent and verified room evidence. Stage the matching invoice admission through the injected [Paymentus](https://github.com/sneat-co/paymentus/blob/main/spec/features/wallet-money-movements/README.md) adapter, then the pointer and game in that same transaction. Propagate every error to abort the transaction. Discard its result on any commit error. Keep external effects outside retryable callbacks.
+
+#### REQ: recovery
+
+On restart read the same pair under the original verified buyer and Space. Require both records to agree. Reject changed inputs, a partial pair or a different pending game. An exact retry returns the original reservation even after expiry or repricing. Never reissue, clear a pointer or authorize play from this result.
+
+Creation costs two Gameboard reads and two writes, plus identity and Paymentus operations. Recovery costs two Gameboard reads and no writes. Keep one bounded pointer and retain the separate decisions pending a reviewed cleanup decision. The shared target of 2 KiB per game is about 195 MiB for 100,000 attempts. No scans, new indexes, migration or automatic deletion.
+
+#### REQ: privacy
+
+Keep both collections server-only, including descendants. The [policy input](../../../firebase/policy.json) must be pinned in the shared Firebase rules and client denial proven before real writes. This stage uses simulated adapters only. Issuance, charging, granting, release, deployment and activation remain disabled. A snapshot check cannot prove the exclusive commit deadline under stalls. Activation requires that separate proof.
+
+## Acceptance Criteria
+
+### AC: authority
+
+**Given** missing TEST wiring, an unregistered payer, a revoked or wrong owner, a different bot, an invalid binding, stale terms or insufficient time, **when** a new reservation is attempted, **then** write nothing.
+
+### AC: competing
+
+**Given** two transactions reading an empty pair, **when** both try to reserve, **then** only one game and invoice commit. Identical retries converge. Different orders conflict.
+
+### AC: atomicity
+
+**Given** a failed read, admission, write or final abort, **when** the transaction ends, **then** no partial result persists. Refuse an inconsistent pair on recovery.
+
+### AC: retry
+
+**Given** a lost reply after commit, **when** the same host retries after restart, expiry or repricing, **then** return the agreed decision without another admission. Reject a changed binding, roster, amount or consent.
+
+### AC: privacy
+
+**Given** the Gameboard policy input, **when** compared with the storage keys, **then** both private collections are declared under the Space and no index is added. Before use, verify that the effective rules deny client reads, lists and writes for members and anonymous users, even with membership fields.
+
+## Open Questions
+
+None at this time.
+
+---
+*This document follows the https://specscore.org/feature-specification*

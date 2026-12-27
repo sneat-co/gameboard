@@ -1,0 +1,7 @@
+{
+  "extension": "gameboard",
+  "serverOnlyCollections": {
+    "space": ["gameboardHostedGames", "gameboardHostingProducts"]
+  },
+  "indexes": []
+}
