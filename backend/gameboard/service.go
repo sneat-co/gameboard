@@ -22,6 +22,7 @@ var ErrNotAuthorized = errors.New("gameboard: not authorized")
 
 // Service appends authorized events and serves the deterministic fold.
 type Service struct {
+	spaceAccess     SpaceAccess
 	store           EventStore
 	games           GameStore            // optional; set when the store also persists game records
 	follows         FollowStore          // optional; set when the store also persists follow edges

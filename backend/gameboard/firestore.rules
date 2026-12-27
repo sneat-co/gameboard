@@ -1,0 +1,6 @@
+// Space preferences use the authenticated Gameboard API. Check all broader
+// matching rules in the composed policy before activation.
+match /spaces/{space}/ext/gameboard {
+  allow read: if false;
+  allow write: if false;
+}
