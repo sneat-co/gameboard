@@ -76,6 +76,18 @@ func TestHextlersSpaceJourney(t *testing.T) {
 	a.disabled = true
 	callDefaults(t, m, "member", defaultsPath, "", 403)
 	a.disabled = false
+	for _, media := range []string{"", "text/plain"} {
+		req := httptest.NewRequest(http.MethodPut, defaultsPath, strings.NewReader(savedDefaults))
+		req.Header.Set("Authorization", "Bearer admin")
+		if media != "" {
+			req.Header.Set("Content-Type", media)
+		}
+		w := httptest.NewRecorder()
+		m.ServeHTTP(w, req)
+		if w.Code != http.StatusBadRequest {
+			t.Fatalf("accepted media %q: %d", media, w.Code)
+		}
+	}
 	initial := HextlersDefaults{"standard", 10, 13}
 	if got := callDefaults(t, m, "member", defaultsPath, "", 200); got != initial {
 		t.Fatal(got)
