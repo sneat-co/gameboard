@@ -52,6 +52,13 @@ Run the existing key and policy tests. They check only the local declarations in
 
 Run the `hostingtest` build against an isolated loopback emulator. Bind one code to one private game with an exact owner and frozen attempt. Test both outcomes and unchanged replay timestamps through a second client. Reject competing codes, stale transitions, malformed data and mismatched owners. Confirm an aborted transaction persists nothing. The caller must enforce code exclusivity across different games in the same transaction.
 
+### Task 4: Recover the signed-in host's checkout and game
+
+**Verifies:** hextlers-test-reservations#ac:hosted-pilot
+**Status:** complete
+
+A host signs in on a second device after losing a checkout response. Recover the exact pending order, membership and lobby from the existing private pointer and the exact start decision from its per-game receipt. Run the separate `hostingtest,hostedpilot` tests against synthetic identities and a local emulator. Verify that only the test harness can use that emulator, that current ownership is mandatory, and that stale attempts, substitutions and pre-grant reversals cannot create a new authorization. Check lost responses and reversal ordering on two clients. The host must separately verify signed callback, Paymentus and authoritative room behavior.
+
 ## Verification
 
 Run the following command from the backend directory with FIRESTORE_EMULATOR_HOST set to an isolated local Firestore emulator on 127.0.0.1 and its port. The test deliberately fails if the emulator is absent. Each case creates a new synthetic demo project. Stop the disposable emulator after the run. Normal test builds omit the experiment.
@@ -69,6 +76,14 @@ On 2026-12-28 the following backend command passed three times against a tempora
     go test -mod=readonly -tags hostingtest,firestoretest -race -coverprofile=coverage.out -count=3 -v ./...
 
 The [receipt tests](../../backend/gameboard/code_game_test.go) recovered unchanged records with a second client after a committed transaction. Simultaneous conflicting holds had one winner, as did simultaneous delivery and non-delivery for one game. The race tests start both callers together without forcing an overlap. A failed game retained its terminal receipt while a new attempt used the same reference on a different game. These are isolated storage observations. The tests inject the host's decision and do not verify a payment, membership or actual game start.
+
+### Signed-in TEST storage evidence
+
+On 2026-12-28 the following command passed in the backend directory against a temporary loopback Firestore emulator release 1.22.0. All four backend packages reported 100% statement coverage. The emulator stopped after the run.
+
+    go test -count=1 -tags hostingtest,hostedpilot,firestoretest -run . -race -mod=readonly -coverprofile=.pilot-cover.out ./...
+
+Two independent clients exercised checkout contention, revocation, transaction aborts, an unchanged grant timestamp after a lost reply, and recovery after a later reversal. The private test binding uses synthetic authorization proofs. The public constructor rejected the emulator. These checks cover storage behavior only. Actual signed-in requests, provider callbacks and room outcomes require separate end-to-end verification.
 
 ## Open Questions
 
