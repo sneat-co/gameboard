@@ -21,9 +21,24 @@ type HostingWitness func(ctx context.Context, path string, into any) (updated, r
 // enforce the returned exclusive cutoff at acceptance. Check again before
 // releasing its response. This cannot authorize spending or a game start.
 //
+// The server must resolve uid, space, telegramID and registered from the
+// current authenticated session, account and Telegram link for every call.
+// Never copy them from want or accept them from a client.
+//
+// Ownership and the active pointer come from an earlier snapshot than the
+// receipt, so either may change before or after this returns. The receiver
+// MUST atomically recheck registration, the Telegram link, ownership, the
+// pointer, the receipt and the cutoff in its accepting transaction.
+//
 // specscore:implements feature/hextlers-test-reservations#req:observation
-func (h TestHosting) CheckCheckout(ctx context.Context, db dal.DB, uid, space string, want HostedGame, witness HostingWitness) (time.Time, error) {
-	if db == nil || witness == nil || h.ValidateSelection == nil || uid == "" || uid != want.Order.AppUserID || space != want.Order.SpaceID {
+func (h TestHosting) CheckCheckout(ctx context.Context, db dal.DB, uid, space, telegramID string, registered bool, want HostedGame, witness HostingWitness) (time.Time, error) {
+	// Refuse wrong wiring, deployment, identity or shape before touching db.
+	if h.Environment != "test" || !hostingName.MatchString(h.Scope) || !hostingName.MatchString(h.BotCode) || !validTelegramID(h.BotID) ||
+		db == nil || witness == nil || h.VerifyOwner == nil || h.ValidateSelection == nil ||
+		!registered || telegramID != want.Order.MessengerUserID ||
+		uid != want.Order.AppUserID || space != want.Order.SpaceID ||
+		!hostingName.MatchString(uid) || !hostingName.MatchString(space) ||
+		coretypes.ValidateSpaceID(coretypes.SpaceID(space)) != nil || !hexDigest.MatchString(want.Order.GameID) || !h.accepts(want.Order) {
 		return time.Time{}, ErrHostingDenied
 	}
 	var got HostedGame

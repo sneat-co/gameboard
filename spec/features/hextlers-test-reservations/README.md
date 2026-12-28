@@ -72,6 +72,10 @@ In the local rehearsal, use fresh ownership and pair checks before reading the m
 
 **Given** a fresh local emulator and a synthetic TEST order, **when** a write stalls across cutoff or an earlier write is first checked again after cutoff, **then** neither late observation qualifies. A timely reading of the exact order passes. A definite abort leaves no records and losing a reply preserves one recoverable reservation. Exercise exact equality, changed evidence and failed owner verification.
 
+**Given** a committed reservation, **when** the checkout gate runs, **then** the server supplies the current account, registration, Telegram link and Personal Space separately from the stored order. Refuse missing wiring, a deployment other than TEST, a different bot or scope, an unregistered, unlinked or relinked payer, a different Space or malformed terms before any database access. Refuse a revoked owner, a failed selection check, changed evidence, a failed read or cancellation. Return the exclusive deadline only on success and no deadline on any refusal.
+
+The gate reads ownership and the pointer in an earlier snapshot than the receipt, so its success is not an atomic proof. Before activation, the receiver must recheck registration, the Telegram link, ownership, the pointer, the receipt and the deadline atomically in its accepting transaction. This gate does not implement that recheck.
+
 ## Open Questions
 
 None at this time.
