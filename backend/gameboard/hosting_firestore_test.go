@@ -1,0 +1,330 @@
+//go:build firestoretest
+
+// Copyright 2026 Sneat.app
+
+package gameboard
+
+import (
+	"context"
+	"crypto/rand"
+	"errors"
+	"net/netip"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"cloud.google.com/go/firestore"
+	"github.com/dal-go/dalgo/dal"
+	"github.com/dal-go/dalgo2firestore"
+	"github.com/sneat-co/sneat-go-core/coretypes"
+)
+
+// This is an observation of a passive TEST hold. Never use it to release
+// an invoice, infer a purchase or decide whether a room can start.
+func inObservationWindow(want, got HostedGame, updated, read time.Time) bool {
+	return got == want && got.Decision == "reserved" && got.AcceptedAt > 0 &&
+		hostingWindow(got.AcceptedAt, got.Order.Expires) &&
+		!updated.Before(time.UnixMilli(got.AcceptedAt)) && !read.Before(updated) &&
+		read.Before(time.UnixMilli(got.Order.Expires).Add(-3*time.Minute))
+}
+
+func TestHostingObservationBoundary(t *testing.T) {
+	g := HostedGame{Order: testOrder(), AcceptedAt: testSnapshot.UnixMilli(), Decision: "reserved", InvoiceID: testInvoiceID}
+	end := time.UnixMilli(g.Order.Expires).Add(-3 * time.Minute)
+	last := end.Add(-time.Nanosecond)
+	if !inObservationWindow(g, g, testSnapshot, last) {
+		t.Fatal("timely observation denied")
+	}
+	for _, read := range []time.Time{end, end.Add(time.Nanosecond), {}, testSnapshot.Add(-time.Millisecond)} {
+		if inObservationWindow(g, g, testSnapshot, read) {
+			t.Fatal("invalid observation accepted", read)
+		}
+	}
+	if inObservationWindow(g, g, time.Time{}, last) || inObservationWindow(g, g, testSnapshot.Add(-time.Microsecond), last) {
+		t.Fatal("missing or contradictory update accepted")
+	}
+	for _, change := range []func(*HostedGame){
+		func(v *HostedGame) { v.InvoiceID = "Z" + v.InvoiceID[1:] },
+		func(v *HostedGame) { v.Order.AmountMinor++ },
+		func(v *HostedGame) { v.Order.RosterRevision++ },
+		func(v *HostedGame) { v.AcceptedAt-- },
+		func(v *HostedGame) { v.Decision = "other" },
+	} {
+		got := g
+		change(&got)
+		if inObservationWindow(g, got, testSnapshot, last) {
+			t.Fatal("different receipt accepted")
+		}
+	}
+}
+
+type reservationLab struct {
+	client *firestore.Client
+	db     dal.DB
+	host   TestHosting
+}
+
+func localEmulator(raw string) bool {
+	address, err := netip.ParseAddrPort(raw)
+	return err == nil && address.String() == raw && address.Port() != 0 && address.Addr() == netip.MustParseAddr("127.0.0.1")
+}
+
+func TestHostingFirestoreIsolation(t *testing.T) {
+	for _, endpoint := range []string{"", "localhost:8080", "127.0.0.1:0", "127.0.0.1:8080/", "127.0.0.1:08080", "0.0.0.0:8080", "[::1]:8080", "192.0.2.1:8080", "firestore.googleapis.com:443"} {
+		if localEmulator(endpoint) {
+			t.Fatal("non-canonical emulator endpoint accepted", endpoint)
+		}
+	}
+}
+
+func newReservationLab(t *testing.T) reservationLab {
+	t.Helper()
+	if !localEmulator(os.Getenv("FIRESTORE_EMULATOR_HOST")) {
+		t.Fatal("firestoretest requires FIRESTORE_EMULATOR_HOST=127.0.0.1:<port>")
+	}
+	project := "demo-hx-" + strings.ToLower(rand.Text()[:12])
+	client, err := firestore.NewClient(t.Context(), project)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := client.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	if !client.UsesEmulator {
+		t.Fatal("refusing non-emulator client")
+	}
+	return reservationLab{client, dalgo2firestore.NewDatabase(project, client), testHosting()}
+}
+
+// A never-written game key provides a server-side clock independent of
+// the transaction. No local timestamp decides whether a stall crossed cutoff.
+func (l reservationLab) serverTime(ctx context.Context) (time.Time, error) {
+	_, key := hostingKeys("personal", strings.Repeat("f", 64))
+	docs, err := l.client.GetAll(ctx, []*firestore.DocumentRef{l.client.Doc(key.String())})
+	if err != nil {
+		return time.Time{}, err
+	}
+	if len(docs) != 1 || docs[0].Exists() || docs[0].ReadTime.IsZero() {
+		return time.Time{}, errors.New("missing emulator time control")
+	}
+	return docs[0].ReadTime, nil
+}
+
+func (l reservationLab) waitUntil(ctx context.Context, cutoff time.Time) error {
+	for {
+		now, err := l.serverTime(ctx)
+		if err != nil || !now.Before(cutoff) {
+			return err
+		}
+		select {
+		case <-time.After(cutoff.Sub(now)):
+		case <-ctx.Done():
+			return ctx.Err()
+		}
+	}
+}
+
+// Reuse the ordinary authorized recovery path before the independent time
+// observation. This read does not change the receipt or unblock another order.
+func (l reservationLab) observe(ctx context.Context, want HostedGame) (bool, error) {
+	game, err := lookupTest(ctx, l.db, l.host, want.Order)
+	if err != nil {
+		return false, err
+	}
+	if game != want {
+		return false, ErrHostingConflict
+	}
+	_, key := hostingKeys("personal", want.Order.GameID)
+	snap, err := l.client.Doc(key.String()).Get(ctx)
+	if err != nil {
+		return false, err
+	}
+	var raw storedGame
+	if err = snap.DataTo(&raw); err != nil {
+		return false, err
+	}
+	return inObservationWindow(want, raw.result(), snap.UpdateTime, snap.ReadTime), nil
+}
+
+func (l reservationLab) checkRecords(t *testing.T, ctx context.Context, order HostingOrder, present bool) [3]time.Time {
+	t.Helper()
+	pointer, receipt := hostingKeys("personal", order.GameID)
+	admission, id := testAdmission(order.GameID)
+	docs, err := l.client.GetAll(ctx, []*firestore.DocumentRef{
+		l.client.Doc(pointer.String()), l.client.Doc(receipt.String()), l.client.Doc(admission.String()),
+	})
+	if err != nil || len(docs) != 3 {
+		t.Fatal("read proof", err)
+	}
+	for _, doc := range docs {
+		if doc.Exists() != present {
+			t.Fatal("partial transaction")
+		}
+	}
+	if !present {
+		return [3]time.Time{}
+	}
+	for _, i := range []int{0, 2} {
+		var p hostingPointer
+		if docs[i].DataTo(&p) != nil || p.GameID != order.GameID {
+			t.Fatal("wrong pointer or admission")
+		}
+	}
+	var g storedGame
+	if docs[1].DataTo(&g) != nil || g.InvoiceID != id || HostingOrder(g.Order) != order {
+		t.Fatal("wrong game")
+	}
+	var updates [3]time.Time
+	for i, doc := range docs {
+		if doc.UpdateTime.IsZero() || doc.ReadTime.Before(doc.UpdateTime) {
+			t.Fatal("invalid evidence timestamps")
+		}
+		updates[i] = doc.UpdateTime
+	}
+	return updates
+}
+
+// specscore:verifies feature/hextlers-test-reservations#ac:observation
+func TestHostingFirestoreWindow(t *testing.T) {
+	for _, stall := range []bool{false, true} {
+		name := "timely"
+		if stall {
+			name = "stalled"
+		}
+		t.Run(name, func(t *testing.T) {
+			l := newReservationLab(t)
+			ctx, cancel := context.WithTimeout(t.Context(), 30*time.Second)
+			defer cancel()
+			order := testOrder()
+			before, err := l.serverTime(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			order.Expires = before.Add(10 * time.Minute).UnixMilli()
+			abort := errors.New("deliberate abort")
+			err = l.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+				if _, e := l.host.Reserve(ctx, tx, order, before); e != nil {
+					return e
+				}
+				return abort
+			})
+			if !errors.Is(err, abort) {
+				t.Fatal("failed abort control", err)
+			}
+			l.checkRecords(t, ctx, order, false)
+
+			snapshot, err := l.serverTime(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cutoff := snapshot.Add(2 * time.Second).Truncate(time.Millisecond)
+			order.Expires = cutoff.Add(3 * time.Minute).UnixMilli()
+			// Do not retain the callback result. Simulate losing a successful reply.
+			err = l.db.RunReadwriteTransaction(ctx, func(ctx context.Context, tx dal.ReadwriteTransaction) error {
+				if _, e := l.host.Reserve(ctx, tx, order, snapshot); e != nil {
+					return e
+				}
+				staged, e := l.serverTime(ctx)
+				if e != nil {
+					return e
+				}
+				if !staged.Before(cutoff) {
+					return errors.New("test control missed the staging window")
+				}
+				if stall {
+					return l.waitUntil(ctx, cutoff)
+				}
+				return nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			updates := l.checkRecords(t, ctx, order, true)
+			_, id := testAdmission(order.GameID)
+			want := HostedGame{Order: order, AcceptedAt: snapshot.UnixMilli(), InvoiceID: id, Decision: "reserved"}
+			_, key := hostingKeys("personal", order.GameID)
+			proof, err := l.client.Doc(key.String()).Get(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if proof.UpdateTime != updates[1] || proof.UpdateTime.Before(cutoff) == stall {
+				t.Fatal("wrong side of cutoff", proof.UpdateTime, cutoff)
+			}
+			seen, err := l.observe(ctx, want)
+			if err != nil || seen == stall {
+				t.Fatal("unexpected initial observation", seen, err)
+			}
+			t.Logf("receipt update relative to cutoff %v, early observation %t", proof.UpdateTime.Sub(cutoff), seen)
+			denied := l
+			denied.host.VerifyOwner = func(context.Context, dal.ReadTransaction, string, coretypes.SpaceID) error { return ErrNotAuthorized }
+			if ok, e := denied.observe(ctx, want); ok || !errors.Is(e, ErrNotAuthorized) {
+				t.Fatal("owner check bypassed", e)
+			}
+			changed := want
+			changed.AcceptedAt--
+			if ok, e := l.observe(ctx, changed); ok || !errors.Is(e, ErrHostingConflict) {
+				t.Fatal("wrong receipt", e)
+			}
+			if err = l.waitUntil(ctx, cutoff); err != nil {
+				t.Fatal(err)
+			}
+			if ok, e := l.observe(ctx, want); ok || e != nil {
+				t.Fatal("late observation", e)
+			}
+			again, e := reserveTest(ctx, l.db, l.host, order, cutoff)
+			if e != nil || again != want {
+				t.Fatal("late recovery", e)
+			}
+			if again := l.checkRecords(t, ctx, order, true); again != updates {
+				t.Fatal("recovery rewrote the transaction")
+			}
+		})
+	}
+}
+
+// specscore:verifies feature/hextlers-test-reservations#ac:competing
+func TestHostingFirestoreContention(t *testing.T) {
+	l := newReservationLab(t)
+	ctx, cancel := context.WithTimeout(t.Context(), 40*time.Second)
+	defer cancel()
+	now, err := l.serverTime(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := testOrder()
+	first.Expires = now.Add(10 * time.Minute).UnixMilli()
+	second := first
+	second.GameID = strings.Repeat("b", 64)
+	type outcome struct {
+		order HostingOrder
+		game  HostedGame
+		err   error
+	}
+	start := make(chan struct{})
+	done := make(chan outcome, 2)
+	for _, o := range []HostingOrder{first, second} {
+		go func() {
+			<-start
+			g, e := reserveTest(ctx, l.db, l.host, o, now)
+			done <- outcome{o, g, e}
+		}()
+	}
+	close(start)
+	win, lose := <-done, <-done
+	if win.err != nil {
+		win, lose = lose, win
+	}
+	if win.err != nil || win.game.Order != win.order || !errors.Is(lose.err, ErrHostingConflict) {
+		t.Fatal("contenders", win.err, lose.err)
+	}
+	l.checkRecords(t, ctx, win.order, true)
+	_, game := hostingKeys("personal", lose.order.GameID)
+	admission, _ := testAdmission(lose.order.GameID)
+	docs, err := l.client.GetAll(ctx, []*firestore.DocumentRef{l.client.Doc(game.String()), l.client.Doc(admission.String())})
+	if err != nil || len(docs) != 2 || docs[0].Exists() || docs[1].Exists() {
+		t.Fatal("losing order left evidence", err)
+	}
+}
