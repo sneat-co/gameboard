@@ -45,6 +45,13 @@ Exercise fast commit, abort, competing games, identical concurrent orders, lost 
 
 Run the existing key and policy tests. They check only the local declarations in the privacy criterion. Proof that the effective rules deny clients is outstanding and required before real use. Keep the emulator experiment isolated from cloud clients and credentials.
 
+### Task 3: Recover the private code receipt
+
+**Verifies:** hextlers-test-reservations#ac:code-game
+**Status:** complete
+
+Run the `hostingtest` build against an isolated loopback emulator. Bind one code to one private game with an exact owner and frozen attempt. Test both outcomes and unchanged replay timestamps through a second client. Reject competing codes, stale transitions, malformed data and mismatched owners. Confirm an aborted transaction persists nothing. The caller must enforce code exclusivity across different games in the same transaction.
+
 ## Verification
 
 Run the following command from the backend directory with FIRESTORE_EMULATOR_HOST set to an isolated local Firestore emulator on 127.0.0.1 and its port. The test deliberately fails if the emulator is absent. Each case creates a new synthetic demo project. Stop the disposable emulator after the run. Normal test builds omit the experiment.
@@ -54,6 +61,14 @@ Run the following command from the backend directory with FIRESTORE_EMULATOR_HOS
 On 2026-12-28 five initial local runs against the Firestore emulator release 1.22.0 passed. A server read after staging placed the transaction before cutoff. A second independent server read held the stalled callback through cutoff. The receipts from those stalls were written 4.552 to 8.384 ms late. Only the timely controls initially qualified. Waiting also disqualified a timely receipt. Recovery left all three records unchanged. Each initial contention run between two games for the same host left one reservation and one simulated admission. Those runs started both contenders together but did not force overlapping empty reads. They predate the barrier and are not measurements of the current contention test.
 
 This is evidence about the local adapter and the test conditions. The observations cannot establish production latency or prevent a later write. An observation after cutoff cannot safely release or cancel a purchase.
+
+### Private receipt evidence
+
+On 2026-12-28 the following backend command passed three times against a temporary loopback Firestore emulator release 1.22.0. All four backend packages reported 100% statement coverage. The emulator process stopped and both loopback endpoints closed.
+
+    go test -mod=readonly -tags hostingtest,firestoretest -race -coverprofile=coverage.out -count=3 -v ./...
+
+The [receipt tests](../../backend/gameboard/code_game_test.go) recovered unchanged records with a second client after a committed transaction. Simultaneous conflicting holds had one winner, as did simultaneous delivery and non-delivery for one game. The race tests start both callers together without forcing an overlap. A failed game retained its terminal receipt while a new attempt used the same reference on a different game. These are isolated storage observations. The tests inject the host's decision and do not verify a payment, membership or actual game start.
 
 ## Open Questions
 

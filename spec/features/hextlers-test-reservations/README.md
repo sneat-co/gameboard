@@ -46,6 +46,16 @@ Keep both collections server-only, including descendants. The [policy input](../
 
 In the local rehearsal, use fresh ownership and pair checks before reading the matching receipt. Count an observation only if the accepted time is positive and no later than its update, the update is no later than the server read and that read precedes expiry by more than three minutes. Keep the original reservation on ambiguity or lateness. The TEST checkout gate requires that observation, the authenticated payer, the verified Space and a fresh selection check. Return the exclusive deadline only on success. A receiver must enforce that deadline at acceptance and the caller must check again before releasing a response. These checks do not authorize any irreversible effect. Never infer payment, authorize checkout or start play from it.
 
+#### REQ: code-game
+
+On 2026-12-28 the owner said “Approve storing reusable game codes on existing Paymentus purchase records. Proceed autonomously with the full payment and hosting flow in TEST, including Telegram Stars.”
+
+In the `hostingtest` build, the verified server can pair a code with one game in the buyer's private `gameboardHostedGames/{gameID}` record under the same Personal Space. This variant uses a distinct TEST discriminator. The earlier order and pointer remain separate. Keep the owner, Space, scope, game ID, opaque binding to the frozen room and attempt, code reference, selected item, number of humans and exclusive cutoff immutable. The receipt is private recovery evidence. It confers no rights. Paymentus owns the purchase and serializes competing uses of a code across games.
+
+Use only the loopback Firestore emulator and a single caller transaction for the receipt and purchase. The host verifies identity, Space ownership and matching authority before each operation. Read the receipt before staging writes. An absent game may enter `held` only. Advance through `staged` and `granted` in order. Record `delivered` from `granted` only after the host verifies the authoritative start. Record `not-delivered` from any nonterminal state only after the host verifies definitive non-start. An expired deadline or lost reply proves neither outcome. Both decisions are final. Propagate errors to abort, and discard uncommitted results.
+
+Each transaction attempt uses one Gameboard read and at most one Gameboard write. Recovery and exact same-state retries use one read and no writes. Keep one bounded receipt per game within the existing per-game budget, with no attempt array, new collection, index or migration.
+
 ## Acceptance Criteria
 
 ### AC: authority
@@ -75,6 +85,12 @@ In the local rehearsal, use fresh ownership and pair checks before reading the m
 **Given** a committed reservation, **when** the checkout gate runs, **then** the server supplies the current account, registration, Telegram link and Personal Space separately from the stored order. Refuse missing wiring, a deployment other than TEST, a different bot or scope, an unregistered, unlinked or relinked payer, a different Space or malformed terms before any database access. Refuse a revoked owner, a failed selection check, changed evidence, a failed read or cancellation. Return the exclusive deadline only on success and no deadline on any refusal.
 
 The gate reads ownership and the pointer in an earlier snapshot than the receipt, so its success is not an atomic proof. Before activation, the receiver must recheck registration, the Telegram link, ownership, the pointer, the receipt and the deadline atomically in its accepting transaction. This gate does not implement that recheck.
+
+### AC: code-game
+
+**Given** a fresh local emulator and a verified host, **when** two callers attempt to bind different codes to one game, **then** only one binding commits. Recover it from a second client. Reject a changed identity, selection, cutoff or binding, a legacy or malformed record, skipped stages and terminal rewrites. A transaction abort leaves no new receipt. Check both outcomes, verify that replay preserves the update time, and ensure the private binding stays out of JSON and formatted output.
+
+The opt-in `TestCodeGame` tests in `backend/gameboard/code_game_test.go` exercise these checks. A separate caller must verify the combined purchase and delivery effects.
 
 ## Open Questions
 
