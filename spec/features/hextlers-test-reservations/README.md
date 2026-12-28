@@ -56,6 +56,16 @@ Use only the loopback Firestore emulator and a single caller transaction for the
 
 Each transaction attempt uses one Gameboard read and at most one Gameboard write. Recovery and exact same-state retries use one read and no writes. Keep one bounded receipt per game within the existing per-game budget, with no attempt array, new collection, index or migration.
 
+#### REQ: hosted-pilot
+
+On 2026-12-28 the owner said “Approve hosted TEST records and isolated room database”. For the signed-in Stripe TEST pilot, use a separate server binding built with both `hostingtest` and `hostedpilot`. Keep the preceding reservation rehearsal and `CodeGame.Transition` emulator-only. Before admitting the pilot, verify the server-only rules and configure the trusted default Firestore client, shared callback scope and TEST-only Paymentus binding. Reject emulator bindings. Verify the signed-in, registered account and resolve its Personal Space on the server. Prove current ownership in every Firestore transaction. Keep identity tokens, invitation secrets and provider credentials out of these records and logs.
+
+Use the same two private paths with distinct record types. Refuse incompatible records. Keep one product pointer with an exact revision, original pending order, SKU, acceptance time in Unix seconds, consent revision and invoice reference. Preserve the current membership invoice and SKU separately. Retain one server-issued room creation key, selected code reference, game locator and at most 16 KiB of private lobby recovery data. Match the observed revision before changing anything. A trusted server clears an exact checkout only after a confirmed outcome, activates the matching paid membership or ends coverage only on verified evidence, and closes a lobby only on a definitive room outcome. An unresolved game receipt blocks closure. An ambiguous response requires recovery of the original attempt.
+
+A code game uses the same immutable binding and transition order as the emulator rehearsal. Paymentus must run the receipt transition and purchase change on the same client and transaction and abort both on any failure. A member game uses the same per-game key and a distinct receipt. Stage the frozen room and paid interval, then recheck the pointer revision, matching plan, paid interval and reversal evidence in the grant transaction. Both transaction snapshots and the stage commit must fall inside coverage and strictly before the room cutoff. Recover the exact committed authorization stamp after a lost reply. A later reversal prevents a new grant. Resolve only from trusted room evidence. Paymentus owns all purchase and reversal decisions.
+
+Each pointer operation reads one record and writes at most once. Closing a known game also reads its receipt. A code transition or either member authorization step reads the pointer and receipt and writes at most one receipt. Reading a game or resolving a member game reads only the receipt, with at most one update on resolution. Owner and Paymentus reads are additional. Retain one bounded receipt per game for recovery. No new collection, index, migration or buyer scan.
+
 ## Acceptance Criteria
 
 ### AC: authority
@@ -91,6 +101,12 @@ The gate reads ownership and the pointer in an earlier snapshot than the receipt
 **Given** a fresh local emulator and a verified host, **when** two callers attempt to bind different codes to one game, **then** only one binding commits. Recover it from a second client. Reject a changed identity, selection, cutoff or binding, a legacy or malformed record, skipped stages and terminal rewrites. A transaction abort leaves no new receipt. Check both outcomes, verify that replay preserves the update time, and ensure the private binding stays out of JSON and formatted output.
 
 The opt-in `TestCodeGame` tests in `backend/gameboard/code_game_test.go` exercise these checks. A separate caller must verify the combined purchase and delivery effects.
+
+### AC: hosted-pilot
+
+**Given** two local clients with synthetic owner and payment proofs, **when** they compete for the same revision, **then** only one new checkout commits. Reject a revoked owner, changed terms, substituted invoice, incompatible record, unresolved replacement or unsupported binding. The hosted constructor must reject the emulator.
+
+**Given** an approved lobby, **when** the joint code transaction aborts or a membership changes before grant, **then** no new authorization survives. Refuse cutoff equality, stale revisions and terminal rewrites. A second client must recover the same grant stamp after a lost reply, even after a later reversal. Keep the existing emulator adapter isolated. Exercise these checks with `TestPilot` and `TestCodeGame` in the tagged build. Verify the combined Paymentus and room flow separately before activation.
 
 ## Open Questions
 
