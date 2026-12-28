@@ -21,6 +21,7 @@ Canonical index of all plans in this repository. Each plan is a single Markdown 
 | [gameboard-scorekeeper-console](gameboard-scorekeeper-console.md) | Approved | sports/gameboard-live/scorekeeper-console | 2026-06-24 | alex |
 | [gameboard-spectator-screen](gameboard-spectator-screen.md) | Approved | sports/gameboard-live/spectator-screen | 2026-06-24 | alex |
 | [gameboard-timekeeper-console](gameboard-timekeeper-console.md) | Approved | sports/gameboard-live/timekeeper-console | 2026-06-24 | alex |
+| [hextlers-reservation-window](hextlers-reservation-window.md) | Draft | hextlers-test-reservations | 2026-12-28 | alex |
 
 ## Recently Closed
 
