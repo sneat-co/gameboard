@@ -44,7 +44,7 @@ Keep both collections server-only, including descendants. The [policy input](../
 
 #### REQ: observation
 
-In the local rehearsal, use fresh ownership and pair checks before reading the matching receipt. Count an observation only if the accepted time is positive and no later than its update, the update is no later than the server read and that read precedes expiry by more than three minutes. Keep the original reservation on ambiguity or lateness. A passing observation proves visibility only. Never infer payment, authorize checkout or start play from it.
+In the local rehearsal, use fresh ownership and pair checks before reading the matching receipt. Count an observation only if the accepted time is positive and no later than its update, the update is no later than the server read and that read precedes expiry by more than three minutes. Keep the original reservation on ambiguity or lateness. The TEST checkout gate requires that observation, the authenticated payer, the verified Space and a fresh selection check. Return the exclusive deadline only on success. A receiver must enforce that deadline at acceptance and the caller must check again before releasing a response. These checks do not authorize any irreversible effect. Never infer payment, authorize checkout or start play from it.
 
 ## Acceptance Criteria
 
