@@ -41,7 +41,7 @@ func (g CodeGame) valid() bool {
 	return hexDigest.MatchString(g.Binding) && codeGameID.MatchString(g.Code) &&
 		g.Humans >= 2 && g.Humans <= 4 && (g.SKU == "hextlers-game-"+n || g.SKU == "hextlers-stars-game-"+n) &&
 		g.Before.Year() <= 9999 && g.Before.After(time.Unix(0, 0)) &&
-		g.Before.Location() == time.UTC && g.Before.Nanosecond()%1000 == 0
+		g.Before == g.Before.UTC() && g.Before.Nanosecond()%1000 == 0
 }
 
 func (g CodeGame) fields(state string) map[string]any {
@@ -167,6 +167,13 @@ func ReadCodeGame(ctx context.Context, db *firestore.Client, space, uid, scope, 
 // the purchase. The caller verifies ownership, terms and the authoritative
 // room decision before recording either terminal state. An error must abort
 // the transaction. To replay a committed step, pass its state as both ends.
+//
+// The trusted TEST harness must validate the canonical 127.0.0.1 emulator
+// endpoint immediately before constructing db, keep the environment unchanged
+// during construction, and pass only a tx from db.RunTransaction. The checks
+// here cover the current environment, emulator mode and project path. The SDK
+// exposes neither db's dialed endpoint nor tx's client, so a client dialed
+// elsewhere or a tx from another client is not detected.
 //
 // specscore:implements feature/hextlers-test-reservations#req:code-game
 func (g CodeGame) Transition(ctx context.Context, db *firestore.Client, tx *firestore.Transaction, from, to string) error {

@@ -28,6 +28,8 @@ func codeFixture() CodeGame {
 	}
 }
 
+// codeClient validates the endpoint that the SDK dials during construction and
+// requires it to be unchanged afterwards. It never changes the environment.
 func codeClient(t *testing.T, project string) *firestore.Client {
 	t.Helper()
 	address := os.Getenv("FIRESTORE_EMULATOR_HOST")
@@ -44,11 +46,25 @@ func codeClient(t *testing.T, project string) *firestore.Client {
 			t.Error(err)
 		}
 	})
-	if !db.UsesEmulator {
-		t.Fatal("emulator required")
+	if !db.UsesEmulator || os.Getenv("FIRESTORE_EMULATOR_HOST") != address {
+		t.Fatal("unchanged emulator endpoint required")
 	}
 	return db
 }
+
+// localUTC holds times that report UTC but differ from their stored form, one
+// with a monotonic reading. They arise only while time.Local is time.UTC. Build
+// them during package initialization, before any test or client goroutine.
+var localUTC = func() []time.Time {
+	local := time.Local
+	defer func() { time.Local = local }()
+	time.Local = time.UTC
+	now := time.Now()
+	return []time.Time{
+		time.UnixMicro(1735368989123456),
+		now.Add(-time.Duration(now.Nanosecond() % 1000)),
+	}
+}()
 
 func codeProject() string { return "demo-hx-" + strings.ToLower(rand.Text()[:12]) }
 
@@ -176,8 +192,21 @@ func TestCodeGameIdentity(t *testing.T) {
 		}
 	}
 	checkCode(t, db, g, "held", nil)
-	if stepCode(ctx, db, g, "held", "granted") == nil || stepCode(ctx, db, g, "staged", "delivered") == nil || stepCode(ctx, db, g, "held", "delivered") == nil {
-		t.Fatal("skipped a required state")
+	for _, to := range []string{"granted", "delivered"} {
+		if err := stepCode(ctx, db, g, "held", to); !errors.Is(err, ErrHostingDenied) {
+			t.Fatal("skipped a required state from held", to, err)
+		}
+	}
+	if err := stepCode(ctx, db, g, "held", "staged"); err != nil {
+		t.Fatal(err)
+	}
+	stamp := codeUpdate(t, db, g)
+	if err := stepCode(ctx, db, g, "staged", "delivered"); !errors.Is(err, ErrHostingDenied) {
+		t.Fatal("skipped granted", err)
+	}
+	checkCode(t, db, g, "staged", nil)
+	if !stamp.Equal(codeUpdate(t, db, g)) {
+		t.Fatal("rejected step rewrote receipt")
 	}
 }
 
@@ -197,6 +226,15 @@ func TestCodeGameIsolation(t *testing.T) {
 	bad.Before = g.Before.In(time.FixedZone("offset", 3600))
 	if !errors.Is(stepCode(ctx, db, bad, "", "held"), ErrHostingDenied) {
 		t.Fatal("non-canonical deadline stored")
+	}
+	for i, before := range localUTC {
+		if before.Location() != time.UTC || before.Nanosecond()%1000 != 0 {
+			t.Fatal("fixture must differ only in representation", i)
+		}
+		bad.Before = before
+		if err := stepCode(ctx, db, bad, "", "held"); !errors.Is(err, ErrHostingDenied) {
+			t.Fatal("non-canonical UTC deadline accepted", i, err)
+		}
 	}
 	if err := g.Transition(ctx, nil, nil, "", "held"); !errors.Is(err, ErrHostingDenied) {
 		t.Fatal("missing wiring", err)
@@ -269,9 +307,12 @@ func TestCodeGameRace(t *testing.T) {
 	if (one == nil) == (two == nil) {
 		t.Fatalf("expected one winner, got %v and %v", one, two)
 	}
-	win, lose := a, b
+	win, lose, lost := a, b, two
 	if two == nil {
-		win, lose = b, a
+		win, lose, lost = b, a, one
+	}
+	if !errors.Is(lost, ErrHostingConflict) {
+		t.Fatal("loser failed without a receipt conflict", lost)
 	}
 	checkCode(t, peer, win, "held", nil)
 	if err := stepCode(ctx, peer, lose, "", "held"); !errors.Is(err, ErrHostingConflict) {
@@ -311,9 +352,15 @@ func TestCodeGameOutcomeRace(t *testing.T) {
 	if (delivered == nil) == (closed == nil) {
 		t.Fatalf("expected one terminal outcome, got %v and %v", delivered, closed)
 	}
-	want := "delivered"
+	want, other, lost := "delivered", "not-delivered", closed
 	if closed == nil {
-		want = "not-delivered"
+		want, other, lost = "not-delivered", "delivered", delivered
+	}
+	if !errors.Is(lost, ErrHostingConflict) {
+		t.Fatal("loser failed without a receipt conflict", lost)
+	}
+	if err := stepCode(ctx, peer, g, "granted", other); !errors.Is(err, ErrHostingConflict) {
+		t.Fatal("losing outcome retry won", err)
 	}
 	checkCode(t, db, g, want, nil)
 	checkCode(t, peer, first, "not-delivered", nil)
