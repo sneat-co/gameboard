@@ -37,11 +37,15 @@ var (
 )
 
 func (g CodeGame) valid() bool {
+	// Compare whole structs: unlike time.Time.Equal, == also rejects a non-UTC
+	// location or a monotonic reading, so only a canonical Before is accepted.
+	canonical := g
+	canonical.Before = g.Before.UTC().Truncate(time.Microsecond)
 	n := strconv.Itoa(g.Humans)
 	return hexDigest.MatchString(g.Binding) && codeGameID.MatchString(g.Code) &&
 		g.Humans >= 2 && g.Humans <= 4 && (g.SKU == "hextlers-game-"+n || g.SKU == "hextlers-stars-game-"+n) &&
 		g.Before.Year() <= 9999 && g.Before.After(time.Unix(0, 0)) &&
-		g.Before == g.Before.UTC() && g.Before.Nanosecond()%1000 == 0
+		g == canonical
 }
 
 func (g CodeGame) fields(state string) map[string]any {
