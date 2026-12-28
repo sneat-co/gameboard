@@ -176,10 +176,16 @@ func (p *HostedPilot) Transition(g CodeGame) func(context.Context, *firestore.Cl
 		if from == to {
 			return nil
 		}
-		if from == "" {
+		// Settlement may follow the cutoff. New authority may not.
+		if !(pilotReceipt{state: to}).terminal() {
+			if s.Member == g.Code {
+				return ErrHostingConflict
+			}
 			if !doc.ReadTime.Before(g.Before) {
 				return ErrHostingLate
 			}
+		}
+		if from == "" {
 			return tx.Create(doc.Ref, pilotReceipt{game: g, state: to}.fields())
 		}
 		return tx.Update(doc.Ref, []firestore.Update{{Path: "state", Value: to}})

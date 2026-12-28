@@ -104,13 +104,15 @@ func (r pilotReceipt) authorizationStamp(commit, read time.Time) (time.Time, err
 // ResolveMember records only a definitive outcome established by the room
 // authority. A failure to reach the room never qualifies. The original owner
 // may recover a grant after the plan ends or the pointer advances.
-func (p *HostedPilot) ResolveMember(ctx context.Context, g CodeGame, started bool) error {
-	if !p.ready() || !pilotGame(g) || !memberSKU(g.SKU) {
-		return ErrHostingDenied
-	}
+// From is the phase observed before the room decision. A conflict means that
+// decision is stale: never retry with a newer phase without a new decision.
+func (p *HostedPilot) ResolveMember(ctx context.Context, g CodeGame, from string, started bool) error {
 	to := "not-delivered"
 	if started {
 		to = "delivered"
+	}
+	if !p.ready() || !pilotGame(g) || !memberSKU(g.SKU) || !gameStep(from, to) {
+		return ErrHostingDenied
 	}
 	return p.db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		if err := p.owner(ctx, tx, g.UID, g.Space); err != nil {
@@ -123,7 +125,7 @@ func (p *HostedPilot) ResolveMember(ctx context.Context, g CodeGame, started boo
 		if !doc.Exists() {
 			return ErrHostingMissing
 		}
-		if r.game != g || !gameStep(r.state, to) {
+		if r.game != g || (r.state != from && r.state != to) {
 			return ErrHostingConflict
 		}
 		if r.state == to {

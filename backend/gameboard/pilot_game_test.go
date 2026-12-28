@@ -117,6 +117,11 @@ func TestPilotMemberReplay(t *testing.T) {
 	if e := pilotTransition(ctx, p, g, "", "held"); !errors.Is(e, ErrHostingDenied) {
 		t.Fatal("member used code path", e)
 	}
+	code := g
+	code.SKU = "hextlers-game-3"
+	if e := pilotTransition(ctx, p, code, "", "held"); !errors.Is(e, ErrHostingConflict) {
+		t.Fatal("membership invoice used as code", e)
+	}
 	if _, e := p.AuthorizeMember(ctx, g, from.Add(-time.Hour), from); !errors.Is(e, ErrHostingLate) {
 		t.Fatal("expired", e)
 	}
@@ -135,7 +140,11 @@ func TestPilotMemberReplay(t *testing.T) {
 	}
 	for _, phase := range []string{"granted", "delivered"} {
 		if phase == "delivered" {
-			if e := q.ResolveMember(ctx, g, true); e != nil {
+			if e := q.ResolveMember(ctx, g, "staged", false); !errors.Is(e, ErrHostingConflict) {
+				t.Fatal("stale cancellation replaced grant", e)
+			}
+			pilotCheckGame(t, p, g, "granted")
+			if e := q.ResolveMember(ctx, g, "granted", true); e != nil {
 				t.Fatal(e)
 			}
 			if _, e := q.Update(ctx, g.UID, g.Space, s.Revision, func(s *PilotState) error {
@@ -154,11 +163,17 @@ func TestPilotMemberReplay(t *testing.T) {
 		}
 		pilotCheckGame(t, q, g, phase)
 	}
-	if e := q.ResolveMember(ctx, g, true); e != nil {
-		t.Fatal(e)
+	settled := codeUpdate(t, q.db, g)
+	for _, phase := range []string{"granted", "delivered"} {
+		if e := q.ResolveMember(ctx, g, phase, true); e != nil {
+			t.Fatal(e)
+		}
+		if e := q.ResolveMember(ctx, g, phase, false); e == nil {
+			t.Fatal("terminal rewrite")
+		}
 	}
-	if e := q.ResolveMember(ctx, g, false); e == nil {
-		t.Fatal("terminal rewrite")
+	if !settled.Equal(codeUpdate(t, q.db, g)) {
+		t.Fatal("resolution replay rewrote receipt")
 	}
 	if _, e := q.AuthorizeMember(ctx, g, from, until.Add(time.Hour)); e == nil {
 		t.Fatal("changed period")
@@ -211,6 +226,30 @@ func TestPilotMemberFences(t *testing.T) {
 				if want.fits(g.Before) || want.fits(from.Add(-time.Microsecond)) {
 					t.Fatal("out of interval")
 				}
+				// Every later snapshot is at or after this real commit time.
+				cutoff := codeUpdate(t, q.db, g).UTC().Truncate(time.Microsecond)
+				_, key := hostingKeys(coretypes.SpaceID(g.Space), g.GameID)
+				early, asked := g, false
+				early.Before = cutoff
+				strict := q.WithMemberProof(func(context.Context, *firestore.Transaction, CodeGame, time.Time, time.Time) error {
+					asked = true
+					return nil
+				})
+				for _, late := range []pilotReceipt{{game: g, from: from, until: cutoff}, {game: early, from: from, until: until}} {
+					late.revision, late.snapshot, late.state = s.Revision, cutoff.Add(-time.Microsecond), "staged"
+					if _, e := p.db.Doc(key.String()).Set(ctx, late.fields()); e != nil {
+						t.Fatal(e)
+					}
+					// The snapshot check must refuse before consulting the proof.
+					if stamp, e := strict.memberStep(ctx, late, true); !errors.Is(e, ErrHostingLate) || !stamp.IsZero() || asked {
+						t.Fatal("expired stage reached authorization", e)
+					}
+					// A valid staged receipt cannot contain a stamp.
+					pilotCheckGame(t, p, late.game, "staged")
+					if e := q.ResolveMember(ctx, late.game, "staged", false); e != nil {
+						t.Fatal("late settlement", e)
+					}
+				}
 				return
 			}
 			if err != nil {
@@ -223,10 +262,12 @@ func TestPilotMemberFences(t *testing.T) {
 				return
 			}
 			pilotCheckGame(t, p, g, "staged")
-			if e := q.ResolveMember(ctx, g, true); e == nil {
-				t.Fatal("started before authorization")
+			for _, phase := range []string{"staged", "granted"} {
+				if e := q.ResolveMember(ctx, g, phase, true); e == nil {
+					t.Fatal("started before authorization")
+				}
 			}
-			if e := q.ResolveMember(ctx, g, false); e != nil {
+			if e := q.ResolveMember(ctx, g, "staged", false); e != nil {
 				t.Fatal(e)
 			}
 			pilotCheckGame(t, p, g, "not-delivered")
@@ -235,6 +276,73 @@ func TestPilotMemberFences(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestPilotCodeCutoff(t *testing.T) {
+	ctx := t.Context()
+	g := pilotFixture(false)
+	p := pilotClient(t, codeProject(), g)
+	pilotOpen(t, p, g)
+	if e := pilotTransition(ctx, p, g, "", "held"); e != nil {
+		t.Fatal(e)
+	}
+	// Every later snapshot is at or after this real commit time.
+	g.Before = codeUpdate(t, p.db, g).UTC().Truncate(time.Microsecond)
+	_, key := hostingKeys(coretypes.SpaceID(g.Space), g.GameID)
+	for _, c := range []struct{ from, next, settled string }{
+		{"held", "staged", "not-delivered"},
+		{"staged", "granted", "not-delivered"},
+		{"granted", "", "not-delivered"},
+		{"granted", "", "delivered"},
+	} {
+		if _, e := p.db.Doc(key.String()).Set(ctx, pilotReceipt{game: g, state: c.from}.fields()); e != nil {
+			t.Fatal(e)
+		}
+		if c.next != "" {
+			if e := pilotTransition(ctx, p, g, c.from, c.next); !errors.Is(e, ErrHostingLate) {
+				t.Fatal("authorized after cutoff", c.from, e)
+			}
+		}
+		if e := pilotTransition(ctx, p, g, c.from, c.from); e != nil {
+			t.Fatal("late replay", c.from, e)
+		}
+		pilotCheckGame(t, p, g, c.from)
+		if e := pilotTransition(ctx, p, g, c.from, c.settled); e != nil {
+			t.Fatal("late settlement", c.from, e)
+		}
+		pilotCheckGame(t, p, g, c.settled)
+	}
+}
+
+func TestPilotMemberLocator(t *testing.T) {
+	ctx := t.Context()
+	g := pilotFixture(true)
+	p := pilotClient(t, codeProject(), g)
+	s := pilotOpen(t, p, g)
+	from, until := pilotPeriod()
+	want := pilotReceipt{game: g, from: from, until: until}
+	key, _ := hostingKeys(coretypes.SpaceID(g.Space), g.GameID)
+	for _, grant := range []bool{false, true} {
+		for _, gameID := range []string{strings.Repeat("5", 64), g.GameID} {
+			// Keep the revision so that only the locator can cause refusal.
+			if _, e := p.db.Doc(key.String()).Update(ctx, []firestore.Update{{Path: "gameID", Value: gameID}}); e != nil {
+				t.Fatal(e)
+			}
+			s.GameID = gameID
+			if got, e := p.Read(ctx, g.UID, g.Space); e != nil || got != s {
+				t.Fatal("changed more than the locator", e)
+			}
+			stamp, e := p.memberStep(ctx, want, grant)
+			if gameID == g.GameID {
+				if e != nil || stamp.IsZero() == grant {
+					t.Fatal("matching locator refused", e)
+				}
+			} else if !errors.Is(e, ErrHostingConflict) || !stamp.IsZero() {
+				t.Fatal("stale locator accepted", e)
+			}
+		}
+	}
+	pilotCheckGame(t, p, g, "granted")
 }
 
 func TestPilotMemberRetryStage(t *testing.T) {
@@ -278,7 +386,7 @@ func TestPilotInvalidReceipt(t *testing.T) {
 	if _, _, e := p.ReadGame(ctx, g.UID, g.Space, "/"); !errors.Is(e, ErrHostingDenied) {
 		t.Fatal(e)
 	}
-	if e := p.ResolveMember(ctx, g, false); !errors.Is(e, ErrHostingDenied) {
+	if e := p.ResolveMember(ctx, g, "staged", false); !errors.Is(e, ErrHostingDenied) {
 		t.Fatal("wrong SKU", e)
 	}
 	if e := pilotTransition(ctx, p, g, "held", "held"); !errors.Is(e, ErrHostingMissing) {
@@ -315,7 +423,7 @@ func TestPilotInvalidReceipt(t *testing.T) {
 	bad = g
 	bad.SKU = "hextlers-yearly"
 	bad.GameID = strings.Repeat("5", 64)
-	if e := p.ResolveMember(ctx, bad, false); !errors.Is(e, ErrHostingMissing) {
+	if e := p.ResolveMember(ctx, bad, "staged", false); !errors.Is(e, ErrHostingMissing) {
 		t.Fatal("absent membership", e)
 	}
 	bad.GameID = g.GameID
@@ -328,7 +436,7 @@ func TestPilotInvalidReceipt(t *testing.T) {
 		if e := pilotTransition(ctx, p, g, "held", "staged"); !errors.Is(e, ErrHostingConflict) {
 			t.Fatal("changed code receipt", e)
 		}
-		if e := p.ResolveMember(ctx, bad, false); !errors.Is(e, ErrHostingConflict) {
+		if e := p.ResolveMember(ctx, bad, "staged", false); !errors.Is(e, ErrHostingConflict) {
 			t.Fatal("invalid member receipt", e)
 		}
 		from, until := pilotPeriod()
@@ -340,7 +448,7 @@ func TestPilotInvalidReceipt(t *testing.T) {
 		}
 	}
 	bad.UID = "other"
-	if e := p.ResolveMember(ctx, bad, false); !errors.Is(e, ErrHostingDenied) {
+	if e := p.ResolveMember(ctx, bad, "staged", false); !errors.Is(e, ErrHostingDenied) {
 		t.Fatal("foreign resolution", e)
 	}
 }
@@ -361,7 +469,7 @@ func TestPilotReadFailures(t *testing.T) {
 	if _, e := p.Update(ctx, g.UID, g.Space, 0, pilotBegin(g)); e == nil {
 		t.Fatal("pointer read failure ignored")
 	}
-	if e := p.ResolveMember(ctx, pilotFixture(true), false); e == nil {
+	if e := p.ResolveMember(ctx, pilotFixture(true), "staged", false); e == nil {
 		t.Fatal("receipt read failure ignored")
 	}
 	doc, e := p.db.Doc("users/" + g.UID).Get(ctx)

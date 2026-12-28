@@ -122,8 +122,11 @@ func TestPilotGuards(t *testing.T) {
 		t.Fatal("nil update")
 	}
 	p := pilotClient(t, codeProject(), g)
-	if _, e := NewHostedPilot(p.db, "live", p.verify); e == nil {
-		t.Fatal("foreign scope")
+	if got, e := bindPilot(p.db, "live", p.verify, p.bound); !errors.Is(e, ErrHostingDenied) || got != nil {
+		t.Fatal("foreign scope", e)
+	}
+	if got, e := bindPilot(p.db, "prod", p.verify, p.bound); e != nil || got == nil {
+		t.Fatal("valid scope refused", e)
 	}
 	for _, pair := range [][2]string{{"", g.Space}, {"wrong", g.Space}, {g.UID, "s/p"}, {g.UID, "other"}} {
 		if s, e := p.Read(ctx, pair[0], pair[1]); e == nil || s != (PilotState{}) {
