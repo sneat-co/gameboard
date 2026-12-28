@@ -591,34 +591,35 @@ for (const page of pages) {
       fail(`${label} canonical should stay ${scorebookCanonical}, got ${canonicals.join(', ') || 'none'}`);
     }
     if (
-      !text.toLowerCase().includes('basketball scorebook') ||
       !text.toLowerCase().includes('basketball scorekeeping') ||
-      !text.toLowerCase().includes('how to keep score in basketball')
+      !text.toLowerCase().includes('scorebook')
     ) {
-      fail(`${label} description should include "basketball scorekeeping", "how to keep score in basketball" and "basketball scorebook": ${text}`);
+      fail(`${label} description should include "basketball scorekeeping" and "scorebook": ${text}`);
     }
     if (!html.includes('id="how-to-fill-out-a-basketball-scorebook"')) {
       fail(`${label} should include the scorebook walkthrough section`);
     }
     const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
     const h1 = textContent(h1Html);
-    if (!/^Basketball scorekeeping\b/.test(h1) || !/scorebook/i.test(h1)) {
-      fail(`${label} h1 should start with "Basketball scorekeeping" and keep scorebook, got ${h1 || 'none'}`);
+    if (!/^Basketball scorekeeping\b/.test(h1)) {
+      fail(`${label} h1 should start with "Basketball scorekeeping", got ${h1 || 'none'}`);
     }
-    const afterH1 = html.slice(html.search(/<\/h1>/i));
-    const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
-    const firstText = textContent(firstP);
+    const pageText = textContent(html);
     for (const snippet of [
-      'Basketball scorekeeping is',
-      'A scorekeeper',
-      'scorebook',
-      'official score sheet',
-      'A running score is',
+      'Basketball scorekeeping means',
+      'scorekeeper, also called the official scorer',
+      'The scorebook is the official record',
+      'score sheet',
+      'The running score is',
+      'A personal foul is',
+      'A team foul is',
+      'A timeout, written',
+      'A period is',
       'International Basketball Federation',
       'National Federation of State High School Associations',
     ]) {
-      if (!firstText.includes(snippet)) {
-        fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
+      if (!pageText.includes(snippet)) {
+        fail(`${label} should include ${JSON.stringify(snippet)}`);
       }
     }
     for (const href of [
@@ -626,19 +627,23 @@ for (const page of pages) {
       'href="/resources/scorekeeper-checklist"',
       'href="/guides/how-to-read-a-basketball-scoreboard"',
       'href="/guides/game-clock-vs-shot-clock"',
+      'href="https://togethered.app/en/activities/basketball/"',
     ]) {
-      if (!firstP.includes(href)) {
-        fail(`${label} first paragraph should include ${href}`);
+      if (!html.includes(href)) {
+        fail(`${label} should include ${href}`);
       }
     }
     if (!html.includes('Basketball scorekeeping basics')) {
       fail(`${label} should include the Basketball scorekeeping basics section`);
     }
+    if (!html.includes('>ToGethered</a>')) {
+      fail(`${label} should include the ToGethered basketball cross-link`);
+    }
   }
-  if (page.path === '/guides' && !html.includes('>Basketball scorekeeping: how to keep score in basketball</a>')) {
+  if (page.path === '/guides' && !html.includes('>Basketball scorekeeping</a>')) {
     fail(`${label} should link the keep-score guide with basketball scorekeeping anchor text`);
   }
-  if (page.path === '/resources' && !html.includes('>Basketball scorekeeping: how to keep score in basketball</a>')) {
+  if (page.path === '/resources' && !html.includes('>Basketball scorekeeping</a>')) {
     fail(`${label} should link the keep-score guide with basketball scorekeeping anchor text`);
   }
 
@@ -1017,7 +1022,7 @@ for (const page of pages) {
         if (article?.dateModified !== '2026-12-28') {
           fail(`${label} JSON-LD dateModified should be 2026-12-28, got ${article?.dateModified ?? 'none'}`);
         }
-        if (article?.headline !== 'Basketball scorekeeping: how to keep score and fill out a scorebook') {
+        if (article?.headline !== 'Basketball scorekeeping: a guide for volunteer scorers') {
           fail(`${label} JSON-LD headline should match the h1, got ${article?.headline ?? 'none'}`);
         }
         if (article?.mainEntityOfPage !== `${site}/guides/how-to-keep-score-basketball`) {
