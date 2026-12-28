@@ -101,10 +101,6 @@ func (g storedGame) result() HostedGame {
 	return HostedGame{Order: HostingOrder(g.Order), AcceptedAt: g.AcceptedAt, InvoiceID: g.InvoiceID, Decision: g.Decision}
 }
 
-type hostingPointer struct {
-	GameID string `firestore:"gameID"`
-}
-
 func validTelegramID(s string) bool {
 	n, err := strconv.ParseInt(s, 10, 64)
 	return err == nil && n > 0 && strconv.FormatInt(n, 10) == s
@@ -135,7 +131,7 @@ func hostingWindow(accepted, expires int64) bool {
 //
 // specscore:implements feature/hextlers-test-reservations#req:recovery
 func (h TestHosting) Lookup(ctx context.Context, tx dal.ReadTransaction, uid, spaceID, gameID string) (HostedGame, error) {
-	game, err := h.read(ctx, tx, uid, spaceID, gameID)
+	game, _, err := h.read(ctx, tx, uid, spaceID, gameID)
 	if err == nil && game == (HostedGame{}) {
 		return HostedGame{}, ErrHostingMissing
 	}
@@ -144,38 +140,40 @@ func (h TestHosting) Lookup(ctx context.Context, tx dal.ReadTransaction, uid, sp
 
 // Only an empty successful read permits creation. An error from the authority
 // or storage never does, even if it is itself a not-found error.
-func (h TestHosting) read(ctx context.Context, tx dal.ReadTransaction, uid, spaceID, gameID string) (HostedGame, error) {
+func (h TestHosting) read(ctx context.Context, tx dal.ReadTransaction, uid, spaceID, gameID string) (HostedGame, hostingProduct, error) {
 	space := coretypes.SpaceID(spaceID)
 	if tx == nil || h.Environment != "test" || h.VerifyOwner == nil ||
 		!hostingName.MatchString(h.Scope) || !hostingName.MatchString(h.BotCode) || !validTelegramID(h.BotID) ||
 		!hostingName.MatchString(uid) || !hostingName.MatchString(spaceID) ||
 		coretypes.ValidateSpaceID(space) != nil || !hexDigest.MatchString(gameID) {
-		return HostedGame{}, ErrHostingDenied
+		return HostedGame{}, hostingProduct{}, ErrHostingDenied
 	}
 	if err := h.VerifyOwner(ctx, tx, uid, space); err != nil {
-		return HostedGame{}, err
+		return HostedGame{}, hostingProduct{}, err
 	}
 	productKey, gameKey := hostingKeys(space, gameID)
-	var pointer hostingPointer
-	var game storedGame
-	pErr := tx.Get(ctx, record.NewRecordWithData(productKey, &pointer))
-	if pErr != nil && !record.IsNotFound(pErr) {
-		return HostedGame{}, pErr
+	product, err := readHostingProduct(ctx, tx, productKey, uid, spaceID)
+	if err != nil {
+		return HostedGame{}, hostingProduct{}, err
 	}
+	if len(product.paid) > 1 {
+		return HostedGame{}, hostingProduct{}, ErrHostingConflict
+	}
+	var game storedGame
 	gErr := tx.Get(ctx, record.NewRecordWithData(gameKey, &game))
 	if gErr != nil && !record.IsNotFound(gErr) {
-		return HostedGame{}, gErr
+		return HostedGame{}, hostingProduct{}, gErr
 	}
-	if pErr != nil && gErr != nil {
-		return HostedGame{}, nil
+	if len(product.paid) == 0 && gErr != nil {
+		return HostedGame{}, product, nil
 	}
 	o := HostingOrder(game.Order)
-	if pErr != nil || gErr != nil || pointer.GameID != gameID || o.GameID != gameID ||
+	if gErr != nil || product.paid["gameID"] != gameID || o.GameID != gameID ||
 		o.AppUserID != uid || o.SpaceID != spaceID || !h.accepts(o) || game.Decision != "reserved" ||
 		!invoiceID.MatchString(game.InvoiceID) || !hostingWindow(game.AcceptedAt, o.Expires) {
-		return HostedGame{}, ErrHostingConflict
+		return HostedGame{}, hostingProduct{}, ErrHostingConflict
 	}
-	return game.result(), nil
+	return game.result(), product, nil
 }
 
 // Reserve runs inside the caller's transaction. Pass its trusted snapshot
@@ -189,7 +187,7 @@ func (h TestHosting) Reserve(ctx context.Context, tx dal.ReadwriteTransaction, o
 	if h.ValidateSelection == nil || h.AdmitInvoice == nil || !h.accepts(order) {
 		return HostedGame{}, ErrHostingDenied
 	}
-	game, err := h.read(ctx, tx, order.AppUserID, order.SpaceID, order.GameID)
+	game, product, err := h.read(ctx, tx, order.AppUserID, order.SpaceID, order.GameID)
 	if err != nil {
 		return HostedGame{}, err
 	}
@@ -198,6 +196,9 @@ func (h TestHosting) Reserve(ctx context.Context, tx dal.ReadwriteTransaction, o
 			return HostedGame{}, ErrHostingConflict
 		}
 		return game, nil
+	}
+	if product.blocksCheckout(now) {
+		return HostedGame{}, ErrHostingConflict
 	}
 	if !hostingWindow(now.UnixMilli(), order.Expires) {
 		return HostedGame{}, ErrHostingLate
@@ -214,7 +215,9 @@ func (h TestHosting) Reserve(ctx context.Context, tx dal.ReadwriteTransaction, o
 	}
 	productKey, gameKey := hostingKeys(coretypes.SpaceID(order.SpaceID), order.GameID)
 	stored := storedGame{Order: storedOrder(order), AcceptedAt: now.UnixMilli(), InvoiceID: id, Decision: "reserved"}
-	if err = tx.Set(ctx, record.NewRecordWithData(productKey, &hostingPointer{GameID: order.GameID})); err != nil {
+	fields := product.member.fields()
+	fields["gameID"] = order.GameID
+	if err = tx.Set(ctx, record.NewRecordWithData(productKey, fields)); err != nil {
 		return HostedGame{}, err
 	}
 	if err = tx.Set(ctx, record.NewRecordWithData(gameKey, &stored)); err != nil {

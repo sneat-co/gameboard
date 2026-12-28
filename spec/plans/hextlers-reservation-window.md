@@ -85,6 +85,10 @@ On 2026-12-28 the following command passed in the backend directory against a te
 
 Two independent clients exercised checkout contention, revocation, transaction aborts, an unchanged grant timestamp after a lost reply, and recovery after a later reversal. The private test binding uses synthetic authorization proofs. The public constructor rejected the emulator. These checks cover storage behavior only. Actual signed-in requests, provider callbacks and room outcomes require separate end-to-end verification.
 
+## Deferred AC Coverage
+
+- hextlers-test-reservations#ac:complimentary — The complimentary hosting effort separately verifies the new TEST product integration and its combined deadline, invitation and billing boundaries.
+
 ## Open Questions
 
 None at this time.

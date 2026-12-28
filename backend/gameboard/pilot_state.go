@@ -10,9 +10,7 @@ import (
 	"maps"
 	"math"
 	"os"
-	"regexp"
 	"time"
-	"unicode/utf8"
 
 	"cloud.google.com/go/firestore"
 	"github.com/sneat-co/sneat-go-core/coretypes"
@@ -40,6 +38,28 @@ type PilotState struct {
 func (PilotState) MarshalJSON() ([]byte, error) { return []byte("{}"), nil }
 func (*PilotState) UnmarshalJSON([]byte) error  { return ErrHostingDenied }
 func (PilotState) Format(s fmt.State, _ rune)   { _, _ = fmt.Fprint(s, "{private}") }
+
+func (s PilotState) persisted() pilotRecord {
+	return pilotRecord{
+		Revision: s.Revision, Pending: s.Pending, SKU: s.SKU, Accepted: s.Accepted, Consent: s.Consent,
+		Code: s.Code, Member: s.Member, MemberSKU: s.MemberSKU, CreateKey: s.CreateKey,
+		GameID: s.GameID, LobbyCode: s.LobbyCode, Lobby: s.Lobby,
+	}
+}
+
+func (s PilotState) valid() bool { return s.persisted().valid() }
+
+func (s PilotState) fields(uid, space string) map[string]any {
+	return s.persisted().fields(uid, space)
+}
+
+func (s pilotRecord) state() PilotState {
+	return PilotState{
+		Revision: s.Revision, Pending: s.Pending, SKU: s.SKU, Accepted: s.Accepted, Consent: s.Consent,
+		Code: s.Code, Member: s.Member, MemberSKU: s.MemberSKU, CreateKey: s.CreateKey,
+		GameID: s.GameID, LobbyCode: s.LobbyCode, Lobby: s.Lobby,
+	}
+}
 
 // FinishCheckout is for a trusted host only, after confirmed settlement or
 // provider expiry. A browser exit, request timeout or missing reply cannot
@@ -72,37 +92,6 @@ func (s *PilotState) CloseLobby(key string) error {
 	s.closed = key
 	s.CreateKey, s.GameID, s.LobbyCode, s.Lobby = "", "", "", ""
 	return nil
-}
-
-var pilotKey = regexp.MustCompile(`^[1-9][0-9]{12}:[0-9a-f]{64}$`)
-
-func memberSKU(s string) bool { return s == "hextlers-monthly" || s == "hextlers-yearly" }
-
-func (s PilotState) valid() bool {
-	if s.Revision < 0 {
-		return false
-	}
-	if s.Pending == "" {
-		if s.SKU != "" || s.Consent != "" || s.Accepted != 0 || s.Code != "" {
-			return false
-		}
-	} else if !hostingName.MatchString(s.Pending) || !hostingName.MatchString(s.Consent) ||
-		!codeGameID.MatchString(s.Code) || s.Accepted <= 0 || s.Accepted > 253402300799 ||
-		(!memberSKU(s.SKU) && s.SKU != "hextlers-game-2" && s.SKU != "hextlers-game-3" && s.SKU != "hextlers-game-4") {
-		return false
-	}
-	if s.Member == "" {
-		if s.MemberSKU != "" {
-			return false
-		}
-	} else if !memberSKU(s.MemberSKU) || !codeGameID.MatchString(s.Member) || memberSKU(s.SKU) || s.Code == s.Member {
-		return false
-	}
-	if s.CreateKey == "" {
-		return s.Lobby == "" && s.GameID == "" && s.LobbyCode == ""
-	}
-	return pilotKey.MatchString(s.CreateKey) && s.Lobby != "" && len(s.Lobby) <= 16*1024 && utf8.ValidString(s.Lobby) &&
-		(s.LobbyCode == "" || codeGameID.MatchString(s.LobbyCode)) && (s.GameID == "" || hexDigest.MatchString(s.GameID))
 }
 
 func (s *PilotState) advance(old PilotState) error {
@@ -199,32 +188,24 @@ func (p *HostedPilot) owner(ctx context.Context, tx *firestore.Transaction, uid,
 	return p.verify(ctx, tx, uid, space)
 }
 
-func (s PilotState) fields(uid, space string) map[string]any {
-	return map[string]any{
-		"kind": "hextlers-hosted-test", "scope": "prod", "appUserID": uid, "spaceID": space,
-		"revision": s.Revision, "pending": s.Pending, "sku": s.SKU, "accepted": s.Accepted, "consent": s.Consent,
-		"code": s.Code, "member": s.Member, "memberSKU": s.MemberSKU, "gameID": s.GameID,
-		"createKey": s.CreateKey, "lobbyCode": s.LobbyCode, "lobby": s.Lobby,
-	}
-}
-
-func (p *HostedPilot) pointer(ctx context.Context, tx *firestore.Transaction, uid, space string) (PilotState, *firestore.DocumentRef, error) {
+func (p *HostedPilot) pointer(ctx context.Context, tx *firestore.Transaction, uid, space string) (PilotState, hostingProduct, *firestore.DocumentSnapshot, error) {
 	if err := p.owner(ctx, tx, uid, space); err != nil {
-		return PilotState{}, nil, err
+		return PilotState{}, hostingProduct{}, nil, err
 	}
 	pointer, _ := hostingKeys(coretypes.SpaceID(space), "unused")
-	ref := p.db.Doc(pointer.String())
-	docs, err := tx.GetAll([]*firestore.DocumentRef{ref})
+	docs, err := tx.GetAll([]*firestore.DocumentRef{p.db.Doc(pointer.String())})
 	if err != nil {
-		return PilotState{}, nil, err
+		return PilotState{}, hostingProduct{}, nil, err
 	}
-	var s PilotState
-	if doc := docs[0]; doc.Exists() {
-		if doc.DataTo(&s) != nil || s.Revision <= 0 || !s.valid() || !maps.Equal(s.fields(uid, space), doc.Data()) {
-			return PilotState{}, nil, ErrHostingConflict
-		}
+	doc := docs[0]
+	product, err := decodeHostingProduct(doc.Data(), uid, space)
+	if err != nil {
+		return PilotState{}, hostingProduct{}, nil, err
 	}
-	return s, ref, nil
+	if len(product.paid) == 1 { // Legacy Telegram pointer, incompatible with the pilot.
+		return PilotState{}, hostingProduct{}, nil, ErrHostingConflict
+	}
+	return product.pilot.state(), product, doc, nil
 }
 
 // Read reads only a verified owner's pointer. Missing means revision zero.
@@ -235,7 +216,7 @@ func (p *HostedPilot) Read(ctx context.Context, uid, space string) (PilotState, 
 	var out PilotState
 	err := p.db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		var err error
-		out, _, err = p.pointer(ctx, tx, uid, space)
+		out, _, _, err = p.pointer(ctx, tx, uid, space)
 		return err
 	}, firestore.ReadOnly)
 	if err != nil {
@@ -255,7 +236,7 @@ func (p *HostedPilot) Update(ctx context.Context, uid, space string, expected in
 	}
 	var out PilotState
 	err := p.db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
-		old, ref, err := p.pointer(ctx, tx, uid, space)
+		old, product, doc, err := p.pointer(ctx, tx, uid, space)
 		if err != nil {
 			return err
 		}
@@ -273,6 +254,12 @@ func (p *HostedPilot) Update(ctx context.Context, uid, space string, expected in
 			out = old
 			return nil
 		}
+		// Only new attempts are blocked. Existing settlement and cleanup
+		// retain their authority and must preserve the complimentary fields.
+		if (old.Pending == "" && next.Pending != "" && product.blocksCheckout(doc.ReadTime)) ||
+			(old.CreateKey == "" && next.CreateKey != "" && product.Pending()) {
+			return ErrHostingConflict
+		}
 		if old.Revision == math.MaxInt64 {
 			return ErrHostingConflict
 		}
@@ -287,7 +274,9 @@ func (p *HostedPilot) Update(ctx context.Context, uid, space string, expected in
 		}
 		next.Revision++
 		out = next
-		return tx.Set(ref, next.fields(uid, space))
+		fields := next.fields(uid, space)
+		maps.Copy(fields, product.member.fields())
+		return tx.Set(doc.Ref, fields)
 	})
 	if err != nil {
 		return PilotState{}, err
