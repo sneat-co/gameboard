@@ -149,26 +149,30 @@ func (l reservationLab) waitUntil(ctx context.Context, cutoff time.Time) error {
 	}
 }
 
-// Reuse the ordinary authorized recovery path before the independent time
-// observation. This read does not change the receipt or unblock another order.
+// Exercise the actual release gate, not a local approximation of it.
 func (l reservationLab) observe(ctx context.Context, want HostedGame) (bool, error) {
-	game, err := lookupTest(ctx, l.db, l.host, want.Order)
+	// The synthetic actor stays registered and linked. Unit tests cover drift.
+	cutoff, err := l.host.CheckCheckout(ctx, l.db, want.Order.AppUserID, want.Order.SpaceID, want.Order.MessengerUserID, true, want,
+		func(ctx context.Context, path string, into any) (time.Time, time.Time, error) {
+			snap, e := l.client.Doc(path).Get(ctx)
+			if e != nil {
+				return time.Time{}, time.Time{}, e
+			}
+			return snap.UpdateTime, snap.ReadTime, snap.DataTo(into)
+		})
+	if err != nil && !cutoff.IsZero() {
+		return false, errors.New("rejected checkout returned a deadline")
+	}
+	if errors.Is(err, ErrHostingLate) {
+		return false, nil
+	}
 	if err != nil {
 		return false, err
 	}
-	if game != want {
-		return false, ErrHostingConflict
+	if !cutoff.Equal(time.UnixMilli(want.Order.Expires).Add(-3 * time.Minute)) {
+		return false, errors.New("accepted checkout returned a wrong deadline")
 	}
-	_, key := hostingKeys("personal", want.Order.GameID)
-	snap, err := l.client.Doc(key.String()).Get(ctx)
-	if err != nil {
-		return false, err
-	}
-	var raw storedGame
-	if err = snap.DataTo(&raw); err != nil {
-		return false, err
-	}
-	return inObservationWindow(want, raw.result(), snap.UpdateTime, snap.ReadTime), nil
+	return true, nil
 }
 
 func (l reservationLab) checkRecords(t *testing.T, ctx context.Context, order HostingOrder, present bool) [3]time.Time {
