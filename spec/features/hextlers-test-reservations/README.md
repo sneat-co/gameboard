@@ -44,7 +44,7 @@ Keep both collections server-only, including descendants. The [policy input](../
 
 #### REQ: observation
 
-In the local rehearsal, use fresh ownership and pair checks before reading the matching receipt. Count an observation only if the accepted time is positive and no later than its update, the update is no later than the server read and that read precedes expiry by more than three minutes. Keep the original reservation on ambiguity or lateness. A passing observation proves visibility only. Never infer payment, authorize checkout or start play from it.
+In the local rehearsal, use fresh ownership and pair checks before reading the matching receipt. Count an observation only if the accepted time is positive and no later than its update, the update is no later than the server read and that read precedes expiry by more than three minutes. Keep the original reservation on ambiguity or lateness. The TEST checkout gate requires that observation, the authenticated payer, the verified Space and a fresh selection check. Return the exclusive deadline only on success. A receiver must enforce that deadline at acceptance and the caller must check again before releasing a response. These checks do not authorize any irreversible effect. Never infer payment, authorize checkout or start play from it.
 
 ## Acceptance Criteria
 
@@ -71,6 +71,10 @@ In the local rehearsal, use fresh ownership and pair checks before reading the m
 ### AC: observation
 
 **Given** a fresh local emulator and a synthetic TEST order, **when** a write stalls across cutoff or an earlier write is first checked again after cutoff, **then** neither late observation qualifies. A timely reading of the exact order passes. A definite abort leaves no records and losing a reply preserves one recoverable reservation. Exercise exact equality, changed evidence and failed owner verification.
+
+**Given** a committed reservation, **when** the checkout gate runs, **then** the server supplies the current account, registration, Telegram link and Personal Space separately from the stored order. Refuse missing wiring, a deployment other than TEST, a different bot or scope, an unregistered, unlinked or relinked payer, a different Space or malformed terms before any database access. Refuse a revoked owner, a failed selection check, changed evidence, a failed read or cancellation. Return the exclusive deadline only on success and no deadline on any refusal.
+
+The gate reads ownership and the pointer in an earlier snapshot than the receipt, so its success is not an atomic proof. Before activation, the receiver must recheck registration, the Telegram link, ownership, the pointer, the receipt and the deadline atomically in its accepting transaction. This gate does not implement that recheck.
 
 ## Open Questions
 
