@@ -20,6 +20,10 @@ import (
 	"github.com/sneat-co/sneat-go-core/sneatcoretesting"
 )
 
+type hostingPointer struct {
+	GameID string `firestore:"gameID" json:"gameID"`
+}
+
 const testInvoiceID = "ABCDEFGH234567XYABCDEFGH234567XY"
 
 var testSnapshot = time.UnixMilli(1800000000000)

@@ -44,8 +44,20 @@ func (h TestHosting) CheckCheckout(ctx context.Context, db dal.DB, uid, space, t
 	var got HostedGame
 	err := db.RunReadonlyTransaction(ctx, func(ctx context.Context, tx dal.ReadTransaction) error {
 		var e error
-		got, e = h.Lookup(ctx, tx, uid, space, want.Order.GameID)
-		return e
+		var product hostingProduct
+		got, product, e = h.read(ctx, tx, uid, space, want.Order.GameID)
+		if e != nil {
+			return e
+		}
+		if got == (HostedGame{}) {
+			return ErrHostingMissing
+		}
+		// The legacy receiver does not bind membership evidence at commit.
+		// Use the original acceptance snapshot as a conservative lower bound.
+		if product.blocksCheckout(time.UnixMilli(got.AcceptedAt)) {
+			return ErrHostingConflict
+		}
+		return nil
 	})
 	if err != nil {
 		return time.Time{}, err
