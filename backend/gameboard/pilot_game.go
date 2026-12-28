@@ -156,7 +156,7 @@ func (p *HostedPilot) Transition(g CodeGame) func(context.Context, *firestore.Cl
 		if !p.ready() || p.db != db || !gameStep(from, to) || !pilotGame(g) || memberSKU(g.SKU) {
 			return ErrHostingDenied
 		}
-		s, _, err := p.pointer(ctx, tx, g.UID, g.Space)
+		s, product, _, err := p.pointer(ctx, tx, g.UID, g.Space)
 		if err != nil {
 			return err
 		}
@@ -178,7 +178,7 @@ func (p *HostedPilot) Transition(g CodeGame) func(context.Context, *firestore.Cl
 		}
 		// Settlement may follow the cutoff. New authority may not.
 		if !(pilotReceipt{state: to}).terminal() {
-			if s.Member == g.Code {
+			if s.Member == g.Code || product.Pending() {
 				return ErrHostingConflict
 			}
 			if !doc.ReadTime.Before(g.Before) {

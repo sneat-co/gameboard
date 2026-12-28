@@ -66,6 +66,16 @@ A code game uses the same immutable binding and transition order as the emulator
 
 Each pointer operation reads one record and writes at most once. Closing a known game also reads its receipt. A code transition or either member authorization step reads the pointer and receipt and writes at most one receipt. Reading a game or resolving a member game reads only the receipt, with at most one update on resolution. Owner and Paymentus reads are additional. Retain one bounded receipt per game for recovery. No new collection, index, migration or buyer scan.
 
+#### REQ: complimentary
+
+On 2026-12-28 the owner said “Approve this Invitus and Premium layout for implementation” and “Approve these private recovery fields”. The server may apply complimentary TEST hosting to the registered claimant's verified Personal Space. Use only the existing private `gameboardHostingProducts/hextlers-test` document. Store `entitlementUID`, `complimentaryFrom`, `complimentaryUntil`, `lastInviteRef`, `issuer`, and `revokedAt` when applicable. Store dates as Firestore timestamps. `lastInviteRef` and temporary `pendingClaimHash` contain only scoped digests. Preserve all fields of either existing paid pointer shape, including `gameID`. Preserve complimentary state when changing a paid pointer. No new records, indexes, migration, live grants or monetary operations.
+
+Read the current registered owner and exact product in the caller's transaction before staging any write. The claim authority must also read and match the original invitation and account evidence. A pending claim blocks new competing paid and complimentary attempts. Recover the same pending claim without a write. Grant or release only the exact pending attempt after the internal claim authority verifies the original stable grant proof or a definitive nonqualification or fence. Commit its corresponding invitation transition with the product write. A pending claim confers no new access. Recover accepted claim receipts through the invitation authority. Existing paid reservation recovery and authorized settlement keep their original binding. Legacy paid reservation and checkout both check coverage at the same persisted snapshot in Unix milliseconds. If a gift expires within that millisecond, permit the next millisecond before staging an invoice admission.
+
+Use the original qualified grant start and exclusive end. Two contiguous, unexpired complimentary intervals form one combined interval in the product. If a later confirmed paid end creates a gap after an earlier unexpired gift, report a retryable gap and preserve the original interval and unclaimed invitation. Once earlier coverage expires, a new claim can schedule a later period. Keep individual invitation dates in the claim receipt. The paid acceptance receiver must prove the combined eligibility and exact evidence at commit before releasing a paid checkout. The Gameboard fences alone do not enable that acceptance path.
+
+Each attempt reads one product and writes at most once, plus account, invitation and paid authority reads. Keep server-only rules and require physical deadline proof and cross-adapter contention verification in TEST before enabling the combined flow.
+
 ## Acceptance Criteria
 
 ### AC: authority
@@ -107,6 +117,12 @@ The opt-in `TestCodeGame` tests in `backend/gameboard/code_game_test.go` exercis
 **Given** two local clients with synthetic owner and payment proofs, **when** they compete for the same revision, **then** only one new checkout commits. Reject a revoked owner, changed terms, substituted invoice, incompatible record, unresolved replacement or unsupported binding. The hosted constructor must reject the emulator.
 
 **Given** an approved lobby, **when** the joint code transaction aborts or a membership changes before grant, **then** no new authorization survives. Refuse cutoff equality, stale revisions and terminal rewrites. A second client must recover the same grant stamp after a lost reply, even after a later reversal. Keep the existing emulator adapter isolated. Exercise these checks with `TestPilot` and `TestCodeGame` in the tagged build. Verify the combined Paymentus and room flow separately before activation.
+
+### AC: complimentary
+
+**Given** a verified owner and a private TEST product, **when** two distinct attempts contend for the same product, **then** only one pending claim can qualify. An exact pending replay preserves the product. A different attempt or an unproved release leaves the original fence intact. Abort the invitation and product together on any failure.
+
+**Given** existing paid and complimentary state, **when** a verified claim grants or an expired complimentary period permits a new paid reservation, **then** preserve the other state. Block paid admission while a gift is pending, active or scheduled when the receiver cannot prove the acceptance cutoff. Exact paid reservation recovery keeps its original order. Check inclusive start and exclusive end, two contiguous gifts, and an unrepresentable gap without consuming the next invitation or changing earlier access.
 
 ## Open Questions
 

@@ -31,10 +31,7 @@ func (CodeGame) MarshalJSON() ([]byte, error) { return []byte("{}"), nil }
 func (*CodeGame) UnmarshalJSON([]byte) error  { return ErrHostingDenied }
 func (CodeGame) Format(s fmt.State, _ rune)   { _, _ = fmt.Fprint(s, "{private}") }
 
-var (
-	codeGameID      = regexp.MustCompile("^HX-[0-9a-f]{32}$")
-	codeGameProject = regexp.MustCompile(`^projects/demo-hx-[a-z0-9]{12}/databases/\(default\)/documents/`)
-)
+var codeGameProject = regexp.MustCompile(`^projects/demo-hx-[a-z0-9]{12}/databases/\(default\)/documents/`)
 
 func (g CodeGame) valid() bool {
 	// Compare whole structs: unlike time.Time.Equal, == also rejects a non-UTC

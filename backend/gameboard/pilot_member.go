@@ -34,7 +34,7 @@ func (p *HostedPilot) memberStep(ctx context.Context, want pilotReceipt, grant b
 	err := p.db.RunTransaction(ctx, func(ctx context.Context, tx *firestore.Transaction) error {
 		stamp = time.Time{}
 		g := want.game
-		s, _, err := p.pointer(ctx, tx, g.UID, g.Space)
+		s, product, _, err := p.pointer(ctx, tx, g.UID, g.Space)
 		if err != nil {
 			return err
 		}
@@ -61,7 +61,7 @@ func (p *HostedPilot) memberStep(ctx context.Context, want pilotReceipt, grant b
 		} else if grant {
 			return ErrHostingMissing
 		}
-		if s.GameID != g.GameID || s.Member != g.Code || s.MemberSKU != g.SKU ||
+		if product.Pending() || s.GameID != g.GameID || s.Member != g.Code || s.MemberSKU != g.SKU ||
 			(s.LobbyCode != "" && s.LobbyCode != g.Code) {
 			return ErrHostingConflict
 		}
