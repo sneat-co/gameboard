@@ -40,7 +40,11 @@ Creation costs two Gameboard reads and two writes, plus identity and Paymentus o
 
 #### REQ: privacy
 
-Keep both collections server-only, including descendants. The [policy input](../../../firebase/policy.json) must be pinned in the shared Firebase rules and client denial proven before real writes. This stage uses simulated adapters only. Issuance, charging, granting, release, deployment and activation remain disabled. A snapshot check cannot prove the exclusive commit deadline under stalls. Activation requires that separate proof.
+Keep both collections server-only, including descendants. The [policy input](../../../firebase/policy.json) must be pinned in the shared Firebase rules and client denial proven before real writes. Use simulated actors and admissions. The opt-in storage test uses the local Firestore emulator. Issuance, charging, granting, release, deployment and activation remain disabled. A snapshot check cannot prove the exclusive commit deadline under stalls. Activation requires that separate proof.
+
+#### REQ: observation
+
+In the local rehearsal, use fresh ownership and pair checks before reading the matching receipt. Count an observation only if the accepted time is positive and no later than its update, the update is no later than the server read and that read precedes expiry by more than three minutes. Keep the original reservation on ambiguity or lateness. A passing observation proves visibility only. Never infer payment, authorize checkout or start play from it.
 
 ## Acceptance Criteria
 
@@ -63,6 +67,10 @@ Keep both collections server-only, including descendants. The [policy input](../
 ### AC: privacy
 
 **Given** the Gameboard policy input, **when** compared with the storage keys, **then** both private collections are declared under the Space and no index is added. Before use, verify that the effective rules deny client reads, lists and writes for members and anonymous users, even with membership fields.
+
+### AC: observation
+
+**Given** a fresh local emulator and a synthetic TEST order, **when** a write stalls across cutoff or an earlier write is first checked again after cutoff, **then** neither late observation qualifies. A timely reading of the exact order passes. A definite abort leaves no records and losing a reply preserves one recoverable reservation. Exercise exact equality, changed evidence and failed owner verification.
 
 ## Open Questions
 
