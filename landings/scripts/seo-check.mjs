@@ -143,8 +143,8 @@ const pages = [
     path: '/guides/how-to-keep-score-basketball',
     indexable: true,
     jsonLd: ['Article', 'BreadcrumbList'],
-    titleIncludes: 'how to fill out a basketball scorebook',
-    descriptionIncludes: 'how to keep score in basketball',
+    titleIncludes: 'basketball scorekeeping',
+    descriptionIncludes: 'basketball scorekeeping',
   },
   {
     file: 'guides/game-clock-vs-shot-clock.html',
@@ -580,6 +580,9 @@ for (const page of pages) {
     }
   }
   if (page.path === '/guides/how-to-keep-score-basketball') {
+    if (!title.toLowerCase().startsWith('basketball scorekeeping')) {
+      fail(`${label} title should start with "Basketball scorekeeping": ${title}`);
+    }
     if (!title.toLowerCase().includes('scorebook')) {
       fail(`${label} title should include "scorebook": ${title}`);
     }
@@ -587,12 +590,56 @@ for (const page of pages) {
     if (canonicals.length !== 1 || canonicals[0] !== scorebookCanonical) {
       fail(`${label} canonical should stay ${scorebookCanonical}, got ${canonicals.join(', ') || 'none'}`);
     }
-    if (!text.toLowerCase().includes('basketball scorebook') || !text.toLowerCase().includes('scorekeeping')) {
-      fail(`${label} description should include "basketball scorebook" and "scorekeeping": ${text}`);
+    if (
+      !text.toLowerCase().includes('basketball scorebook') ||
+      !text.toLowerCase().includes('basketball scorekeeping') ||
+      !text.toLowerCase().includes('how to keep score in basketball')
+    ) {
+      fail(`${label} description should include "basketball scorekeeping", "how to keep score in basketball" and "basketball scorebook": ${text}`);
     }
     if (!html.includes('id="how-to-fill-out-a-basketball-scorebook"')) {
       fail(`${label} should include the scorebook walkthrough section`);
     }
+    const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
+    const h1 = textContent(h1Html);
+    if (!/^Basketball scorekeeping\b/.test(h1) || !/scorebook/i.test(h1)) {
+      fail(`${label} h1 should start with "Basketball scorekeeping" and keep scorebook, got ${h1 || 'none'}`);
+    }
+    const afterH1 = html.slice(html.search(/<\/h1>/i));
+    const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
+    const firstText = textContent(firstP);
+    for (const snippet of [
+      'Basketball scorekeeping is',
+      'A scorekeeper',
+      'scorebook',
+      'official score sheet',
+      'A running score is',
+      'International Basketball Federation',
+      'National Federation of State High School Associations',
+    ]) {
+      if (!firstText.includes(snippet)) {
+        fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
+      }
+    }
+    for (const href of [
+      'href="/resources/basketball-score-sheet"',
+      'href="/resources/scorekeeper-checklist"',
+      'href="/guides/how-to-read-a-basketball-scoreboard"',
+      'href="/guides/game-clock-vs-shot-clock"',
+    ]) {
+      if (!firstP.includes(href)) {
+        fail(`${label} first paragraph should include ${href}`);
+      }
+    }
+    if (!html.includes('Basketball scorekeeping basics')) {
+      fail(`${label} should include the Basketball scorekeeping basics section`);
+    }
+  }
+  if (page.path === '/guides' && !html.includes('>Basketball scorekeeping: how to keep score in basketball</a>')) {
+    fail(`${label} should link the keep-score guide with basketball scorekeeping anchor text`);
+  }
+  if (page.path === '/resources' && !html.includes('>Basketball scorekeeping: how to keep score in basketball</a>')) {
+    fail(`${label} should link the keep-score guide with basketball scorekeeping anchor text`);
   }
 
   const ld = [...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
@@ -967,8 +1014,11 @@ for (const page of pages) {
         if (article?.datePublished !== '2026-11-23') {
           fail(`${label} JSON-LD datePublished should stay 2026-11-23, got ${article?.datePublished ?? 'none'}`);
         }
-        if (article?.dateModified !== '2026-12-08') {
-          fail(`${label} JSON-LD dateModified should be 2026-12-08, got ${article?.dateModified ?? 'none'}`);
+        if (article?.dateModified !== '2026-12-28') {
+          fail(`${label} JSON-LD dateModified should be 2026-12-28, got ${article?.dateModified ?? 'none'}`);
+        }
+        if (article?.headline !== 'Basketball scorekeeping: how to keep score and fill out a scorebook') {
+          fail(`${label} JSON-LD headline should match the h1, got ${article?.headline ?? 'none'}`);
         }
         if (article?.mainEntityOfPage !== `${site}/guides/how-to-keep-score-basketball`) {
           fail(`${label} JSON-LD mainEntityOfPage should stay the existing guide URL`);
@@ -1046,6 +1096,8 @@ if (llms) {
     `${site}/basketball-scoreboard`,
     `${site}/guides/basketball-shot-clock`,
     `${site}/guides/how-to-read-a-basketball-scoreboard`,
+    `${site}/guides/how-to-keep-score-basketball`,
+    'Basketball scorekeeping',
     `${site}/guides/phone-controlled-scoreboard`,
     `${site}/guides/share-live-scores`,
     `${site}/guides/tv-projector-scoreboard`,
