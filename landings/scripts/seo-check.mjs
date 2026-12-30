@@ -147,6 +147,14 @@ const pages = [
     descriptionIncludes: 'basketball scorekeeping',
   },
   {
+    file: 'guides/how-to-run-a-basketball-scoreboard.html',
+    path: '/guides/how-to-run-a-basketball-scoreboard',
+    indexable: true,
+    jsonLd: ['Article', 'BreadcrumbList', 'FAQPage'],
+    titleIncludes: 'how to run a basketball scoreboard',
+    descriptionIncludes: 'how to run a basketball scoreboard',
+  },
+  {
     file: 'guides/game-clock-vs-shot-clock.html',
     path: '/guides/game-clock-vs-shot-clock',
     indexable: true,
@@ -429,6 +437,12 @@ for (const page of pages) {
   if (page.path === '/guides' && !html.includes('href="/guides/how-to-read-a-basketball-scoreboard"')) {
     fail(`${label} should list /guides/how-to-read-a-basketball-scoreboard`);
   }
+  if (page.path === '/guides' && !html.includes('href="/guides/how-to-run-a-basketball-scoreboard"')) {
+    fail(`${label} should list /guides/how-to-run-a-basketball-scoreboard`);
+  }
+  if (page.path === '/guides' && !html.includes('>how to run a basketball scoreboard</a>')) {
+    fail(`${label} should link the run-scoreboard guide with anchor "how to run a basketball scoreboard"`);
+  }
   if (
     page.path === '/basketball-scoreboard' &&
     !html.includes('href="/guides/how-to-read-a-basketball-scoreboard"')
@@ -627,6 +641,7 @@ for (const page of pages) {
       'href="/resources/scorekeeper-checklist"',
       'href="/guides/how-to-read-a-basketball-scoreboard"',
       'href="/guides/game-clock-vs-shot-clock"',
+      'href="/guides/how-to-run-a-basketball-scoreboard"',
       'href="https://togethered.app/en/activities/basketball/"',
     ]) {
       if (!html.includes(href)) {
@@ -993,6 +1008,11 @@ for (const page of pages) {
           fail(`${label} should include the ToGethered basketball cross-link`);
         }
       }
+      if (page.path === '/guides/phone-controlled-scoreboard') {
+        if (!html.includes('href="/guides/how-to-run-a-basketball-scoreboard"')) {
+          fail(`${label} should link /guides/how-to-run-a-basketball-scoreboard`);
+        }
+      }
       if (page.path === '/guides/how-to-read-a-basketball-scoreboard') {
         const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
         if (article?.datePublished !== '2026-12-09') {
@@ -1014,13 +1034,81 @@ for (const page of pages) {
           if (!html.includes(href)) fail(`${label} should include ${href}`);
         }
       }
+      if (page.path === '/guides/how-to-run-a-basketball-scoreboard') {
+        const runCanonical = `${site}/guides/how-to-run-a-basketball-scoreboard`;
+        if (canonicals.length !== 1 || canonicals[0] !== runCanonical) {
+          fail(`${label} canonical should be ${runCanonical}, got ${canonicals.join(', ') || 'none'}`);
+        }
+        if (!title.toLowerCase().includes('how to run a basketball scoreboard')) {
+          fail(`${label} title should include "how to run a basketball scoreboard": ${title}`);
+        }
+        if (!text.toLowerCase().includes('how to run a basketball scoreboard')) {
+          fail(`${label} description should include "how to run a basketball scoreboard": ${text}`);
+        }
+        const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
+        const h1 = textContent(h1Html);
+        if (h1 !== 'How to run a basketball scoreboard') {
+          fail(`${label} h1 should be "How to run a basketball scoreboard", got ${h1 || 'none'}`);
+        }
+        const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
+        if (article?.headline !== h1) {
+          fail(`${label} JSON-LD headline should match the h1, got ${article?.headline ?? 'none'}`);
+        }
+        if (article?.mainEntityOfPage !== runCanonical) {
+          fail(`${label} JSON-LD mainEntityOfPage should be ${runCanonical}`);
+        }
+        if (!article?.datePublished) {
+          fail(`${label} JSON-LD datePublished is missing`);
+        }
+        for (const href of [
+          'href="/guides/how-to-keep-score-basketball"',
+          'href="/guides/game-clock-vs-shot-clock"',
+          'href="/guides/basketball-shot-clock"',
+          'href="/guides/how-to-read-a-basketball-scoreboard"',
+          'href="/guides/phone-controlled-scoreboard"',
+          'href="/guides/tv-projector-scoreboard"',
+          'href="/guides/scoreboard-without-hardware"',
+          'href="/resources/basketball-score-sheet"',
+          'href="https://togethered.app/en/activities/basketball/"',
+        ]) {
+          if (!html.includes(href)) fail(`${label} should include ${href}`);
+        }
+        const faq = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'FAQPage');
+        const questions = faq?.mainEntity ?? [];
+        if (!questions.length) {
+          fail(`${label} FAQ JSON-LD should include the visible questions`);
+        }
+        if (faq?.['@id'] !== `${runCanonical}#faq`) {
+          fail(`${label} FAQ JSON-LD @id should be ${runCanonical}#faq, got ${faq?.['@id'] ?? 'none'}`);
+        }
+        for (const question of questions) {
+          const answer = question.acceptedAnswer;
+          if (
+            question['@type'] !== 'Question' ||
+            typeof question.name !== 'string' ||
+            !question.name.trim() ||
+            answer?.['@type'] !== 'Answer' ||
+            typeof answer.text !== 'string' ||
+            !answer.text.trim()
+          ) {
+            fail(`${label} FAQ JSON-LD answer is missing for ${question.name ?? 'an entry'}`);
+            continue;
+          }
+          if (!html.includes(question.name)) {
+            fail(`${label} should include visible FAQ ${JSON.stringify(question.name)}`);
+          }
+          if (!html.includes(answer.text)) {
+            fail(`${label} FAQ JSON-LD answer should match the visible text for ${question.name}`);
+          }
+        }
+      }
       if (page.path === '/guides/how-to-keep-score-basketball') {
         const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
         if (article?.datePublished !== '2026-11-23') {
           fail(`${label} JSON-LD datePublished should stay 2026-11-23, got ${article?.datePublished ?? 'none'}`);
         }
-        if (article?.dateModified !== '2026-12-28') {
-          fail(`${label} JSON-LD dateModified should be 2026-12-28, got ${article?.dateModified ?? 'none'}`);
+        if (article?.dateModified !== '2026-12-30') {
+          fail(`${label} JSON-LD dateModified should be 2026-12-30, got ${article?.dateModified ?? 'none'}`);
         }
         if (article?.headline !== 'Basketball scorekeeping: a guide for volunteer scorers') {
           fail(`${label} JSON-LD headline should match the h1, got ${article?.headline ?? 'none'}`);
@@ -1103,6 +1191,8 @@ if (llms) {
     `${site}/guides/how-to-read-a-basketball-scoreboard`,
     `${site}/guides/how-to-keep-score-basketball`,
     'Basketball scorekeeping',
+    `${site}/guides/how-to-run-a-basketball-scoreboard`,
+    'How to run a basketball scoreboard',
     `${site}/guides/phone-controlled-scoreboard`,
     `${site}/guides/share-live-scores`,
     `${site}/guides/tv-projector-scoreboard`,

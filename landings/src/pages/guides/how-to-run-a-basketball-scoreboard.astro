@@ -1,0 +1,259 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "How to run a basketball scoreboard: a guide — GameBoard.live";
+const description =
+  "Asked to run the scoreboard? Here's how to run a basketball scoreboard, from setup and scoring to fouls, timeouts and the final buzzer.";
+const heading = "How to run a basketball scoreboard";
+
+const faqs = [
+  {
+    question: "What do I actually do during the game?",
+    answer:
+      "Watch the referee and keep the display matching the game: score, team fouls, timeouts, period, and the possession arrow if the game uses one.",
+  },
+  {
+    question: "Who usually runs the scoreboard?",
+    answer:
+      "At an official game it's a named table official. At a club, school or community game it's often a parent or volunteer. Ask the referee who is doing which job before tip-off.",
+  },
+  {
+    question: "Does GameBoard.live run the game clock or the shot clock?",
+    answer:
+      "No. GameBoard.live records the score and key game events from the organizer console on a phone and shows the live score. It does not run an automatic countdown game clock, a shot clock, or a buzzer.",
+  },
+];
+
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaDownloads =
+  "https://about.fiba.basketball/en/services/resource-hub/downloads";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsTimers =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/4d54d9228d/2026-27-nfhs-basketball-scorers-timers-sheets-final.pdf";
+const ncaaMenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/men/PRMBB_RulesBook.pdf";
+const ncaaMenPage =
+  "https://www.ncaa.org/championships/playing-rules/mens-basketball-playing-rules/";
+const ncaaWomenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/women/PRWBB_RulesBook.pdf";
+const ncaaWomenPage =
+  "https://www.ncaa.org/championships/playing-rules/womens-basketball-playing-rules/";
+const nbaRulebook = "https://official.nba.com/rulebook";
+const nbaRulesPdf =
+  "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading={heading}
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "How to run a basketball scoreboard" },
+  ]}
+  kind="article"
+  datePublished="2026-12-30"
+  dateModified="2026-12-30"
+  faqs={faqs}
+>
+  <p>
+    Running a basketball scoreboard means keeping the display in step with the
+    game: the score, fouls, timeouts, period and, in some leagues, the
+    possession arrow. You don't need to know the whole rulebook. This guide
+    covers what to do before tip-off, during play and at the final buzzer.
+  </p>
+
+  <h2>Quick start, with ten minutes to go</h2>
+  <ol>
+    <li>Sit at the scorer's table, find the board controls, and ask the referee who is running the board, the book and the game clock.</li>
+    <li>Set both scores to 0 and the period to the opening period. Set team fouls and timeouts to their starting values. Some boards show timeouts remaining, not timeouts used.</li>
+    <li>If the game uses a possession arrow, set it after the opening tip, the way the referee indicates. The arrow goes to the team that did not get the ball from the opening tip, once the other team controls it.</li>
+    <li>Put a paper <a href="/resources/basketball-score-sheet">basketball score sheet</a> and a pen on the table.</li>
+    <li>If you're also showing a live board on a gym screen, open that page now so the television (TV) or projector is ready. See <a href="/guides/tv-projector-scoreboard">showing a basketball scoreboard on a TV or projector</a>.</li>
+  </ol>
+
+  <h2>Who does what at the table</h2>
+  <p>
+    The scorer's table is the courtside desk where these people sit. At a small game, one or two volunteers may share the jobs, so check with the referee who's doing what.
+  </p>
+  <div class="table-wrap">
+    <table>
+      <caption>Table jobs, and what usually happens at a small game</caption>
+      <thead>
+        <tr>
+          <th scope="col">Job</th>
+          <th scope="col">What they do</th>
+          <th scope="col">At a small game</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <th scope="row">Scoreboard operator</th>
+          <td>Updates score, fouls, timeouts, period and the possession arrow.</td>
+          <td>Often you.</td>
+        </tr>
+        <tr>
+          <th scope="row">Scorekeeper</th>
+          <td>Writes points, fouls and timeouts.</td>
+          <td>A second volunteer, or you.</td>
+        </tr>
+        <tr>
+          <th scope="row">Timer</th>
+          <td>Runs the game clock, the time left in the quarter or half, and times breaks.</td>
+          <td>A separate volunteer, if you have one.</td>
+        </tr>
+        <tr>
+          <th scope="row">Shot clock operator</th>
+          <td>Runs the shot clock, the countdown for taking a shot, when the game uses one.</td>
+          <td>Often nobody.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p>
+    If you're asked to work the board while someone else keeps the book, call
+    the new score across after each basket. See <a href="/guides/how-to-keep-score-basketball">basketball scorekeeping</a>, <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>, the <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide, and <a href="/guides/how-to-read-a-basketball-scoreboard">how to read a basketball scoreboard</a>.
+  </p>
+
+  <h2>Where leagues differ</h2>
+  <p>
+    Ask the referee which rules you're using before you set the bonus light,
+    the timeout count or the possession arrow. FIBA (International Basketball
+    Federation), NFHS (National Federation of State High School Associations),
+    the NBA (National Basketball Association) and the NCAA (National
+    Collegiate Athletic Association) don't use the same numbers. Under FIBA, the team-foul penalty starts after 4 team fouls in a quarter, and unused timeouts don't carry into the next half or into overtime. The NBA doesn't use a possession
+    arrow. The full comparison is in <a href="/guides/how-to-read-a-basketball-scoreboard">how to read a basketball scoreboard</a>.
+  </p>
+
+  <h2>Before the game</h2>
+  <ol>
+    <li>Check that the board can show what this game needs. A small club board may show only the score.</li>
+    <li>Try the controls before anyone is watching: add a point, take it off, and change the period.</li>
+    <li>Check which side of the board is home, and which bench that team is on.</li>
+    <li>Ask whether the referee wants a warm-up countdown on the clock, and who will run it.</li>
+    <li>Ask the referee when team fouls and timeouts reset.</li>
+  </ol>
+
+  <h2>During play</h2>
+  <ol>
+    <li>Watch the referee. If you miss a signal, wait until play has stopped and ask.</li>
+    <li>Update the score when a basket counts: 2 points, 3 from beyond the arc, or 1 for a free throw. A miss doesn't change the score.</li>
+    <li>Add a team foul when one is called, and turn the bonus indicator on at the number the referee gave you.</li>
+    <li>Change the timeout count when the referee grants a timeout.</li>
+    <li>Change the period when the next quarter or half starts, and set it to overtime if the game goes on. Reset team fouls and timeouts only when the referee told you they reset.</li>
+    <li>If the game uses a possession arrow, flip it after the alternating throw-in ends.</li>
+    <li>If you press the wrong button, fix it straight away. If you're not sure what the board should say, check with the scorekeeper, and tell the referee at the next stop in play.</li>
+    <li>Leave the clocks to the timer and the shot clock operator. See <a href="/guides/basketball-clock-rules">basketball game clock rules</a>.</li>
+  </ol>
+
+  <h2>Timeouts, breaks and the final buzzer</h2>
+  <ol>
+    <li>When a timeout is granted, update the timeout count and let the timer run the timeout clock.</li>
+    <li>Stay at the table during a break. Before play restarts, check the board against the book.</li>
+    <li>At half-time the teams switch ends, so turn the arrow to point the other way if your league uses one. It still gives the next throw-in to the same team.</li>
+    <li>When the final buzzer or horn sounds, leave the score as it stands until the referee confirms it. If the board and the book disagree, tell the referee before anyone leaves. The referee decides, and the official scorebook is normally accepted.</li>
+    <li>Only then clear the board, or leave the final score showing if the venue wants it.</li>
+  </ol>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li>Putting points on the wrong team.</li>
+    <li>Adding a missed shot.</li>
+    <li>Flipping the possession arrow too early, or leaving it the old way after half-time.</li>
+    <li>Starting or stopping a clock because the crowd reacted.</li>
+    <li>Using another league's bonus or timeout numbers.</li>
+  </ul>
+
+  <h2>Backup plan</h2>
+  <p>
+    Boards fail, and phones die. Keep the paper score sheet and a spare pen. If the wall board goes dark, the sheet still has the running score, and play can continue while you fix the board or open a second display. The <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a> is the game-day list for the written record.
+  </p>
+
+  <h2>Running it from a phone</h2>
+  <p>
+    <a href="/">GameBoard.live</a> is a phone-controlled basketball scoreboard.
+    One person records the score and key game events in the organizer console.
+  </p>
+  <ol>
+    <li><a href="/new-game">Create a game</a> with the two team names and colours. Saving the game to an account requires sign-in.</li>
+    <li>Open the organizer console (sign-in required). It records the score and key game events, and marks the game live and final. The <a href="/guides/phone-controlled-scoreboard">phone-controlled scoreboard</a> guide walks through that console.</li>
+    <li>Open the public live scoreboard on the gym screen. Add <code>?display=big</code> for the big-screen view. See <a href="/guides/tv-projector-scoreboard">showing a basketball scoreboard on a TV or projector</a> and <a href="/guides/scoreboard-without-hardware">running a scoreboard website without dedicated hardware</a>.</li>
+    <li>Share the game link so parents and other spectators can follow the live score.</li>
+    <li>After the final whistle, mark the game final. The public recap shows the final score. Check that figure against the paper score sheet.</li>
+  </ol>
+  <p>
+    The live board shows the home and away score, game status, period, a
+    stored game clock, team fouls, timeouts used, and possession as home, away
+    or a dash. The clock doesn't count down by itself, and there's no shot
+    clock or buzzer. Keep the gym clock and any physical possession arrow for
+    those jobs. The <a href="/features">features page</a> lists what the
+    scoreboard does today.
+  </p>
+  <p>
+    Need players for a weekly pickup game? Organise it on <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  {
+    faqs.map((faq) => (
+      <>
+        <h3>{faq.question}</h3>
+        <p>{faq.answer}</p>
+      </>
+    ))
+  }
+
+  <h2>Official sources</h2>
+  <p>
+    Rule facts on this page come from the publications below, retrieved 30
+    December 2026. Local leagues may differ.
+  </p>
+  <ul>
+    <li>
+      FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026: <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules file</a> and the <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a> library.
+    </li>
+    <li>
+      NFHS basketball, 2026-27: <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a> and the <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">Basketball Scorer and Timer instructions</a>.
+    </li>
+    <li>
+      NCAA Men's Basketball Rules 2026-27: <a href={ncaaMenRules} target="_blank" rel="noopener noreferrer">rules PDF</a> and the <a href={ncaaMenPage} target="_blank" rel="noopener noreferrer">NCAA men's basketball playing rules</a> page.
+    </li>
+    <li>
+      NCAA Women's Basketball Rules 2025-26 and 2026-27: <a href={ncaaWomenRules} target="_blank" rel="noopener noreferrer">rules PDF</a> and the <a href={ncaaWomenPage} target="_blank" rel="noopener noreferrer">NCAA women's basketball playing rules</a> page.
+    </li>
+    <li>
+      Official NBA Playing Rules 2026-27: <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">rules PDF</a> and the <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">NBA Official rulebook</a>.
+    </li>
+  </ul>
+  <p>
+    More guides are on the <a href="/guides">guides hub</a>.
+  </p>
+</GuideLayout>
+
+<style>
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: var(--space-2) 0 var(--space-3);
+    font-size: 0.92rem;
+  }
+  caption {
+    text-align: left;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+  th,
+  td {
+    border: 1px solid var(--color-border);
+    padding: 0.45rem 0.6rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  thead th {
+    background: var(--color-bg-elevated);
+  }
+  .table-wrap {
+    overflow-x: auto;
+  }
+</style>
