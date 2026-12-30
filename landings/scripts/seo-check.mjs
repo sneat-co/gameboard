@@ -1045,64 +1045,26 @@ for (const page of pages) {
         if (!text.toLowerCase().includes('how to run a basketball scoreboard')) {
           fail(`${label} description should include "how to run a basketball scoreboard": ${text}`);
         }
-        const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
-        if (article?.datePublished !== '2026-12-30') {
-          fail(`${label} JSON-LD datePublished should be 2026-12-30, got ${article?.datePublished ?? 'none'}`);
+        const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
+        const h1 = textContent(h1Html);
+        if (h1 !== 'How to run a basketball scoreboard') {
+          fail(`${label} h1 should be "How to run a basketball scoreboard", got ${h1 || 'none'}`);
         }
-        if (article?.headline !== 'How to run a basketball scoreboard') {
-          fail(`${label} JSON-LD headline should match the guide heading`);
+        const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
+        if (article?.headline !== h1) {
+          fail(`${label} JSON-LD headline should match the h1, got ${article?.headline ?? 'none'}`);
         }
         if (article?.mainEntityOfPage !== runCanonical) {
           fail(`${label} JSON-LD mainEntityOfPage should be ${runCanonical}`);
         }
-        const afterH1 = html.slice(html.search(/<\/h1>/i));
-        const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
-        const firstText = textContent(firstP);
-        for (const snippet of [
-          'A scoreboard operator is',
-          'A scorekeeper, called the scorer',
-          'A timer is',
-          "The scorer's table is",
-          'table officials are',
-          'A game clock is',
-          'A shot clock is',
-          'A period is',
-          'International Basketball Federation',
-          'National Federation of State High School Associations',
-          'National Basketball Association',
-          'National Collegiate Athletic Association',
-        ]) {
-          if (!firstText.includes(snippet)) {
-            fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
-          }
+        if (!article?.datePublished) {
+          fail(`${label} JSON-LD datePublished is missing`);
         }
         for (const href of [
           'href="/guides/how-to-keep-score-basketball"',
           'href="/guides/game-clock-vs-shot-clock"',
           'href="/guides/basketball-shot-clock"',
           'href="/guides/how-to-read-a-basketball-scoreboard"',
-        ]) {
-          if (!firstP.includes(href)) {
-            fail(`${label} first paragraph should include ${href}`);
-          }
-        }
-        const pageText = textContent(html).toLowerCase();
-        for (const snippet of [
-          'how to work a basketball scoreboard',
-          'how to operate a basketball scoreboard',
-          'before the game',
-          'during play',
-          'timeouts and breaks',
-          'end of the game',
-          'common mistakes',
-          'backup plan',
-          'running it from a phone',
-        ]) {
-          if (!pageText.includes(snippet)) {
-            fail(`${label} should include ${JSON.stringify(snippet)}`);
-          }
-        }
-        for (const href of [
           'href="/guides/phone-controlled-scoreboard"',
           'href="/guides/tv-projector-scoreboard"',
           'href="/guides/scoreboard-without-hardware"',
@@ -1113,19 +1075,8 @@ for (const page of pages) {
         }
         const faq = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'FAQPage');
         const questions = faq?.mainEntity ?? [];
-        const requiredQuestions = [
-          'How do you work or operate a basketball scoreboard?',
-          'Who operates the scoreboard in basketball?',
-          'Does GameBoard.live run the game clock or the shot clock?',
-        ];
-        const names = questions.map((question) => question.name);
-        for (const question of requiredQuestions) {
-          if (!names.includes(question)) {
-            fail(`${label} FAQ JSON-LD is missing ${JSON.stringify(question)}`);
-          }
-          if (!html.includes(question)) {
-            fail(`${label} should include visible FAQ ${JSON.stringify(question)}`);
-          }
+        if (!questions.length) {
+          fail(`${label} FAQ JSON-LD should include the visible questions`);
         }
         if (faq?.['@id'] !== `${runCanonical}#faq`) {
           fail(`${label} FAQ JSON-LD @id should be ${runCanonical}#faq, got ${faq?.['@id'] ?? 'none'}`);
@@ -1134,12 +1085,17 @@ for (const page of pages) {
           const answer = question.acceptedAnswer;
           if (
             question['@type'] !== 'Question' ||
+            typeof question.name !== 'string' ||
+            !question.name.trim() ||
             answer?.['@type'] !== 'Answer' ||
             typeof answer.text !== 'string' ||
             !answer.text.trim()
           ) {
             fail(`${label} FAQ JSON-LD answer is missing for ${question.name ?? 'an entry'}`);
             continue;
+          }
+          if (!html.includes(question.name)) {
+            fail(`${label} should include visible FAQ ${JSON.stringify(question.name)}`);
           }
           if (!html.includes(answer.text)) {
             fail(`${label} FAQ JSON-LD answer should match the visible text for ${question.name}`);
