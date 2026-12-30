@@ -1,0 +1,494 @@
+---
+import GuideLayout from "../../layouts/GuideLayout.astro";
+
+const title = "How to run a basketball scoreboard: a guide — GameBoard.live";
+const description =
+  "How to run a basketball scoreboard from the scorer's table: setup, score, fouls, timeouts, period, possession, breaks, the final buzzer, and a backup.";
+const heading = "How to run a basketball scoreboard";
+
+const faqs = [
+  {
+    question: "How do you work or operate a basketball scoreboard?",
+    answer:
+      "You sit at the scorer's table, watch the referee, and keep the display matching the game: the score after each made basket or free throw, team fouls, timeouts, the period, and the possession arrow where the rules use one. The timer runs the game clock. The shot clock operator runs the shot clock when the game has one. Confirm who is doing which job with the referee before tip-off.",
+  },
+  {
+    question: "Who operates the scoreboard in basketball?",
+    answer:
+      "In a FIBA game the assistant scorer operates the scoreboard and assists the scorer and the timer. NFHS scorers verify the scoreboard score against the running score. NCAA men's games put the scorers, timers and shot-clock operator at the scorers' table. A club, school or community game often has one or two volunteers sharing those jobs.",
+  },
+  {
+    question: "Does GameBoard.live run the game clock or the shot clock?",
+    answer:
+      "No. GameBoard.live records the score and key game events from the organizer console on a phone and shows the live score. It does not run an automatic countdown game clock, a shot clock, or a buzzer. A competition that needs those uses the gym's timing hardware or a separate timer alongside GameBoard.live.",
+  },
+];
+
+const fibaRules =
+  "https://assets.fiba.basketball/image/upload/documents-corporate-fiba-official-rules-2026-v1-1.pdf";
+const fibaDownloads =
+  "https://about.fiba.basketball/en/services/resource-hub/downloads";
+const nfhsRules = "https://nfhs.org/sports/basketball/rules";
+const nfhsTimers =
+  "https://assets.nfhs.org/storyblok/f/1022696/x/4d54d9228d/2026-27-nfhs-basketball-scorers-timers-sheets-final.pdf";
+const ncaaMenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/men/PRMBB_RulesBook.pdf";
+const ncaaMenPage =
+  "https://www.ncaa.org/championships/playing-rules/mens-basketball-playing-rules/";
+const ncaaWomenRules =
+  "https://ncaaorg.s3.amazonaws.com/championships/sports/basketball/rules/women/PRWBB_RulesBook.pdf";
+const ncaaWomenPage =
+  "https://www.ncaa.org/championships/playing-rules/womens-basketball-playing-rules/";
+const nbaRulebook = "https://official.nba.com/rulebook";
+const nbaRulesPdf =
+  "https://ak-static.cms.nba.com/wp-content/uploads/sites/4/2026/10/2026-27-Official-NBA-Playing-Rules.pdf";
+---
+
+<GuideLayout
+  title={title}
+  description={description}
+  heading={heading}
+  breadcrumbs={[
+    { name: "Guides", href: "/guides" },
+    { name: "How to run a basketball scoreboard" },
+  ]}
+  kind="article"
+  datePublished="2026-12-30"
+  faqs={faqs}
+>
+  <p>
+    A scoreboard operator is the person who updates the gym display so it
+    matches the game. A scorekeeper, called the scorer in a FIBA game, is the
+    table official who records the points, fouls and timeouts on the official
+    record. A timer is the table official who starts and stops the game clock
+    and measures timeouts and intervals. The scorer's table is the courtside
+    desk where the table officials sit; table officials are the officials who
+    assist the referees from that table. A game clock is the timepiece that
+    shows how much playing time remains in the current period. A shot clock is
+    the separate countdown of how long the team with the ball has to attempt a
+    shot. A period is one block of playing time, a quarter or a half depending
+    on the rules. This page is for a parent or volunteer asked how to run a
+    basketball scoreboard, how to work a basketball scoreboard, or how to
+    operate a basketball scoreboard, under FIBA (International Basketball
+    Federation), NFHS (National Federation of State High School Associations),
+    the NBA (National Basketball Association) or the NCAA (National Collegiate
+    Athletic Association). The written record is in
+    <a href="/guides/how-to-keep-score-basketball">basketball scorekeeping</a>.
+    How the two clocks differ is in
+    <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>.
+    Shot-clock length is in the
+    <a href="/guides/basketball-shot-clock">basketball shot clock</a> guide.
+    What each number on the display means is in
+    <a href="/guides/how-to-read-a-basketball-scoreboard">how to read a basketball scoreboard</a>.
+  </p>
+
+  <h2>Who does what at the scorer's table</h2>
+  <p>
+    Official games split the table. A club, school or community game often
+    puts the same jobs on one or two volunteers. Confirm the split with the
+    referee before tip-off. Local leagues may differ.
+  </p>
+  <ul>
+    <li>
+      <strong>FIBA.</strong> Article 46.2: the table officials are a scorer, an
+      assistant scorer, a timer and a shot clock operator. Article 49.1: the
+      scorer keeps the scoresheet, including the running score, fouls and
+      time-outs, and operates the alternating possession arrow. Article 49.2:
+      the assistant scorer operates the scoreboard and assists the scorer and
+      the timer. If the scoreboard and the scoresheet disagree and the
+      difference cannot be resolved, the scoresheet takes precedence and the
+      scoreboard is corrected to match it. Article 50: the timer measures
+      playing time, time-outs and intervals, and makes sure the game clock
+      signal sounds at the end of a quarter or overtime. Article 51: the shot
+      clock operator runs the shot clock.
+    </li>
+    <li>
+      <strong>NFHS.</strong> Rule 2-4-3: the referee designates the official
+      scorebook and the official scorer. Rule 2-4-2: the referee designates the
+      official timepiece and its operator. The 2026-27 scorer instructions tell
+      the scorers to verify the scoreboard score, compare it with the running
+      score, and take responsibility for the alternating-possession arrow. The
+      timer instructions cover playing time, the 60-second or 30-second
+      time-out, and the warning signal before an intermission or a time-out
+      ends. Rule 2-1-3 recommends that the official scorer and the timer sit
+      next to each other.
+    </li>
+    <li>
+      <strong>NCAA men's basketball.</strong> Rule 2, Section 1: the officials
+      include two timers, two scorers and a shot-clock operator, who assist the
+      referee and umpire or umpires. A single timer and a single scorer may be
+      used when they are trained personnel acceptable to the referee. Those
+      people sit at the scorers' table. Rule 2, Section 10: the official timer
+      operates the game clock. Rule 6, Section 3: the alternating-possession
+      arrow indicates which team is awarded the throw-in.
+    </li>
+    <li>
+      <strong>NBA.</strong> Rule No. 2: the official scorer keeps the book and
+      records team fouls on the scoreboard, and the official timer runs the
+      game clock. The NBA starts periods and settles a held ball with a jump
+      ball, and it has no possession arrow (Rule No. 6).
+    </li>
+  </ul>
+  <p>
+    If you are the only volunteer at the table, you may be asked to work the
+    scoreboard while someone else keeps the book, or to do both. The referee
+    still decides which rule set applies. Period lengths under each book are
+    in the
+    <a href="/guides/game-clock-vs-shot-clock">game clock vs shot clock</a>
+    guide. When the game clock stops and restarts is in
+    <a href="/guides/basketball-clock-rules">basketball game clock rules</a>.
+  </p>
+
+  <h2>Step-by-step: how to run a basketball scoreboard</h2>
+  <p>
+    Use this as a game-day list. The numbers for fouls, timeouts and period
+    length follow the book the referee names. Ask before tip-off, and write
+    the answer down.
+  </p>
+
+  <h3>Before the game</h3>
+  <ol>
+    <li>
+      Arrive early enough to sit down, find the board controls, and talk to
+      the referee. FIBA Article 47.2: the crew chief designates the official
+      game clock and shot clock and identifies the table officials. NFHS: the
+      referee designates the official timepiece and its operator, and the
+      official scorebook and official scorer.
+    </li>
+    <li>
+      Agree who is operating the scoreboard, who is keeping the official
+      record, and who is running the game clock. If a shot clock is in use,
+      agree who is running that too. In a FIBA game those are four named
+      table officials. In a volunteer game they may be fewer people.
+    </li>
+    <li>
+      Check that the board can show what this game needs: both scores, the
+      period, team fouls, timeouts, and the possession arrow where the rules
+      use one. A small club board may show only the score. Confirm that with
+      the referee.
+    </li>
+    <li>
+      Set both scores to 0, the period to the opening period, team fouls and
+      timeouts to 0, and the possession arrow for the opening tip. FIBA
+      Article 12.6.2: the team that does not gain the first team control of a
+      live ball after the jump ball is entitled to the first alternating
+      possession throw-in. NCAA men's Rule 6, Section 3, Article 4: the team
+      that does not obtain control of the initial jump ball starts the
+      alternating-possession procedure.
+    </li>
+    <li>
+      Put a paper
+      <a href="/resources/basketball-score-sheet">basketball score sheet</a>
+      and a pen on the table, even if a screen will show the score. The
+      printable
+      <a href="/resources/scorekeeper-checklist">scorekeeper checklist</a>
+      is the same game-day list for the written record.
+    </li>
+    <li>
+      If you are also putting a live board on a gym screen, open that page
+      before tip-off so the television (TV) or projector is ready. That setup
+      is in
+      <a href="/guides/tv-projector-scoreboard">showing a basketball scoreboard on a TV or projector</a>.
+    </li>
+  </ol>
+
+  <h3>During play</h3>
+  <ol>
+    <li>
+      Watch the referee, not only the ball. The referee reports baskets,
+      fouls, timeouts and the end of a period. If you miss a signal, wait
+      until the ball is dead and ask.
+    </li>
+    <li>
+      Update the score when a basket or a free throw counts. A field goal
+      from the 2-point area counts 2, a field goal from the 3-point area
+      counts 3, and a free throw counts 1 (FIBA Article 16.2.1). Call the new
+      total to the scorekeeper so the board and the book stay together. NFHS
+      scorers announce and record the total running score, and they verify
+      the scoreboard score.
+    </li>
+    <li>
+      Update team fouls when a foul is charged to a team, and put the bonus
+      indicator on when that book's number is reached. FIBA Article 42.1.1:
+      a team is in the team-foul penalty after 4 team fouls in a quarter.
+      NFHS: the bonus is in effect after the fifth team foul in each quarter,
+      and the bonus panel is displayed after the penalty for the fourth team
+      foul has been administered. NCAA and NBA numbers differ; they are set
+      out in
+      <a href="/guides/how-to-read-a-basketball-scoreboard">how to read a basketball scoreboard</a>.
+      Player-foul markers, where the board has them, follow the timer in a
+      FIBA game (Article 50.1).
+    </li>
+    <li>
+      Record a timeout on the board when the referee grants one. The timer
+      measures the timeout. FIBA Article 18.2.1: each time-out lasts 1
+      minute. NFHS: a charged time-out lasts 60 seconds or 30 seconds. Do
+      not guess the allotment; confirm it with the referee.
+    </li>
+    <li>
+      Change the period when the referee starts the next quarter, half or
+      overtime. Reset team fouls when that book says they reset. FIBA
+      Article 42.1.3: team fouls in each overtime count as fourth-quarter
+      team fouls.
+    </li>
+    <li>
+      Flip the possession arrow where the rules use one, after an
+      alternating-possession throw-in ends. FIBA Article 49.1 gives that
+      arrow to the scorer. NFHS scorers are responsible for the
+      alternating-possession arrow. NCAA men's Rule 6, Section 3 uses the
+      arrow the same way. The NBA has no possession arrow.
+    </li>
+    <li>
+      Leave the game clock to the timer, and the shot clock to the shot
+      clock operator. FIBA Articles 50 and 51 assign those jobs. NFHS Rule
+      2-4-2 assigns the official timepiece. NCAA men's Rule 2, Section 10
+      tells the official timer to operate the game clock, and Section 11
+      covers the shot-clock operator. If you are operating a wall-mounted
+      board, you still follow the timer's start and stop; you do not invent
+      your own timing.
+    </li>
+  </ol>
+
+  <h3>Timeouts and breaks</h3>
+  <ol>
+    <li>
+      When a timeout is granted, update the timeout count, then leave the
+      timing to the timer. FIBA Article 50.3: the timer starts the stopwatch
+      when the referee gives the time-out signal, sounds the signal at 50
+      seconds, and sounds it again when the time-out has ended. NFHS: the
+      timer sounds a warning 15 seconds before a time-out ends, and signals
+      again when the time has expired.
+    </li>
+    <li>
+      Stay at the table. NFHS: either the official scorer or a delegated
+      assistant must be at the scorer's table with the official scorebook at
+      all times during intermissions. After the break, the lineup is
+      verified, and a floor official is notified if a player who has not
+      reported has entered the court.
+    </li>
+    <li>
+      At the end of a period, check the board against the book before people
+      leave the table. FIBA Appendix B.11.6: check the running score against
+      the visual scoreboard. If the two differ and the scoresheet is
+      correct, have the scoreboard corrected. NFHS: compare the summary of
+      individual scores with the total running score at the end of each
+      half.
+    </li>
+    <li>
+      FIBA Article 49.1: the scorer reverses the alternating possession
+      arrow immediately after the end of the first half, because the teams
+      exchange baskets for the second half. NCAA men's Rule 6, Section 3,
+      Article 6: before the start of the second half, the direction of the
+      possession arrow is changed to account for the teams switching ends.
+      Confirm the arrow with the referee before the next period starts.
+    </li>
+    <li>
+      Reset team fouls only when the book says to. FIBA Article 42.1.1
+      counts team fouls in a quarter, and Article 42.1.3 counts overtime
+      team fouls as fourth-quarter team fouls. Ask the referee when the
+      count on this board goes back to zero.
+    </li>
+  </ol>
+
+  <h3>End of the game</h3>
+  <ol>
+    <li>
+      When the final buzzer or horn sounds, leave the score as it stands
+      until the referee confirms it. FIBA Article 50.1: the timer makes sure
+      the game clock signal sounds at the end of a quarter or overtime, and
+      notifies the referees if the signal fails. NFHS: if the timing signal
+      is not heard, the timer must be ready to tell the referee whether the
+      ball was in flight when time expired.
+    </li>
+    <li>
+      Check the final score on the board against the official record. FIBA
+      Article 49.2: if they disagree and the difference cannot be resolved,
+      the scoresheet takes precedence. NFHS: in a controversy, the official
+      scorebook is accepted unless the referee has knowledge that lets the
+      referee rule otherwise.
+    </li>
+    <li>
+      Stay until the record is signed. FIBA Appendix B.12.5: all table
+      officials sign the scoresheet next to their names. Appendix B.12.6:
+      the crew chief signs last. NFHS: the scorebook stays at the table,
+      available for inspection, until the referee has approved the final
+      score.
+    </li>
+    <li>
+      Only then clear the board, or leave the final score showing if the
+      venue wants it. Do not reset while a protest or a correction is still
+      open.
+    </li>
+  </ol>
+
+  <h2>Common mistakes</h2>
+  <ul>
+    <li>
+      Putting points on the wrong team. Call the new total to the
+      scorekeeper as soon as the basket counts, and fix a mismatch at the
+      next dead ball. FIBA Article 49.3: during the game the timer waits
+      for the first dead ball before sounding the signal for a scoresheet
+      error.
+    </li>
+    <li>
+      Adding a missed shot. Only a made field goal or a made free throw
+      changes the score (FIBA Article 49.1).
+    </li>
+    <li>
+      Leaving the period, the foul count or the timeout count on the
+      previous period. Check those cells at every break, not only the
+      score.
+    </li>
+    <li>
+      Flipping the possession arrow at the wrong moment, or leaving it
+      pointing the old way after half-time. FIBA Article 12.6.4: the arrow
+      is reversed immediately when the alternating-possession throw-in
+      ends. Article 49.1: reverse it after the first half.
+    </li>
+    <li>
+      Starting or stopping a clock because the crowd reacted. The timer
+      follows the referee's whistle and signals (FIBA Article 50.2). The
+      shot clock operator follows Article 51. A volunteer on the scoreboard
+      does not freelance either clock.
+    </li>
+    <li>
+      Using another competition's bonus or timeout numbers. Ask the referee
+      which book is in use, and use that answer for the game in front of
+      you.
+    </li>
+    <li>
+      Letting the board and the book drift apart. Check them at every
+      break. If they disagree and the difference is not resolved, follow
+      the precedence rule for that competition.
+    </li>
+  </ul>
+
+  <h2>Backup plan</h2>
+  <p>
+    Boards fail. Phones die. A gym clock can stick. Keep a paper
+    <a href="/resources/basketball-score-sheet">basketball score sheet</a>
+    as the written backup, and keep a spare pen. NFHS timer instructions
+    list a stopwatch among the timer's equipment, so a backup watch is
+    already part of official timing. If the wall board goes dark, the
+    scorekeeper still has the running score on the sheet, and play can
+    continue while the board is fixed or a second display is opened.
+  </p>
+  <p>
+    If the official record and a display disagree, stop and check at the
+    next dead ball. Do not quietly overwrite the book to match a screen.
+    The
+    <a href="/guides/how-to-keep-score-basketball">basketball scorekeeping</a>
+    guide walks through one correction on the sheet.
+  </p>
+
+  <h2>Running it from a phone</h2>
+  <p>
+    <a href="/">GameBoard.live</a> is a phone-controlled basketball
+    scoreboard for a club, school or community game. One person records the
+    score and key game events in the organizer console. The same board can
+    sit on a gym television (TV) or projector, and spectators can follow it
+    on their own phones. The console does not replace the table officials'
+    jobs on an official clock, a shot clock, a buzzer, or a physical
+    possession arrow.
+  </p>
+  <ol>
+    <li>
+      <a href="/new-game">Create a game</a> with the two team names and
+      colours. Saving the game to an account requires sign-in.
+    </li>
+    <li>
+      Open the organizer console (sign-in required). It records the score
+      and key game events, and marks the game live and final. The
+      <a href="/guides/phone-controlled-scoreboard">phone-controlled scoreboard</a>
+      guide walks through that console.
+    </li>
+    <li>
+      Open the public live scoreboard on the gym screen. Add
+      <code>?display=big</code> for the big-screen view.
+      <a href="/guides/tv-projector-scoreboard">Showing a basketball scoreboard on a TV or projector</a>
+      covers that display.
+      <a href="/guides/scoreboard-without-hardware">Running a scoreboard website without dedicated hardware</a>
+      covers a club or school that has a phone and a screen, and no
+      wall-mounted board.
+    </li>
+    <li>
+      Share the game link so parents and other spectators can follow the
+      live score.
+    </li>
+    <li>
+      After the final whistle, mark the game final. The public recap shows
+      the final score. Check that figure against the paper
+      <a href="/resources/basketball-score-sheet">basketball score sheet</a>.
+    </li>
+  </ol>
+  <p>
+    On the live board today you can read the home and away score, the game
+    status, the period, a stored game clock, team fouls, timeouts used, and
+    possession as the word home or away, or a dash. The clock does not
+    count down by itself. There is no shot clock and no buzzer. A league
+    that needs an official countdown still uses a game clock built for that
+    job. The
+    <a href="/features">features page</a> lists what the scoreboard does
+    today.
+  </p>
+  <p>
+    Need players for a weekly pickup game? Organise it on
+    <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
+  </p>
+
+  <h2>Frequently asked questions</h2>
+  {
+    faqs.map((faq) => (
+      <>
+        <h3>{faq.question}</h3>
+        <p>{faq.answer}</p>
+      </>
+    ))
+  }
+
+  <h2>Official sources</h2>
+  <p>
+    Rule facts on this page come from the publications below, retrieved 30
+    December 2026. Local leagues may differ.
+  </p>
+  <ul>
+    <li>
+      FIBA Official Basketball Rules 2026, v1.1, valid as of 1 October 2026:
+      <a href={fibaRules} target="_blank" rel="noopener noreferrer">rules file</a>
+      and the
+      <a href={fibaDownloads} target="_blank" rel="noopener noreferrer">FIBA downloads</a>
+      library. Articles 12, 16, 18, 42, 46, 47, 49, 50 and 51, and Appendix B.
+    </li>
+    <li>
+      NFHS basketball, 2026-27:
+      <a href={nfhsRules} target="_blank" rel="noopener noreferrer">NFHS basketball rules</a>
+      and the
+      <a href={nfhsTimers} target="_blank" rel="noopener noreferrer">Basketball Scorer and Timer instructions</a>.
+    </li>
+    <li>
+      NCAA Men's Basketball Rules 2026-27:
+      <a href={ncaaMenRules} target="_blank" rel="noopener noreferrer">rules PDF</a>
+      and the
+      <a href={ncaaMenPage} target="_blank" rel="noopener noreferrer">NCAA men's basketball playing rules</a>
+      page. Rule 2, Sections 1, 9, 10 and 11; Rule 6, Section 3.
+    </li>
+    <li>
+      NCAA Women's Basketball Rules 2025-26 and 2026-27:
+      <a href={ncaaWomenRules} target="_blank" rel="noopener noreferrer">rules PDF</a>
+      and the
+      <a href={ncaaWomenPage} target="_blank" rel="noopener noreferrer">NCAA women's basketball playing rules</a>
+      page.
+    </li>
+    <li>
+      Official NBA Playing Rules 2026-27:
+      <a href={nbaRulesPdf} target="_blank" rel="noopener noreferrer">rules PDF</a>
+      and the
+      <a href={nbaRulebook} target="_blank" rel="noopener noreferrer">NBA Official rulebook</a>.
+      Rule No. 2 and Rule No. 6.
+    </li>
+  </ul>
+  <p>
+    More guides are on the <a href="/guides">guides hub</a>. Plans are on
+    the <a href="/pricing">pricing page</a>.
+  </p>
+</GuideLayout>
