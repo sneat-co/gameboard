@@ -131,6 +131,14 @@ const pages = [
     descriptionIncludes: 'basketball scoreboard',
   },
   {
+    file: 'online-scoreboard.html',
+    path: '/online-scoreboard',
+    indexable: true,
+    jsonLd: ['WebPage', 'BreadcrumbList'],
+    titleIncludes: 'online scoreboard',
+    descriptionIncludes: 'online basketball scoreboard',
+  },
+  {
     file: 'guides.html',
     path: '/guides',
     indexable: true,
@@ -575,6 +583,9 @@ for (const page of pages) {
     if (/\bTV\b/.test(firstText) && !firstText.includes('television (TV)')) {
       fail(`${label} first paragraph should expand TV as television (TV)`);
     }
+    if (!/<a\b[^>]*href="\/online-scoreboard"[^>]*>\s*online scoreboard\s*<\/a>/i.test(html)) {
+      fail(`${label} should link /online-scoreboard with anchor "online scoreboard"`);
+    }
     for (const question of [
       'What is an online basketball scoreboard?',
       'Do I need scoreboard hardware?',
@@ -1012,6 +1023,79 @@ for (const page of pages) {
         if (!html.includes('href="/guides/how-to-run-a-basketball-scoreboard"')) {
           fail(`${label} should link /guides/how-to-run-a-basketball-scoreboard`);
         }
+        if (!html.includes('href="/online-scoreboard"')) {
+          fail(`${label} should link /online-scoreboard`);
+        }
+      }
+      if (page.path === '/guides/scoreboard-without-hardware') {
+        if (!html.includes('href="/online-scoreboard"')) {
+          fail(`${label} should link /online-scoreboard`);
+        }
+      }
+      if (page.path === '/online-scoreboard') {
+        const webPage = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'WebPage');
+        if (webPage?.name !== title) {
+          fail(`${label} JSON-LD WebPage name should match the title, got ${webPage?.name ?? 'none'}`);
+        }
+        const onlineCanonical = `${site}/online-scoreboard`;
+        if (canonicals.length !== 1 || canonicals[0] !== onlineCanonical) {
+          fail(`${label} canonical should stay ${onlineCanonical}, got ${canonicals.join(', ') || 'none'}`);
+        }
+        if (!title.toLowerCase().includes('online scoreboard')) {
+          fail(`${label} title should include "online scoreboard": ${title}`);
+        }
+        const h1Html = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ?? [])[1] ?? '';
+        const h1 = textContent(h1Html);
+        if (!/^Online scoreboard\b/.test(h1)) {
+          fail(`${label} h1 should start with "Online scoreboard", got ${h1 || 'none'}`);
+        }
+        const afterH1 = html.slice(html.search(/<\/h1>/i));
+        const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
+        const firstText = textContent(firstP);
+        if (!/^GameBoard\.live is an online scoreboard\b/.test(firstText)) {
+          fail(`${label} first paragraph should introduce the online scoreboard: ${firstText}`);
+        }
+        if (!firstText.includes('television (TV)')) {
+          fail(`${label} first paragraph should expand TV as television (TV)`);
+        }
+        for (const href of [
+          'href="/guides/phone-controlled-scoreboard"',
+          'href="/guides/tv-projector-scoreboard"',
+          'href="/guides/share-live-scores"',
+          'href="/basketball-scoreboard"',
+        ]) {
+          if (!html.includes(href)) {
+            fail(`${label} should include ${href}`);
+          }
+        }
+        if (/\bTV\b/.test(firstText) && !firstText.includes('television (TV)')) {
+          fail(`${label} first paragraph should expand TV as television (TV)`);
+        }
+        if (/\bPE\b/.test(html) && !html.includes('physical education (PE)')) {
+          fail(`${label} should expand PE as physical education (PE)`);
+        }
+        for (const snippet of [
+          'href="/guides/scoreboard-without-hardware"',
+          'href="/resources/basketball-score-sheet"',
+          'href="/for/schools"',
+          'href="/compare/keepthescore"',
+          'href="/pricing"',
+          'https://togethered.app/en/activities/basketball/',
+          'Need players for a weekly pickup game?',
+          'GameBoard.live scores basketball',
+          'What the scoreboard keeps track of',
+        ]) {
+          if (!html.includes(snippet)) fail(`${label} should include ${JSON.stringify(snippet)}`);
+        }
+        if (/\b(gaelic football|hurling|soccer|rugby|american football|multi-sport|any sport|all sports)\b/i.test(html)) {
+          fail(`${label} should make no multi-sport claim`);
+        }
+        if (/people also search|if you searched|general search|basketball-specific searches/i.test(html)) {
+          fail(`${label} should not talk about searches or list search phrases`);
+        }
+        if (types.includes('FAQPage')) {
+          fail(`${label} should not add FAQPage without a visible FAQ`);
+        }
       }
       if (page.path === '/guides/how-to-read-a-basketball-scoreboard') {
         const article = (data?.['@graph'] ?? []).find((node) => node['@type'] === 'Article');
@@ -1186,6 +1270,7 @@ if (llms) {
     `${site}/about`,
     `${site}/contact`,
     `${site}/guides`,
+    `${site}/online-scoreboard`,
     `${site}/basketball-scoreboard`,
     `${site}/guides/basketball-shot-clock`,
     `${site}/guides/how-to-read-a-basketball-scoreboard`,
