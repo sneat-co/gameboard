@@ -1060,7 +1060,6 @@ for (const page of pages) {
           'A display screen is',
           'A spectator link is',
           'television (TV)',
-          'built for basketball today',
         ]) {
           if (!firstText.includes(snippet)) {
             fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
@@ -1090,16 +1089,16 @@ for (const page of pages) {
           'href="/pricing"',
           'https://togethered.app/en/activities/basketball/',
           'Need players for a weekly pickup game?',
-          'built for basketball today',
+          'GameBoard.live scores basketball',
+          'What the scoreboard keeps track of',
         ]) {
           if (!html.includes(snippet)) fail(`${label} should include ${JSON.stringify(snippet)}`);
         }
-        if (/\b(gaelic football|hurling|soccer|rugby|american football)\b/i.test(html) &&
-            !/built for basketball today/i.test(html)) {
-          fail(`${label} should not claim multi-sport scoring`);
+        if (/\b(gaelic football|hurling|soccer|rugby|american football|multi-sport|any sport|all sports)\b/i.test(html)) {
+          fail(`${label} should make no multi-sport claim`);
         }
-        if (/game[- ]show|trivia|quiz/i.test(html) && !/not what the console records/i.test(html)) {
-          fail(`${label} should not target game-show, trivia or quiz uses`);
+        if (/people also search|if you searched|general search|basketball-specific searches/i.test(html)) {
+          fail(`${label} should not talk about searches or list search phrases`);
         }
         if (types.includes('FAQPage')) {
           fail(`${label} should not add FAQPage without a visible FAQ`);
