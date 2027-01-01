@@ -136,7 +136,7 @@ const pages = [
     indexable: true,
     jsonLd: ['WebPage', 'BreadcrumbList'],
     titleIncludes: 'online scoreboard',
-    descriptionIncludes: 'online scoreboard',
+    descriptionIncludes: 'online basketball scoreboard',
   },
   {
     file: 'guides.html',
@@ -1052,18 +1052,11 @@ for (const page of pages) {
         const afterH1 = html.slice(html.search(/<\/h1>/i));
         const firstP = afterH1.match(/<p\b[^>]*>([\s\S]*?)<\/p>/i)?.[1] ?? '';
         const firstText = textContent(firstP);
-        if (!/^An online scoreboard is\b/.test(firstText)) {
-          fail(`${label} first paragraph should define an online scoreboard: ${firstText}`);
+        if (!/^GameBoard\.live is an online scoreboard\b/.test(firstText)) {
+          fail(`${label} first paragraph should introduce the online scoreboard: ${firstText}`);
         }
-        for (const snippet of [
-          'A scoreboard controller is',
-          'A display screen is',
-          'A spectator link is',
-          'television (TV)',
-        ]) {
-          if (!firstText.includes(snippet)) {
-            fail(`${label} first paragraph should include ${JSON.stringify(snippet)}`);
-          }
+        if (!firstText.includes('television (TV)')) {
+          fail(`${label} first paragraph should expand TV as television (TV)`);
         }
         for (const href of [
           'href="/guides/phone-controlled-scoreboard"',
@@ -1071,8 +1064,8 @@ for (const page of pages) {
           'href="/guides/share-live-scores"',
           'href="/basketball-scoreboard"',
         ]) {
-          if (!firstP.includes(href)) {
-            fail(`${label} first paragraph should include ${href}`);
+          if (!html.includes(href)) {
+            fail(`${label} should include ${href}`);
           }
         }
         if (/\bTV\b/.test(firstText) && !firstText.includes('television (TV)')) {

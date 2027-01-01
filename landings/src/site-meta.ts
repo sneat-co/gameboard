@@ -42,7 +42,7 @@ export const PAGE_META = {
   onlineScoreboard: {
     title: 'Online scoreboard you open in a web browser — GameBoard.live',
     description:
-      'An online scoreboard for a game: run it from a phone, show it on a TV or projector, and share a spectator link. Basketball scoring is live today.',
+      'Run an online basketball scoreboard from a phone, show it on a TV or projector, and share a spectator link with GameBoard.live.',
   },
   phoneControlledScoreboard: {
     title: 'Phone scoreboard controller for basketball — GameBoard.live',

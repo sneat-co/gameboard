@@ -30,7 +30,7 @@ Season stats, brackets and full tournament tools are labelled Future on the mark
 ## Pages
 
 - [Home](https://gameboard.live/): product overview
-- [Online scoreboard](https://gameboard.live/online-scoreboard): a scoreboard website you open in a browser, control from a phone, show on a TV, projector or laptop, and share with a spectator link. GameBoard.live's live scoring is built for basketball today.
+- [Online scoreboard](https://gameboard.live/online-scoreboard): a scoreboard website you open in a browser, control from a phone, show on a TV, projector or laptop, and share with a spectator link. GameBoard.live scores basketball.
 - [Basketball scoreboard](https://gameboard.live/basketball-scoreboard): a basketball scoreboard for clubs, schools and gyms — scores, period and game clock — and how to run one on game day
 - [Features](https://gameboard.live/features): live scoreboard, big screen and spectator view
 - [Pricing](https://gameboard.live/pricing): the page lists a Free tier at $0. Club and Tournament prices are marked TBC. This file does not add prices beyond that page.
