@@ -39,6 +39,11 @@ export const PAGE_META = {
     description:
       'A basketball scoreboard shows team scores, the period, game clock, fouls and timeouts in a basketball game. Clubs, schools and gyms can run one from a phone.',
   },
+  onlineScoreboard: {
+    title: 'Online scoreboard you open in a web browser — GameBoard.live',
+    description:
+      'An online scoreboard for a game: run it from a phone, show it on a TV or projector, and share a spectator link. Basketball scoring is live today.',
+  },
   phoneControlledScoreboard: {
     title: 'Phone scoreboard controller for basketball — GameBoard.live',
     description:

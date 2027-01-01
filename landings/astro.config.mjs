@@ -25,6 +25,9 @@ export default defineConfig({
         if (path === "/" || path === "/basketball-scoreboard") {
           item.lastmod = "2026-12-21";
         }
+        if (path === "/online-scoreboard") {
+          item.lastmod = "2027-01-01";
+        }
         return item;
       },
     }),

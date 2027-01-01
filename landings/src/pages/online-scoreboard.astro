@@ -1,0 +1,169 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { PAGE_META, SITE, WEBSITE_ID } from "../site-meta";
+
+const { title, description } = PAGE_META.onlineScoreboard;
+const path = "/online-scoreboard";
+const url = `${SITE}${path}`;
+const heading = "Online scoreboard you open in a browser";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${url}#webpage`,
+      name: title,
+      description,
+      url,
+      isPartOf: { "@id": WEBSITE_ID },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: `${SITE}/`,
+        },
+        { "@type": "ListItem", position: 2, name: "Online scoreboard", item: url },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description} jsonLd={jsonLd}>
+  <section class="section">
+    <div class="container prose">
+      <nav aria-label="Breadcrumb"><a href="/">Home</a> / Online scoreboard</nav>
+      <p class="eyebrow">Online scoreboard</p>
+      <h1>{heading}</h1>
+      <p>
+        An online scoreboard is a live score that runs in a web browser, so the
+        people at a game can read it on a screen they already have. A scoreboard
+        controller is the phone that runs it: on GameBoard.live that phone opens
+        the organizer console, which <a href="/guides/phone-controlled-scoreboard">controlling a scoreboard from a phone</a> walks through. A display screen is the television (TV), projector or
+        laptop that shows the same board, covered in <a href="/guides/tv-projector-scoreboard">showing a scoreboard on a TV or projector</a>.
+        A spectator link is the public web address spectators open on their own
+        phones, explained in <a href="/guides/share-live-scores">how to share a live score</a>.
+        GameBoard.live's scoreboard is built for basketball today, and <a href="/basketball-scoreboard">what a basketball scoreboard shows</a> is the page for that sport.
+      </p>
+
+      <h2>What an online scoreboard is for</h2>
+      <p>
+        A scoreboard website is that same board opened as a page. People also
+        search for a virtual scoreboard, a game scoreboard, or scoreboards
+        online when they want the score on a laptop, a hall television or a
+        projector, with one person tapping from a phone. GameBoard.live is that
+        setup for a club, school or community game that has no wall-mounted
+        board.
+      </p>
+      <p>
+        It beats dedicated scoreboard hardware when the venue already has a
+        screen with a browser and nobody wants to buy, mount or store a fixed
+        board and its console. It beats a paper flip chart when parents in the
+        stands, or people who could not get to the hall, need to see the same
+        score. Keep a paper <a href="/resources/basketball-score-sheet">basketball score sheet</a> at the table as the written backup. The longer setup, including Wi-Fi
+        and when a league still needs official clock equipment, is in <a href="/guides/scoreboard-without-hardware">running a scoreboard website without dedicated hardware</a>.
+      </p>
+
+      <h2>Basketball is the scoring that works today</h2>
+      <p>
+        The new-game screen asks which sport you are playing: Basketball,
+        Gaelic Football, Hurling/Camogie, Football/Soccer, American Football or
+        Rugby. That pick stays on the phone. Saving the game sends the two team
+        names, their colours and an optional start time. The organizer console,
+        the display screen and the spectator link still record and show a
+        basketball score.
+      </p>
+      <p>
+        On the console the scorekeeper buttons include Home FT (1 point),
+        Home +2, Home +3 and Away +2, plus team fouls, a timeout, possession
+        and the period. The live board shows both scores, the game status, the
+        period, the stored game clock, team fouls, timeouts used and possession
+        as home, away or a dash. The clock does not count down by itself, and
+        the board has no shot clock. A quiz, a trivia round or a game-show
+        score is not what the console records.
+      </p>
+      <p>
+        For basketball-specific searches, use <a href="/basketball-scoreboard">the basketball scoreboard page</a> and the <a href="/">online basketball scoreboard</a> on the home page. Those pages cover what the gym display shows in a
+        basketball game.
+      </p>
+
+      <h2>How to run one with GameBoard.live</h2>
+      <ol>
+        <li>
+          <a href="/new-game">Create a game</a> and enter the two team names
+          and colours. You can fill in the form before signing in. Saving the
+          game to an account requires sign-in. GameBoard.live then opens the
+          game's settings page.
+        </li>
+        <li>
+          On the scorekeeper's phone, sign in and open the organizer console
+          at <code>gameboard.live/g/your-game-id/console</code>. Tap
+          <em>Go live</em> when the game is about to start. The console records
+          the score and key game events.
+        </li>
+        <li>
+          On the television, projector or laptop, open the same address without
+          <code>/console</code> and add <code>?display=big</code>. That is the
+          big-screen layout. Opening it does not require an account.
+        </li>
+        <li>
+          Copy the spectator link, the game address with nothing after the
+          game ID (identifier): <code>gameboard.live/g/your-game-id</code>.
+          Anyone with the link can follow the score without signing in. After
+          the game, tap <em>Final</em>. The public recap shows the final score.
+        </li>
+      </ol>
+      <p>
+        Need players for a weekly pickup game? Organise it on <a href="https://togethered.app/en/activities/basketball/" target="_blank" rel="noopener noreferrer">ToGethered</a>.
+      </p>
+
+      <h2>Who uses an online scoreboard</h2>
+      <ul>
+        <li>
+          <strong>Clubs</strong> running a league night or a friendly, with a
+          volunteer at the phone and the board on a hall screen.
+        </li>
+        <li>
+          <strong>Schools.</strong> A physical education (PE) lesson or a
+          school basketball game can use the same phone, classroom screen and
+          spectator link. Start at the <a href="/for/schools">scoreboard for schools and classrooms</a>.
+        </li>
+        <li>
+          <strong>Community games</strong> in a hired hall or on a court that
+          has a laptop and a projector, and no scoreboard on the wall.
+        </li>
+      </ul>
+
+      <h2>Online scoreboard vs dedicated hardware</h2>
+      <p>
+        Dedicated scoreboard hardware is a fixed display and controller built
+        to show the score, often with a cable or radio link between the console
+        and the digits. An online scoreboard uses a phone, a browser and a
+        screen the venue already has. GameBoard.live does not connect to or
+        drive a third-party wall-mounted board. If the gym already has one,
+        that board keeps its own console.
+      </p>
+      <p>
+        A competition whose rules require an official countdown game clock or a
+        shot clock display still uses equipment built for that job. GameBoard.live
+        records the score from the phone. Use the hardware comparison on <a href="/guides/scoreboard-without-hardware">the scoreboard-without-hardware guide</a> when you need the official equipment notes.
+      </p>
+
+      <h2>Comparing online scoreboard tools</h2>
+      <p>
+        If you are lining tools up side by side, <a href="/compare/keepthescore">GameBoard.live vs KeepTheScore</a> sets the two online basketball scoreboards next to each other, including
+        phone control, the gym display, spectator links and livestream overlays.
+      </p>
+      <p>
+        The <a href="/pricing">pricing page</a> lists a Free tier at $0 for
+        casual and training games. Club and Tournament prices are marked TBC.
+        Questions go to <a href="/contact">the GameBoard.live team</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>
